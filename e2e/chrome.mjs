@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { FAIL, LABEL, SEARCH, request } from './app.mjs';
 
-const FIELD = '(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value.startsWith(o))?.form.querySelectorAll("input[name=a]:not([type=submit])")??[]][i]';
+const FIELD = `(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value.startsWith(o))?.form.querySelectorAll("input[name='.']:not([type=submit])")??[]][i]`;
 
 const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.type=='submit'))s+=' '+n.value+' '}return s.replace(/${LABEL.place}=/g,'${LABEL.place} =').replace(/\\s+/g,' ').trim()}`;
 
@@ -123,6 +123,8 @@ class Page {
   text() { return this.eval(() => window.__text(document.body)); }
 
   failed() { return this.eval((f) => [...document.querySelectorAll('form')].flatMap((x) => [...x.childNodes]).filter((n) => n.nodeType === 3 && n.data.trim().startsWith(f)).map((n) => n.data.trim())[0] ?? null, FAIL); }
+
+  labels() { return this.eval(() => [...document.querySelectorAll('input[type=submit]')].filter((b) => b.offsetParent).map((b) => b.value)); }
 
   buttons(label) { return this.eval((t) => [...document.querySelectorAll('input[type=submit]')].filter((b) => b.offsetParent && !b.disabled && b.value === t).length, label); }
 

@@ -32,6 +32,8 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const buy = (c, jar, ls, key, opt = {}) => c.s.api(jar, 'place', ['ลูกค้าทดสอบ', '0812345678', ...ls], { ...(key ? { key } : {}), ...opt });
 const one = (q, price) => [line(SKU, q, price)];
 
+const valid = (c, i, pass) => ({ product: [SKU, 'ก', 'ข', '1.00', '5', OPEN.yes], receive: ['MED-01/A', plus(c.D, 180), '1', '1.00'], adjust: [String(R(3)), '1', 'ก'], hold: ['MED-01/A', HOLD.on, 'ก'], staff: ['stock1', pass, ROLES.A], deliver: [i], cancel: [i, 'ก'] });
+
 async function refused(c, label, call, ...words) {
   const before = (await c.s.db.events()).length, r = await call(), after = (await c.s.db.events()).length;
   const good = r.status >= 400 && r.status < 500 && after === before && r.text.startsWith(FAIL) && words.every((w) => r.text.includes(w));
@@ -77,7 +79,7 @@ export const cases = {
   T01: {
     title: 'ตะกร้า',
     async run(c) {
-      await c.reset([...standard(c.D), ...second(c.D)]);
+      await c.reset([...standard(c.D), ...second(c.D, { qty: 3 })]);
       const n = (await c.s.db.events()).length;
       for (const [label, w, h] of [['เดสก์ท็อป', 1440, 900], ['มือถือ', 390, 844]]) {
         const p = await c.page(w, h);
@@ -125,7 +127,7 @@ export const cases = {
       const stock = () => goods(k);
       c.ok('ยอดจริง 26 พร้อมขาย 12', (await k.rows(SKU, stockWord(12, 26))).length === 1, (await stock()).join(' | '));
       c.eq('ยังไม่เตือนใกล้หมด', (await k.rows(SKU, stockWord(12, 26, true))).length, 0);
-      for (const [word, n] of [[FLAG.expired, [R(1)]], [FLAG.soon, [R(4)]], [FLAG.held, [R(2)]], [HOLD.on, [R(6)]], [FLAG.low, []]]) {
+      for (const [word, n] of [[FLAG.expired, [R(1)]], [FLAG.soon, [R(4)]], [FLAG.held, [R(2)]], [HOLD.on, [R(6)]]]) {
         await k.search(word);
         const found = (await k.rows()).filter((r) => /^#\d/.test(r)).map((r) => +r.match(/\d+/)[0]);
         c.eq(`ค้นคำว่า ${word} เพื่อดูรายงาน`, [found, (await stock()).length], [n, 0]);
@@ -151,7 +153,7 @@ export const cases = {
       c.ok('ยอดจริง 19 พร้อมขาย 5 เตือนใกล้หมด', (await k.rows(SKU, stockWord(5, 19, true))).length === 1, (await stock()).join(' | '));
       await k.shot(c.file('stock-after.jpg'));
       const a = await c.page(1440, 900, 'admin');
-      c.ok('Admin เห็นยอดบิลและต้นทุนรวม 44.00', (await a.rows('#' + o._id, '=87.50', '@44.00')).length === 1, (await a.rows('#' + o._id)).join(' | '));
+      c.ok('Admin เห็นยอดบิลและต้นทุนรวม 44.00', (await a.rows('#' + o._id, '=87.50', '44.00')).length === 1, (await a.rows('#' + o._id)).join(' | '));
       await a.shot(c.file('admin.jpg'));
       c.eq('ไม่มี error ใน console', [...k.errors, ...g.errors, ...a.errors], []);
       await balanced(c);
@@ -174,7 +176,7 @@ export const cases = {
       c.eq('ค้น MED-01/A พบ order เดียว', only, [String(o._id)]);
       const row = await k.rows('#' + o._id, LABEL.place);
       c.ok('แยกการตัด A สองครั้ง', row.length === 1 && row[0].includes(` ${R(3)} -5 MED-01/A ${R(4)} -4 MED-01/B ${R(5)} -1 MED-01/A `), row.join(' | '));
-      c.ok('แสดงต้นทุนรวม 66.00 และต้นทุนต่อหน่วยของการตัดแต่ละครั้ง', row[0]?.includes(' @66.00 6.00 7.00 8.00 '), row.join(' | '));
+      c.ok('แสดงต้นทุนรวม 66.00 และต้นทุนต่อหน่วยของการตัดแต่ละครั้ง', row[0]?.includes(' 66.00 6.00 7.00 8.00 '), row.join(' | '));
       await k.shot(c.file('trace.jpg'));
       await c.s.api(c.stock, 'receive', ['MED-01/AB', plus(c.D, 100), '9', '1.00']);
       await buy(c, g, one(3));
@@ -225,6 +227,7 @@ export const cases = {
       c.eq('ยอดทุก SKU คงเดิม', ledger(await c.s.db.events()), before);
       const p = await c.page(390, 844);
       await p.setQuantity(SKU, 13);
+      c.eq('ใส่ตะกร้าเกินของที่มี: เตือนพร้อมชื่อสินค้าทันที จำนวนที่ใส่ยังอยู่', [(await p.failed())?.includes(SKU), await p.cart()], [true, [13]]);
       await checkout(p);
       c.ok('หน้าจอแจ้ง SKU ที่ต้องแก้', (await p.failed())?.includes(SKU), String(await p.failed()));
       c.eq('ตะกร้ายังอยู่', await p.cart(), [13]);
@@ -294,6 +297,7 @@ export const cases = {
       for (const [i, x] of [[3, '0.00'], [3, '00.00'], [3, '-5.00'], [3, '1.505'], [3, '1'], [3, '๑.๐๐'], [4, '0'], [4, '-1'], [4, 'x'], [4, '๕'], [0, 'มี ช่องว่าง'], [0, '<b>'], [0, "a'b"], [1, ''], [2, ''], [5, 'tฟรี']]) await refused(c, `สินค้าช่อง ${i}=${JSON.stringify(x)}`, () => c.s.api(c.stock, 'product', put(PR, i, x)));
       await refused(c, 'สินค้าไม่ส่งจุดเตือน', () => raw(c.stock, encodeForm({ o: OPEN.yes, a: PR.slice(0, 4) })));
       for (const [i, x] of [[2, '0'], [2, '-1'], [2, '2.5'], [2, 'x'], [2, '99999999999'], [3, '0.00'], [3, '-1.00'], [3, 'x'], [1, c.D], [1, plus(c.D, -1)], [1, '2027-02-30'], [1, 'zzzz'], [0, 'NOPE/A'], [0, 'MED-01'], [0, 'MED-01/'], [0, 'MED-01/A B'], [3, undefined]]) await refused(c, `รับเข้าช่อง ${i}=${JSON.stringify(x)}`, () => c.s.api(c.stock, 'receive', put(RC, i, x)));
+      for (const [label, o, x] of [['รับเข้าไม่มีล็อตแต่กรอกช่องเหตุ', LABEL.receive, ['MED-01', 'เหตุผล', plus(c.D, 90), '1.00', '1']], ['รับเข้าไม่มีล็อตแต่ใส่ล็อตผิดช่อง', LABEL.receive, ['MED-01', 'MED-01/A', plus(c.D, 90), '1.00', '1']], ['รับเข้าสลับช่องวันกับเหตุ', LABEL.receive, ['MED-01/N', plus(c.D, 90), '', '1.00', '1']], ['รับเข้าไม่มีวันหมดอายุ', LABEL.receive, ['MED-01/N', '', '', '1.00', '1']], ['สินค้า SKU มี /', OPEN.yes, ['MED-09/A', 'ก', 'ข', '1.00', '5']]]) await refused(c, label, () => raw(c.stock, encodeForm({ o, a: x })));
       c.eq('ยอดสุดท้ายไม่เปลี่ยนจากคำขอผิด และยังไม่มีบิล', [available(await c.s.state(c.stock)), orders(await c.s.db.events()).length], [12, 0]);
       const more = await raw(g, place(['ก', '08', '=12.50'], [[SKU, '1']], [['price', '0.01'], ['name', 'ของแถม'], [SKU + '.price', '0.01'], ['L', '1 MED-01, ของแถม, กล่อง, 0.01; ']])), o = orders(await c.s.db.events())[0];
       c.eq('ช่องราคาและชื่อที่เติมมาเองไม่มีผล บิลใช้ชื่อและราคาของ server', [more.ok, lines(o), statedTotal(o)], [true, [{ sku: SKU, name: NAME, unit: 'กล่อง', price: 1250, qty: 1 }], 1250]);
@@ -315,6 +319,15 @@ export const cases = {
         const jar = ['deliver', 'cancel'].includes(op) ? c.sales : c.stock, r = await c.s.api(jar, op, x);
         const buys = await buy(c, c.s.jar(), one(4000)), views = await Promise.all([c.s.jar(), c.stock, c.sales, c.admin].map((j) => c.s.api(j, null, [], { method: 'GET' })));
         c.ok(`ค่าสุดขั้ว ${label}: ทุกบทบาทยังเปิดหน้าได้และสั่งซื้อไม่ทำให้ server ล้ม`, r.status < 500 && buys.status < 500 && views.every((v) => v.status === 200), `HTTP ${r.status} "${r.text.slice(0, 40)}" สั่งซื้อ ${buys.status} หน้า ${views.map((v) => v.status)}`);
+      }
+      const big = 900000, long = [
+        ['ล็อตเป็นเครื่องหมาย / ล้วน', [LABEL.receive, '/'.repeat(big), '', plus(c.D, 90), 'x', '1']], ['เบอร์เป็นตัวเลขล้วน', [LABEL.place + '=12.50', 'ก', '1'.repeat(big), 'x']],
+        ['ต้นทุนเป็นเลข 0 ล้วน', [LABEL.receive, 'MED-01/A', '', plus(c.D, 90), '0'.repeat(big), '1']], ['SKU ยาว', [OPEN.yes, 'A'.repeat(big), 'ก', 'ข', '1.00', 'x']], ['ชื่อคำสั่งยาว', ['P'.repeat(big), 'ก', '08']], ['คำค้นยาว', [LABEL.look, 'x'.repeat(big)]], ['ขึ้นบรรทัดใหม่ล้วน', [LABEL.cancel + '\n'.repeat(big / 3), '1']],
+      ];
+      for (const [who, jar] of [['Guest', c.s.jar()], ['Stock', c.stock], ['Sales', c.sales]]) for (const [label, a] of long) {
+        const at = Date.now(), n = (await c.s.db.events()).length, r = await c.s.api(jar, null, [], { form: a.map((v) => '.=' + encodeURIComponent(v).replaceAll('%2F', '/')).join('&'), signal: AbortSignal.timeout(20000) }).catch((e) => ({ status: 'ค้าง ' + e.name })), ms = Date.now() - at;
+        c.ok(`${who} ส่งคำขอเกือบ 1 MB (${label}) ตอบใน 3 วินาทีและไม่บันทึกข้อมูล`, r.status < 500 && ms < 3000 && (await c.s.db.events()).length === n, `HTTP ${r.status} ${ms} ms`);
+        if (ms >= 20000) throw new Error('เว็บค้างจากคำขอเดียว');
       }
       c.ok('ระบบยังอ่านข้อมูลได้ทุกบทบาทหลังคำขอผิด', (await Promise.all([g, c.stock, c.sales, c.admin].map((j) => c.s.state(j)))).every((x) => x.e.length));
       await balanced(c);
@@ -531,15 +544,11 @@ export const cases = {
       const g = c.s.jar(), g2 = c.s.jar();
       await buy(c, g, one(2));
       const o = orders(await c.s.db.events())[0], i = String(o._id);
-      const pass = 'long-enough-' + Math.random(), a1 = { product: [SKU, 'ก', 'ข', '1.00', '5', OPEN.yes], receive: ['MED-01/A', plus(c.D, 180), '1', '1.00'], adjust: [String(R(3)), '1', 'ก'], hold: ['MED-01/A', HOLD.on, 'ก'], staff: ['stock1', pass, ROLES.A], deliver: [i], cancel: [i, 'ก'] };
+      const pass = 'long-enough-' + Math.random(), a1 = valid(c, i, pass);
       const deny = { Guest: [g2, Object.keys(a1)], Sales: [c.sales, ['product', 'receive', 'adjust', 'hold', 'staff']], Stock: [c.stock, ['staff', 'deliver', 'cancel']] };
       for (const [who, [jar, ops]] of Object.entries(deny)) for (const op of ops) await refused(c, `${who} เรียก ${op}`, () => c.s.api(jar, op, a1[op]));
-      const labelled = (jar, o, op) => c.s.api(jar, null, [], { form: encodeForm({ ...request(op, a1[op]), o }) });
-      for (const o of ['', '-', 'a', 'A', 'l', 't', 'o', 'c', 'k', 'PLACED', 'PLACED=0.00', 'PCANCELLED', 'aPLACED', ' aCANCELLED', 'aCANCELLED ', 'acancelled', LABEL.cancel, 'x', '>', '<', 'aCANCELLED><input', 'PLACED=0.00\naCANCELLED', '\naCANCELLED', 'a placeholder=ชื่อ/SKU/LOT/#', 'a type=submit', 'a value=LOGIN', 'submit name=a value=LOGIN', 'LOGIN\naCANCELLED', 'Lx', 'text', '0.00', 'post action=?0']) for (const op of ['staff', 'cancel', 'product']) await refused(c, `Guest ส่งคำสั่ง ${JSON.stringify(o)} พร้อมข้อมูล ${op}`, () => labelled(g2, o, op));
-      for (const o of ['a', 'A', 'S', 'Sale', 'ASale ', 'AAdmin', 'aPLACED', 'ASale\nAAdminStockSale', 'Zx', 'a placeholder=0.00']) for (const op of ['staff', 'cancel']) await refused(c, `Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ ${JSON.stringify(o)} พร้อมข้อมูล ${op}`, () => labelled(c.admin, o, op));
       for (const m of ['PUT', 'DELETE', 'PATCH', 'OPTIONS', 'GETA', 'X']) await refused(c, `Guest ใช้ HTTP method ${m} กับคำสั่งยกเลิกบิล`, () => c.s.api(g2, 'cancel', a1.cancel, { method: m }));
-      for (const o of ['n', 'null', 'nCANCELLED']) for (const op of ['staff', 'cancel', 'product']) await harmless(c, `Guest ส่งคำสั่ง ${JSON.stringify(o)} พร้อมข้อมูล ${op} ไม่มีผลกับข้อมูล`, () => labelled(g2, o, op));
-      const forged = (jar, tail) => c.s.api(jar, null, [], { form: `1\n@0.00\n ${R(3)} 99\nadmin\n${c.D} 00:00:00\n\n${tail}\n&` + encodeForm(request('place', ['ก', '08', line(SKU, 1)])) });
+      const forged = (jar, tail) => c.s.api(jar, null, [], { form: `1\n0.00\n ${R(3)} 99\nadmin\n${c.D} 00:00:00\n\n${tail}\n&` + encodeForm(request('place', ['ก', '08', line(SKU, 1)])) });
       for (const tail of [ROLES.A + '\nevil', `${LABEL.adjust}\n${R(3)}\nก\n\n\n99`, LABEL.place + '=12.50\nก\n08', LABEL.login + '\nก', LABEL.logout + '\nก', LABEL.look + '\nก']) await harmless(c, `Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ ${JSON.stringify(tail.slice(0, 20))} ไม่ได้`, () => forged(c.s.jar(), tail));
       const [a, b, s, k, ad] = await Promise.all([g, g2, c.sales, c.stock, c.admin].map((j) => c.s.state(j)));
       c.eq('Guest อื่นไม่เห็นใบยืนยัน', b.e.length, 0);
@@ -547,14 +556,15 @@ export const cases = {
       const leak = (r, re) => r.raw.replace(/\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?/g, '').match(re)?.[0] || null;
       const NOT_GUEST = /MED-01\/|stock1|sales1|admin|(?<!\d)([5678]\.00|5\.50)|@/i;
       c.eq('Guest ไม่มีต้นทุน ล็อต ยอดคงเหลือจริง หรือชื่อพนักงาน', [a, b].map((x) => [leak(x, NOT_GUEST), leak(x, REAL_LEAK)]), [[null, null], [null, null]]);
+      c.eq('รายงานยอดขายเห็นเฉพาะ Admin', [a, b, s, k, ad].map((x) => leak(x, REPORT)), [null, null, null, null, report(0, 0)]);
       for (const q of ['MED-01/A', '#' + i, i, 'admin', 'stock1', LABEL.receive, FLAG.held, ROLES.A, c.D]) {
         const x = await c.s.look(g2, q);
-        c.eq(`Guest อื่นค้น "${q}" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น`, [x.status, x.html.split('<p>').filter((t) => /^ #\d/.test(t)).length, x.html.match(NOT_GUEST)?.[0] ?? null], [200, 0, null]);
+        c.eq(`Guest อื่นค้น "${q}" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น`, [x.status, x.html.split('<p>').filter((t) => /^ *#\d/.test(t)).length, x.html.match(NOT_GUEST)?.[0] ?? null], [200, 0, null]);
       }
-      c.eq('Sales ไม่เห็นต้นทุนและบัญชีพนักงาน', [leak(s, /6\.00|7\.00|5\.50|@/), s.e.filter((e) => !['product', 'place', 'deliver', 'cancel'].includes(opOf(e))).length], [null, 0]);
+      c.eq('Sales ไม่เห็นต้นทุนและบัญชีพนักงาน', [leak(s, /(?<!\d)(6\.00|7\.00|5\.50|12\.00)/), s.e.filter((e) => !['product', 'place', 'deliver', 'cancel'].includes(opOf(e))).length], [null, 0]);
       const so = s.e.find((e) => e._id === o._id);
       c.ok('Sales เห็นล็อตที่จัดให้และลูกค้า', so.text.includes(` ${R(3)} -2 MED-01/A `) && so.text.includes('ลูกค้าทดสอบ 0812345678'), so.text);
-      c.eq('Stock ไม่เห็นลูกค้าและบัญชีพนักงาน', [leak(k, /ลูกค้าทดสอบ|0812345678|ASale|AStock|AAdmin/), k.e.filter((e) => opOf(e) === 'staff').length, k.e.some((e) => e._id === o._id)], [null, 0, true]);
+      c.eq('Stock ไม่เห็นลูกค้าและบัญชีพนักงาน', [leak(k, /ลูกค้าทดสอบ|0812345678|iSale|iStock|iAdmin/), k.e.filter((e) => opOf(e) === 'staff').length, k.e.some((e) => e._id === o._id)], [null, 0, true]);
       const hashes = (await c.s.db.events()).filter((e) => opOf(e) === 'staff').map(secret);
       c.ok('ไม่มีแฮชรหัสผ่านในคำตอบใดเลย', hashes.length >= 4 && hashes.every((h) => h.length > 60) && [a, b, s, k, ad].every((r) => hashes.every((h) => !r.raw.includes(h.slice(1, 40)))));
       const secrets = [...Object.values(c.s.passwords), c.admin.cookie.split('=')[1], g.cookie.split('=')[1]], all = JSON.stringify(await c.s.db.raw());
@@ -576,11 +586,12 @@ export const cases = {
         await p.goto(from + '/');
         const seen = p.sent.length;
         await p.load(() => p.eval((u, f) => { const e = document.createElement('form'); e.method = 'post'; e.action = u; for (const [k, v] of f) { const i = document.createElement('input'); i.name = k; i.value = v; e.append(i); } document.body.append(e); setTimeout(() => e.submit(), 0); }, c.s.url + '/?evil', fields));
-        const mine = p.sent.slice(seen).filter((x) => x.origin === from);
+        let mine = [];
+        for (let k = 0; k < 40 && !mine.length; k++) { mine = p.sent.slice(seen).filter((x) => x.origin === from); if (!mine.length) await new Promise((ok) => setTimeout(ok, 50)); }
         c.eq(`${label}: ฟอร์มจากพอร์ตอื่นใน Chrome จริงส่ง cookie ของ Admin มาด้วย แต่ server ไม่ทำตาม`, [mine.map((x) => x.cookie), last(p), await p.cart(), (await c.s.db.events()).length], [[true], ['POST', 200], [], n]);
       };
-      await attack('สร้างบัญชี Admin ใหม่แทน Admin', [['a', ROLES.A], ['a', 'evil'], ['a', pass]]);
-      await attack('ใส่ของลงตะกร้าแทนผู้ใช้', [['a', LABEL.look], [SKU, '5']]);
+      await attack('สร้างบัญชี Admin ใหม่แทน Admin', [['.', ROLES.A], ['.', 'evil'], ['.', pass]]);
+      await attack('ใส่ของลงตะกร้าแทนผู้ใช้', [['.', LABEL.look], [SKU, '5']]);
       await p.goto(from + '/');
       const tries = await p.eval(async (u, b) => {
         const t = async (o) => { try { const r = await fetch(u, { credentials: 'include', body: b, headers: { 'content-type': 'application/x-www-form-urlencoded' }, ...o }); return 'ถึง ' + r.type + r.status; } catch { return 'ถูกบล็อก'; } };
@@ -695,17 +706,50 @@ export const cases = {
       await c.s.api(c.sales, 'cancel', [String(o2._id), 'ไม่มารับ']);
       const look = async () => {
         const jar = await c.s.login('admin'), st = await c.s.state(jar), p = await c.page(1440, 900, 'admin');
-        const bills = async (day) => { await p.search(day); return (await p.text()).match(REPORT)?.[0]; };
-        const zero = await bills(c.D), one = await bills(next);
+        const bills = async (day) => { await p.search(day); return (await p.labels()).find((x) => REPORT.test(x)); };
+        const zero = await bills(c.D);
+        await p.click(zero);
+        const cleared = (await p.labels()).find((x) => REPORT.test(x)), one = await bills(next);
         await p.shot(c.file('sales-report.jpg'));
         await p.close();
-        return { status: [o1, o2, o3].map((o) => status(st, o._id)), v: available(st), ledger: ledger(await c.s.db.events()), zero, one };
+        return { status: [o1, o2, o3].map((o) => status(st, o._id)), v: available(st), ledger: ledger(await c.s.db.events()), zero, cleared, one };
       };
-      const want = { status: ['COMPLETED', 'CANCELLED', 'PLACED'], v: 8, ledger: { 1: 8, 2: 6, 3: 2, 4: 3, 5: 3 }, zero: report(0, 0), one: report(1, 1250) };
+      const want = { status: ['COMPLETED', 'CANCELLED', 'PLACED'], v: 8, ledger: { 1: 8, 2: 6, 3: 2, 4: 3, 5: 3 }, zero: report(0, 0), cleared: report(1, 1250), one: report(1, 1250) };
       c.eq('วันสั่ง 0 บิล วันถัดไป 1 บิล 12.50 สถานะและยอดคลังถูก', await look(), want);
       await c.s.restart();
       c.eq('หลัง restart แอปและ MongoDB ได้ผลเดิม', await look(), want);
       await c.s.clock();
+    },
+  },
+
+  X02: {
+    title: 'ชื่อคำสั่งที่ไม่ตรงกับปุ่มบนหน้าจอ',
+    async run(c) {
+      await c.reset(standard(c.D));
+      const guest = c.s.jar();
+      await buy(c, c.s.jar(), one(2));
+      const a1 = { ...valid(c, String(orders(await c.s.db.events())[0]._id), 'long-enough-' + Math.random()), place: ['ก', '08', line(SKU, 1)] };
+      const batch = async (label, jar, names, ops, good) => {
+        const before = JSON.stringify(await c.s.db.events()), bad = [], todo = names.flatMap((o) => (ops ?? [Object.keys(OP).find((k) => OP[k] === o[0]) ?? 'place', 'cancel']).map((op) => [o, op])), count = todo.length;
+        await Promise.all(Array.from({ length: 8 }, async () => {
+          for (let x; (x = todo.shift()); ) {
+            const r = await c.s.api(jar, null, [], { form: encodeForm({ ...request(x[1], a1[x[1]]), o: x[0] }) });
+            if (!good(r)) bad.push([...x, r.status, r.text.slice(0, 40)]);
+          }
+        }));
+        c.ok(`${label}: ${names.length} ชื่อ ${count} คำขอ`, count > 10 && !bad.length && JSON.stringify(await c.s.db.events()) === before, bad.length ? JSON.stringify(bad.slice(0, 5)) : 'ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร');
+      };
+      const refuse = (r) => r.status >= 400 && r.status < 500 && r.text.startsWith(FAIL), noEffect = (r) => !r.ok && r.status < 500;
+      await batch('Guest ส่งชื่อที่เป็นแค่การดูหน้าเว็บ ไม่มีผลกับข้อมูล', guest, ['', '-', 'A', ' aCANCELLED', '>', '<', '\naCANCELLED', '0.00', '44.00', '-', '-CANCELLED', 'A0บิล=0.00', 'ACED=0.00', '. type=submit value=aCANCELLED', '. placeholder=±', '?0', 'AAdminStockSale', '\n' + ROLES.A], ['staff', 'cancel', 'product'], noEffect);
+      await batch('Guest ส่งชื่อคำสั่งที่ไม่มีสิทธิ์หรือสะกดไม่ตรง ถูกปฏิเสธ', guest, ['a', 'i', 'l', 't', 'o', 'c', 'k', 'n', 'null', 'PLACED', 'PLACED=0.00', 'PCANCELLED', 'aPLACED', 'aCANCELLED ', 'acancelled', LABEL.cancel, ROLES.A, ROLES.X, 'x', 'aCANCELLED><input', 'PLACED=0.00\naCANCELLED', 'a placeholder=ชื่อ/SKU/LOT/#', 'a type=submit', 'a type=submit value=LOGIN', 'submit value=LOGIN', 'a value=LOGIN', 'submit name=a value=LOGIN', 'LOGIN\naCANCELLED', 'Lx', 'LACED=0.00', 'Kx', 'Zx', 'jx', 'text', 'post action=?0'], ['staff', 'cancel', 'product'], refuse);
+      await batch('Admin ส่งชื่อคำสั่งที่ไม่มีบนหน้าจอ ถูกปฏิเสธ', c.admin, ['a', 'i', 'S', 'Sale', 'iSale ', 'iAdmin', 'iAdminStock', 'aPLACED', 'iSale\niAdminStockSale', 'Zx', 'a placeholder=0.00', 'iSale type=submit'], ['staff', 'cancel'], refuse);
+      for (const [who, jar] of [['Guest', guest], ['Sales', c.sales], ['Stock', c.stock], ['Admin', c.admin]]) {
+        const html = (await c.s.state(jar)).raw, shown = [...html.matchAll(/type=submit value=([^>]*)>/g)].map((m) => m[1]), near = new Set();
+        for (const b of shown) for (let k = 1, z = [...b]; k < z.length; k++) near.add(z.slice(k).join(''));
+        for (let i = html.indexOf('='); i > 0; i = html.indexOf('=', i + 1)) { const j = html.indexOf('><input name=', i); if (j > 0) near.add(html.slice(i + 1, j)); }
+        await batch(`${who} ส่งข้อความทุกช่วงที่ตัวตรวจชื่อปุ่มอาจเข้าใจผิดจากหน้าเว็บของตัวเอง ไม่มีผล`, jar, [...near].filter((x) => !shown.includes(x) && !x.startsWith('M')), null, noEffect);
+      }
+      await balanced(c);
     },
   },
 

@@ -19,7 +19,7 @@ console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'jbang 
 const chrome = await Chrome.launch(), results = [];
 const todo = Object.entries(cases).filter(([id]) => !only || only.includes(id));
 
-const SLOW = ['T18', 'T16', 'X01', 'T06', 'T12', 'T02', 'T01', 'T17', 'T15', 'T13', 'T09', 'S00'];
+const SLOW = ['T18', 'X02', 'T15', 'T16', 'T07', 'X01', 'T06', 'T12', 'T02', 'T01', 'T17', 'T13', 'T09', 'S00'];
 const rank = ([id]) => (SLOW.indexOf(id) + 1 || 99);
 const list = todo.sort((a, b) => rank(a) - rank(b));
 
