@@ -1,0 +1,14 @@
+services:
+  a:
+    ports: !override ["127.0.0.1:${PORT}:8080"]
+    environment:
+      P: ${P}
+      LD_PRELOAD: /ft/libfaketimeMT.so.1
+      FAKETIME_TIMESTAMP_FILE: /ft/time
+      FAKETIME_CACHE_DURATION: "1"
+      FAKETIME_DONT_FAKE_MONOTONIC: "1"
+      GRADLE_RO_DEP_CACHE: /ro/caches
+    volumes: ["${RUN}/ft:/ft", "${CACHE}/gradle:/ro:ro"]
+  d:
+    ports: ["127.0.0.1:${DBPORT}:27017"]
+    command: --setParameter enableTestCommands=1

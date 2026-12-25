@@ -1,0 +1,4 @@
+services:
+  a:
+    command: java -cp /classes:/jars/* A
+    volumes: ["${RUN}/classes:/classes:ro", "${CACHE}/jars:/jars:ro"]

@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านขายยา</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:#1f2328;font:14px/1.5 system-ui,-apple-system,sans-serif;max-width:100%;overflow-x:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #d0d7de}
+h1{margin:0;font-size:18px;font-weight:600}
+h2{margin:20px 0 8px;font-size:16px;font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:12px 16px 32px}
+section{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+input,select,button{font:inherit;min-height:40px;padding:6px 10px;border:1px solid #d0d7de;border-radius:4px;background:#fff;color:#1f2328;max-width:100%}
+input[type=checkbox]{min-height:20px;width:20px;margin:0}
+input[type=number]{width:84px}
+button{cursor:pointer;background:#f6f8fa;white-space:nowrap}
+button.pri{background:#0a7d5a;border-color:#0a7d5a;color:#fff}
+button.dan{background:#b91c1c;border-color:#b91c1c;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.tw{overflow-x:auto;max-width:100%;border:1px solid #d0d7de;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #d0d7de;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:#f6f8fa;font-weight:600;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.mut{color:#57606a}
+.tot{font-weight:600;font-size:15px;margin:8px 0}
+.tag{display:inline-block;padding:2px 6px;border:1px solid #d0d7de;border-radius:3px;font-size:12px;margin:0 4px 2px 0;white-space:nowrap}
+.tag.err{border-color:#b91c1c;color:#b91c1c}
+.tag.wrn{border-color:#9a6700;color:#9a6700}
+.tag.ok{border-color:#0a7d5a;color:#0a7d5a}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.bo-sep{margin-top:24px;padding-top:16px;border-top:2px solid #d0d7de}
+#q,#flt{width:100%;max-width:360px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  header,main{padding:10px 12px}
+  input,select{font-size:16px}
+  .row>input,.row>select,.row>button{flex:1 1 140px}
+  th,td{padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ร้านขายยา</h1>
+  <form id="fl" class="row" style="margin:0">
+    <input id="lu" placeholder="ผู้ใช้" autocomplete="username">
+    <input id="lp" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+    <button type="submit" class="pri">เข้าสู่ระบบ</button>
+  </form>
+  <div id="ao" class="row" style="margin:0" hidden>
+    <span id="who"></span>
+    <button id="lo" type="button">ออก</button>
+  </div>
+</header>
+<main>
+  <section id="sf">
+    <div class="row">
+      <input id="q" type="search" placeholder="ค้นหา">
+    </div>
+    <div id="cat-wrap" class="tw" hidden>
+      <table>
+        <thead>
+          <tr><th>SKU</th><th>ชื่อ</th><th>หน่วย</th><th class="num">ราคา</th><th>สถานะ</th><th></th></tr>
+        </thead>
+        <tbody id="tb-cat"></tbody>
+      </table>
+    </div>
+    <div id="cat-empty" class="mut" hidden>ไม่มีสินค้า</div>
+  </section>
+
+  <section id="cart-sec">
+    <h2>ตะกร้า</h2>
+    <div id="cart-empty" class="mut">ตะกร้าว่าง</div>
+    <div id="cart-wrap" class="tw" hidden>
+      <table>
+        <thead>
+          <tr><th>สินค้า</th><th>จำนวน</th><th class="num">ยอด</th><th></th></tr>
+        </thead>
+        <tbody id="tb-cart"></tbody>
+      </table>
+    </div>
+    <div id="cart-tot" class="tot"></div>
+    <form id="fco" class="row">
+      <input id="cn" placeholder="ชื่อ">
+      <input id="cf" placeholder="เบอร์โทร">
+      <button type="submit" class="pri">สั่งซื้อ</button>
+    </form>
+  </section>
+
+  <section id="conf-sec" hidden>
+    <h2>ใบยืนยัน</h2>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>เลขที่</th><th>รายการ</th><th class="num">ยอดสุทธิ</th><th>สถานะ</th></tr>
+        </thead>
+        <tbody id="tb-conf"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="bo" class="bo-sep" hidden>
+    <div class="row">
+      <input id="flt" type="search" placeholder="กรอง (เช่น #17 R3 MED-01/A)">
+    </div>
+
+    <section id="sec-ord" hidden>
+      <h2>คำสั่งซื้อ</h2>
+      <div class="tw">
+        <table>
+          <thead><tr id="th-ord"></tr></thead>
+          <tbody id="tb-ord"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-prod" hidden>
+      <h2>สินค้าหลังบ้าน</h2>
+      <form id="fp" class="row">
+        <input id="pn" placeholder="SKU">
+        <input id="pd" placeholder="ชื่อสินค้า">
+        <input id="pu" placeholder="หน่วย">
+        <input id="pp" placeholder="ราคา (บาท)" inputmode="decimal">
+        <input id="pm" placeholder="จุดเตือน" inputmode="numeric">
+        <label class="chk"><input id="pa" type="checkbox" checked> เปิดขาย</label>
+        <button type="submit" class="pri">บันทึกสินค้า</button>
+      </form>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>ชื่อ</th><th>หน่วย</th><th class="num">ราคา</th><th class="num">จุดเตือน</th><th class="num">ยอดจริง</th><th class="num">พร้อมขาย</th><th>สถานะ</th><th></th></tr>
+          </thead>
+          <tbody id="tb-prod"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-lot" hidden>
+      <h2>ล็อต</h2>
+      <form id="fr" class="row">
+        <input id="rl" placeholder="SKU/เลขล็อต">
+        <input id="re" type="date" aria-label="วันหมดอายุ">
+        <input id="rq" placeholder="จำนวนรับ" inputmode="numeric">
+        <input id="rc" placeholder="ต้นทุน (บาท)" inputmode="decimal">
+        <button type="submit" class="pri">รับเข้า</button>
+      </form>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>รหัส</th><th>ล็อต</th><th>เวลารับ</th><th>หมดอายุ</th><th class="num">รับ</th><th class="num">คงเหลือ</th><th class="num">ต้นทุน</th><th>ผู้รับ</th><th>สถานะ</th><th>จัดการ</th></tr>
+          </thead>
+          <tbody id="tb-lot"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-his" hidden>
+      <h2>ประวัติ</h2>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>เวลา</th><th>ประเภท</th><th>ผู้ทำ/บิล</th><th>รหัส</th><th>ล็อต</th><th class="num">จำนวน</th><th class="num">คงเหลือ</th><th>เหตุผล</th></tr>
+          </thead>
+          <tbody id="tb-his"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-usr" hidden>
+      <h2>พนักงาน</h2>
+      <form id="fu" class="row">
+        <input id="un" placeholder="ชื่อผู้ใช้">
+        <select id="ur">
+          <option value="A">A</option>
+          <option value="S">S</option>
+          <option value="K">K</option>
+          <option value="X">X</option>
+        </select>
+        <input id="uk" type="password" placeholder="รหัสผ่าน (เว้นว่างใช้เดิม)">
+        <button type="submit" class="pri">บันทึกพนักงาน</button>
+      </form>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>ผู้ใช้</th><th>บทบาท</th></tr>
+          </thead>
+          <tbody id="tb-usr"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-sal" hidden>
+      <h2>ยอดขาย</h2>
+      <div class="row">
+        <input id="sd" type="date">
+        <span id="sal-sum" class="tot">0 บิล 0.00</span>
+      </div>
+    </section>
+
+    <section id="sec-aud" hidden>
+      <h2>Audit</h2>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>เวลา</th><th>ผู้ทำ</th><th>ประเภท</th><th>รายละเอียด</th></tr>
+          </thead>
+          <tbody id="tb-aud"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const h = (t, a, ...c) => {
+  const e = document.createElement(t);
+  if (a) for (const [k, v] of Object.entries(a)) {
+    if (v === false || v == null) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'v') e.value = v;
+    else if (k === 'd') e.disabled = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const x of c.flat()) if (x != null && x !== false) e.append(typeof x === 'object' ? x : String(x));
+  return e;
+};
+const fm = v => {
+  const n = Math.trunc(Number(v) || 0);
+  const a = Math.abs(n);
+  return (n < 0 ? '-' : '') + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');
+};
+const pm = s => {
+  const m = String(s ?? '').trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);
+  if (!m) return NaN;
+  return Number(m[1]) * 100 + Number((m[2] || '').padEnd(2, '0'));
+};
+const pi = s => {
+  const t = String(s ?? '').trim();
+  return /^-?\d+$/.test(t) ? Number(t) : NaN;
+};
+const skuOf = l => {
+  const i = String(l || '').indexOf('/');
+  return i < 0 ? String(l || '') : l.slice(0, i);
+};
+const daysDiff = (a, b) => {
+  if (!a || !b) return 9999;
+  const p = s => {
+    const x = s.split('-').map(Number);
+    return Date.UTC(x[0], x[1] - 1, x[2]);
+  };
+  return Math.round((p(b) - p(a)) / 86400000);
+};
+const uid = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+const loadSS = (k, def) => {
+  try {
+    const v = sessionStorage.getItem(k);
+    return v ? JSON.parse(v) : def;
+  } catch {
+    return def;
+  }
+};
+const saveSS = (k, v) => {
+  try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {}
+};
+
+let S = {r: 'G', w: null, t: '', p: [], e: []};
+let cart = loadSS('cart', []);
+let idem = loadSS('idem', {s: '', k: ''});
+
+const saveCart = () => saveSS('cart', cart);
+const saveIdem = () => saveSS('idem', idem);
+
+async function api(op, b = {}) {
+  try {
+    const res = await fetch(op, {method: 'PUT', headers: {x: 1}, body: JSON.stringify(b)});
+    if (res.ok) {
+      S = await res.json();
+      render();
+      return true;
+    }
+    const msg = await res.text();
+    alert(msg || 'เกิดข้อผิดพลาด');
+    if (op !== 'g') await api('g', {});
+    return false;
+  } catch {
+    alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+    return false;
+  }
+}
+
+const pmap = () => {
+  const m = Object.create(null);
+  for (const x of S.p || []) m[x.n] = x;
+  return m;
+};
+
+const orderTotal = o => (o.b && Array.isArray(o.b.l)) ? o.b.l.reduce((a, x) => a + x[1] * x[2], 0) : 0;
+const orderCost = o => (Array.isArray(o.m)) ? o.m.reduce((a, x) => a + Math.abs(x.q) * (x.c || 0), 0) : 0;
+
+const matchFilter = parts => {
+  const raw = $('flt').value.trim();
+  if (!raw) return true;
+  const qs = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = new Set(parts.join(' ').toLowerCase().split(/\s+/).filter(Boolean));
+  return qs.every(q => words.has(q));
+};
+
+function renderCart() {
+  const pm0 = pmap();
+  const tb = $('tb-cart');
+  tb.replaceChildren();
+  const empty = cart.length === 0;
+  $('cart-empty').hidden = !empty;
+  $('cart-wrap').hidden = empty;
+  if (empty) {
+    $('cart-tot').textContent = '';
+    return;
+  }
+  const updateTotal = () => {
+    const tot = cart.reduce((a, [n, q]) => a + q * (pm0[n] ? pm0[n].p : 0), 0);
+    $('cart-tot').textContent = 'รวม ' + fm(tot);
+  };
+  cart.forEach((item, idx) => {
+    const [n, q] = item;
+    const p = pm0[n];
+    const price = p ? p.p : 0;
+    const subTd = h('td', {class: 'num'}, fm(q * price));
+    const inp = h('input', {
+      type: 'number',
+      min: '1',
+      step: '1',
+      v: String(q),
+      oninput: ev => {
+        const v = pi(ev.target.value);
+        if (v >= 1) {
+          item[1] = v;
+          saveCart();
+          subTd.textContent = fm(v * price);
+          updateTotal();
+        }
+      },
+      onchange: ev => {
+        const v = pi(ev.target.value);
+        if (isNaN(v) || v < 1) {
+          ev.target.value = String(item[1]);
+        }
+      }
+    });
+    tb.append(h('tr', null,
+      h('td', null, p ? p.d : n),
+      h('td', null, inp),
+      subTd,
+      h('td', null, h('button', {
+        type: 'button',
+        onclick: () => {
+          cart.splice(idx, 1);
+          saveCart();
+          renderCart();
+        }
+      }, 'ลบ'))
+    ));
+  });
+  updateTotal();
+}
+
+function addCart(sku) {
+  const found = cart.find(x => x[0] === sku);
+  if (found) found[1] += 1;
+  else cart.push([sku, 1]);
+  saveCart();
+  renderCart();
+}
+
+function renderCatalog() {
+  const q = $('q').value.trim().toLowerCase();
+  const list = (S.p || []).filter(x => x.a && (!q || x.n.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)));
+  const tb = $('tb-cat');
+  tb.replaceChildren();
+  const hasAny = (S.p || []).some(x => x.a);
+  $('cat-empty').hidden = hasAny;
+  $('cat-wrap').hidden = !hasAny || list.length === 0;
+  for (const x of list) {
+    const avail = x.v > 0;
+    tb.append(h('tr', null,
+      h('td', null, x.n),
+      h('td', null, x.d),
+      h('td', null, x.u),
+      h('td', {class: 'num'}, fm(x.p)),
+      h('td', null, h('span', {class: 'tag ' + (avail ? 'ok' : 'err')}, avail ? 'พร้อมขาย' : 'หมด')),
+      h('td', null, h('button', {type: 'button', class: 'pri', d: !avail, onclick: () => addCart(x.n)}, 'เพิ่ม'))
+    ));
+  }
+}
+
+function renderConf() {
+  const evs = (S.e || []).filter(x => x.o === 'PLACED' && x.b && (S.r === 'G' || x.w === S.w));
+  const sec = $('conf-sec');
+  const tb = $('tb-conf');
+  tb.replaceChildren();
+  sec.hidden = evs.length === 0;
+  for (const o of [...evs].reverse()) {
+    const items = (o.b.l || []).map(x => `${x[0]} ${x[3] || ''} × ${x[1]} (${fm(x[2])})`).join(', ');
+    tb.append(h('tr', null,
+      h('td', null, '#' + o._id),
+      h('td', null, items),
+      h('td', {class: 'num'}, fm(orderTotal(o))),
+      h('td', null, o.s || 'PLACED')
+    ));
+  }
+}
+
+function renderOrders() {
+  const show = S.r === 'S' || S.r === 'K' || S.r === 'A';
+  $('sec-ord').hidden = !show;
+  const th = $('th-ord');
+  const tb = $('tb-ord');
+  th.replaceChildren();
+  tb.replaceChildren();
+  if (!show) return;
+  const isA = S.r === 'A';
+  const isSA = S.r === 'S' || S.r === 'A';
+  const cols = ['เลขที่', 'เวลา'];
+  if (isSA) cols.push('ลูกค้า', 'รายการ');
+  cols.push('การตัดล็อต');
+  if (isA) cols.push('ต้นทุน');
+  if (isSA) cols.push('ยอด');
+  cols.push('สถานะ');
+  if (isSA) cols.push('จัดการ');
+  for (const c of cols) th.append(h('th', null, c));
+
+  const orders = (S.e || []).filter(x => x.o === 'PLACED').slice().reverse();
+  for (const o of orders) {
+    const idTxt = '#' + o._id;
+    const custTxt = o.b ? `${o.b.n || ''} ${o.b.f || ''}`.trim() : '';
+    const itemsArr = (o.b && o.b.l) ? o.b.l.map(x => `${x[0]} ${x[3] || ''} ${x[1]} ${fm(x[2])}`) : [];
+    const cutsArr = (o.m || []).map(x => `R${x.r} ${x.l} ${Math.abs(x.q)}`);
+    const costTxt = fm(orderCost(o));
+    const totTxt = fm(orderTotal(o));
+    const stTxt = o.s || 'PLACED';
+    const tokens = [idTxt, o.t || '', custTxt, ...itemsArr, ...cutsArr, isA ? costTxt : '', isSA ? totTxt : '', stTxt];
+    if (!matchFilter(tokens)) continue;
+
+    const cells = [h('td', null, idTxt), h('td', null, o.t || '')];
+    if (isSA) {
+      cells.push(h('td', null, custTxt));
+      cells.push(h('td', null, ...itemsArr.map(s => h('div', null, s))));
+    }
+    cells.push(h('td', null, ...cutsArr.map(s => h('div', null, s))));
+    if (isA) cells.push(h('td', {class: 'num'}, costTxt));
+    if (isSA) cells.push(h('td', {class: 'num'}, totTxt));
+    cells.push(h('td', null, stTxt));
+    if (isSA) {
+      const act = h('td', null);
+      if (stTxt === 'PLACED') {
+        act.append(h('div', {class: 'acts'},
+          h('button', {type: 'button', class: 'pri', onclick: () => api('COMPLETED', {i: o._id})}, 'ส่งมอบ'),
+          h('button', {type: 'button', class: 'dan', onclick: () => {
+            const x = prompt('เหตุผลในการยกเลิก');
+            if (x !== null) api('CANCELLED', {i: o._id, x: x.trim()});
+          }}, 'ยกเลิก')
+        ));
+      }
+      cells.push(act);
+    }
+    tb.append(h('tr', null, ...cells));
+  }
+}
+
+function renderProducts() {
+  const show = S.r === 'K' || S.r === 'A';
+  $('sec-prod').hidden = !show;
+  const tb = $('tb-prod');
+  tb.replaceChildren();
+  if (!show) return;
+  const actual = Object.create(null);
+  for (const ev of S.e || []) {
+    if (ev.o === 'r' && ev.b) {
+      const k = skuOf(ev.b.l);
+      actual[k] = (actual[k] || 0) + (ev.q || 0);
+    }
+  }
+  for (const x of S.p || []) {
+    const act = actual[x.n] || 0;
+    const tags = [];
+    if (!x.a) tags.push(['ปิดขาย', 'err']);
+    if (x.v <= x.m) tags.push(['ใกล้หมด', 'wrn']);
+    const tokens = [x.n, x.d, x.u, fm(x.p), String(x.m), String(act), String(x.v), ...tags.map(t => t[0])];
+    if (!matchFilter(tokens)) continue;
+    tb.append(h('tr', null,
+      h('td', null, x.n),
+      h('td', null, x.d),
+      h('td', null, x.u),
+      h('td', {class: 'num'}, fm(x.p)),
+      h('td', {class: 'num'}, String(x.m)),
+      h('td', {class: 'num'}, String(act)),
+      h('td', {class: 'num'}, String(x.v)),
+      h('td', null, ...tags.map(([t, c]) => h('span', {class: 'tag ' + c}, t))),
+      h('td', null, h('button', {
+        type: 'button',
+        onclick: () => {
+          $('pn').value = x.n;
+          $('pd').value = x.d;
+          $('pu').value = x.u;
+          $('pp').value = fm(x.p);
+          $('pm').value = String(x.m);
+          $('pa').checked = !!x.a;
+          $('pn').focus();
+        }
+      }, 'แก้ไข'))
+    ));
+  }
+}
+
+function renderLots() {
+  const show = S.r === 'K' || S.r === 'A';
+  $('sec-lot').hidden = !show;
+  const tb = $('tb-lot');
+  tb.replaceChildren();
+  if (!show) return;
+  const today = (S.t || '').slice(0, 10);
+  const lots = (S.e || []).filter(x => x.o === 'r' && x.b);
+  for (const ev of lots) {
+    const rid = 'R' + ev._id;
+    const d = daysDiff(today, ev.b.e);
+    const tags = [];
+    if (d <= 0) tags.push(['หมดอายุ', 'err']);
+    if (ev.h) tags.push(['ถูกกัก', 'err']);
+    if ((ev.q || 0) > 0 && d >= 1 && d <= 30) tags.push(['ใกล้หมดอายุ', 'wrn']);
+    const tokens = [rid, ev.b.l, skuOf(ev.b.l), ev.t || '', ev.b.e || '', String(ev.b.q), String(ev.q || 0), fm(ev.b.c), ev.w || '', ...tags.map(t => t[0])];
+    if (!matchFilter(tokens)) continue;
+    tb.append(h('tr', null,
+      h('td', null, rid),
+      h('td', null, ev.b.l),
+      h('td', null, ev.t || ''),
+      h('td', null, ev.b.e || ''),
+      h('td', {class: 'num'}, String(ev.b.q)),
+      h('td', {class: 'num'}, String(ev.q || 0)),
+      h('td', {class: 'num'}, fm(ev.b.c)),
+      h('td', null, ev.w || ''),
+      h('td', null, ...tags.map(([t, c]) => h('span', {class: 'tag ' + c}, t))),
+      h('td', null, h('div', {class: 'acts'},
+        h('button', {type: 'button', onclick: () => {
+          const qs = prompt('จำนวนที่ปรับ (เช่น 5 หรือ -2)');
+          if (qs === null) return;
+          const qv = pi(qs);
+          if (isNaN(qv) || qv === 0) { alert('กรุณากรอกจำนวนเต็มที่ไม่ใช่ 0'); return; }
+          const x = prompt('เหตุผลในการปรับยอด');
+          if (x !== null) api('j', {i: ev._id, q: qv, x: x.trim()});
+        }}, 'ปรับยอด'),
+        h('button', {type: 'button', onclick: () => {
+          const x = prompt(ev.h ? 'เหตุผลในการปลดกัก' : 'เหตุผลในการกัก');
+          if (x !== null) api('h', {n: ev.b.l, h: !ev.h, x: x.trim()});
+        }}, ev.h ? 'ปลดกัก' : 'กัก')
+      ))
+    ));
+  }
+}
+
+function renderHistory() {
+  const show = S.r === 'K' || S.r === 'A';
+  $('sec-his').hidden = !show;
+  const tb = $('tb-his');
+  tb.replaceChildren();
+  if (!show) return;
+  const bal = Object.create(null);
+  const rows = [];
+  const sorted = [...(S.e || [])].sort((a, b) => a._id - b._id);
+  for (const ev of sorted) {
+    for (const m of ev.m || []) {
+      bal[m.r] = (bal[m.r] || 0) + m.q;
+      const actor = ev.o === 'PLACED' ? '#' + ev._id : (ev.o === 'CANCELLED' && ev.b && ev.b.i ? '#' + ev.b.i : (ev.w || ('#' + ev._id)));
+      const qTxt = m.q > 0 ? '+' + m.q : String(m.q);
+      const reason = (ev.b && ev.b.x) ? ev.b.x : '';
+      rows.push([ev.t || '', ev.o, actor, 'R' + m.r, m.l, qTxt, String(bal[m.r]), reason]);
+    }
+  }
+  for (const r of rows) {
+    if (!matchFilter(r)) continue;
+    tb.append(h('tr', null,
+      h('td', null, r[0]),
+      h('td', null, r[1]),
+      h('td', null, r[2]),
+      h('td', null, r[3]),
+      h('td', null, r[4]),
+      h('td', {class: 'num'}, r[5]),
+      h('td', {class: 'num'}, r[6]),
+      h('td', null, r[7])
+    ));
+  }
+}
+
+function renderStaff() {
+  const show = S.r === 'A';
+  $('sec-usr').hidden = !show;
+  const tb = $('tb-usr');
+  tb.replaceChildren();
+  if (!show) return;
+  const map = new Map();
+  for (const ev of [...(S.e || [])].sort((a, b) => a._id - b._id)) {
+    if (ev.o === 'u' && ev.b) map.set(ev.b.n, ev.b.r);
+  }
+  for (const [n, r] of map.entries()) {
+    if (!matchFilter([n, r])) continue;
+    tb.append(h('tr', null, h('td', null, n), h('td', null, r)));
+  }
+}
+
+function renderSales() {
+  const show = S.r === 'A';
+  $('sec-sal').hidden = !show;
+  if (!show) return;
+  const sd = $('sd');
+  if (!sd.value && S.t) sd.value = S.t.slice(0, 10);
+  const d = sd.value;
+  let cnt = 0, sum = 0;
+  for (const ev of S.e || []) {
+    if (ev.o === 'PLACED' && ev.s === 'COMPLETED' && (ev.d || '').slice(0, 10) === d) {
+      cnt += 1;
+      sum += orderTotal(ev);
+    }
+  }
+  $('sal-sum').textContent = `${cnt} บิล ${fm(sum)}`;
+}
+
+function auditDetail(ev) {
+  const b = ev.b || {};
+  if (ev.o === 'p') return `${b.n || ''} ${b.d || ''} ${b.u || ''} ราคา ${fm(b.p)} เตือน ${b.m} ${b.a ? 'เปิดขาย' : 'ปิดขาย'}`;
+  if (ev.o === 'r') return `R${ev._id} ${b.l || ''} จำนวน ${b.q} ต้นทุน ${fm(b.c)} หมดอายุ ${b.e || ''}`;
+  if (ev.o === 'j') return `R${b.i} จำนวน ${b.q > 0 ? '+' + b.q : b.q} เหตุผล ${b.x || ''}`;
+  if (ev.o === 'h') return `${b.n || ''} ${b.h ? 'กัก' : 'ปลดกัก'} เหตุผล ${b.x || ''}`;
+  if (ev.o === 'u') return `${b.n || ''} บทบาท ${b.r || ''}`;
+  if (ev.o === 'PLACED') return `#${ev._id} ${b.n || ''} ยอด ${fm(orderTotal(ev))}`;
+  if (ev.o === 'COMPLETED') return `#${b.i} ส่งมอบ`;
+  if (ev.o === 'CANCELLED') return `#${b.i} ยกเลิก เหตุผล ${b.x || ''}`;
+  return '';
+}
+
+function renderAudit() {
+  const show = S.r === 'A';
+  $('sec-aud').hidden = !show;
+  const tb = $('tb-aud');
+  tb.replaceChildren();
+  if (!show) return;
+  for (const ev of [...(S.e || [])].sort((a, b) => a._id - b._id)) {
+    const det = auditDetail(ev);
+    const actor = ev.w || 'guest';
+    if (!matchFilter([ev.t || '', actor, ev.o, det])) continue;
+    tb.append(h('tr', null,
+      h('td', null, ev.t || ''),
+      h('td', null, actor),
+      h('td', null, ev.o),
+      h('td', null, det)
+    ));
+  }
+}
+
+function render() {
+  const logged = !!S.w && S.r !== 'G';
+  $('fl').hidden = logged;
+  $('ao').hidden = !logged;
+  $('who').textContent = logged ? `${S.w} (${S.r})` : '';
+  $('bo').hidden = S.r === 'G';
+  renderCatalog();
+  renderCart();
+  renderConf();
+  renderOrders();
+  renderProducts();
+  renderLots();
+  renderHistory();
+  renderStaff();
+  renderSales();
+  renderAudit();
+}
+
+$('q').addEventListener('input', renderCatalog);
+$('flt').addEventListener('input', () => {
+  renderOrders();
+  renderProducts();
+  renderLots();
+  renderHistory();
+  renderStaff();
+  renderAudit();
+});
+$('sd').addEventListener('change', renderSales);
+
+$('fl').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const ok = await api('l', {n: $('lu').value.trim(), k: $('lp').value});
+  if (ok) {
+    $('lu').value = '';
+    $('lp').value = '';
+  }
+});
+
+$('lo').addEventListener('click', () => api('q', {}));
+
+$('fco').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (cart.length === 0) { alert('ตะกร้าว่าง'); return; }
+  const pm0 = pmap();
+  const l = cart.map(([n, q]) => [n, q, pm0[n] ? pm0[n].p : 0]);
+  const core = {n: $('cn').value.trim(), f: $('cf').value.trim(), l};
+  const sig = JSON.stringify(core);
+  if (idem.s !== sig || !idem.k) {
+    idem = {s: sig, k: uid()};
+    saveIdem();
+  }
+  const ok = await api('PLACED', {k: idem.k, ...core});
+  if (ok) {
+    cart = [];
+    saveCart();
+    idem = {s: '', k: ''};
+    saveIdem();
+    $('cn').value = '';
+    $('cf').value = '';
+    renderCart();
+  }
+});
+
+$('fp').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const p = pm($('pp').value);
+  const m = pi($('pm').value);
+  if (isNaN(p) || p < 1) { alert('กรุณากรอกราคาที่ถูกต้อง'); return; }
+  if (isNaN(m) || m < 0) { alert('กรุณากรอกจุดเตือนที่ถูกต้อง'); return; }
+  const ok = await api('p', {
+    n: $('pn').value.trim(),
+    d: $('pd').value.trim(),
+    u: $('pu').value.trim(),
+    p,
+    m,
+    a: $('pa').checked
+  });
+  if (ok) {
+    $('pn').value = '';
+    $('pd').value = '';
+    $('pu').value = '';
+    $('pp').value = '';
+    $('pm').value = '';
+    $('pa').checked = true;
+  }
+});
+
+$('fr').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const q = pi($('rq').value);
+  const c = pm($('rc').value);
+  if (isNaN(q) || q < 1) { alert('กรุณากรอกจำนวนรับที่ถูกต้อง'); return; }
+  if (isNaN(c) || c < 0) { alert('กรุณากรอกต้นทุนที่ถูกต้อง'); return; }
+  const ok = await api('r', {
+    l: $('rl').value.trim(),
+    e: $('re').value.trim(),
+    q,
+    c
+  });
+  if (ok) {
+    $('rl').value = '';
+    $('re').value = '';
+    $('rq').value = '';
+    $('rc').value = '';
+  }
+});
+
+$('fu').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const ok = await api('u', {
+    n: $('un').value.trim(),
+    r: $('ur').value,
+    k: $('uk').value
+  });
+  if (ok) {
+    $('un').value = '';
+    $('ur').value = 'A';
+    $('uk').value = '';
+  }
+});
+
+api('g', {});
+</script>
+</body>
+</html>
