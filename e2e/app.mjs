@@ -75,6 +75,7 @@ export const parse = (html) => {
   const goods = part.filter((s) => s.includes('type=number')).map((s) => ({ sku: s.match(/ name=([\w-]+)/)[1], text: plain(s) }));
   return { r, e, goods, raw: html };
 };
+export const cartOf = (html) => [...html.matchAll(/<input(?=[^>]* type=number)(?=[^>]* name=([\w-]+))(?=[^>]* value=(\d+))[^>]*>/g)].map((m) => [m[1], +m[2]]).filter((x) => x[1]);
 export const status = (st, id) => st.e.find((e) => e._id === id)?.status;
 const good = (st, sku) => st.goods.find((g) => g.sku === sku);
 export const available = (st, sku = 'MED-01') => +(good(st, sku)?.text.match(/ มี(\d+)/)?.[1] ?? 0);

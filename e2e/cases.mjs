@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { FAIL, FIRST, FLAG, HOLD, LABEL, OP, OPEN, REAL_LEAK, REPORT, ROLES, args, available, balances, claim, customer, encodeForm, hold, line, lines, moves, opOf, product, real, receipt, report, request, secret, statedCost, statedTotal, status, stockWord } from './app.mjs';
+import { FAIL, FIRST, FLAG, HOLD, LABEL, OP, OPEN, REAL_LEAK, REPORT, ROLES, args, available, balances, cartOf, claim, customer, encodeForm, hold, line, lines, moves, opOf, product, real, receipt, report, request, secret, statedCost, statedTotal, status, stockWord } from './app.mjs';
 import { sleep } from './stack.mjs';
 
 const SKU = 'MED-01', P = FIRST, R = (n) => FIRST + n, NAME = 'พาราเซตามอล 500 มก.';
@@ -52,7 +52,7 @@ async function balanced(c, label = 'ยอดทุกครั้งรับ =
 }
 
 const checkout = (p, name = 'สมหญิง ใจดี', phone = '0898765432') => p.form('place', [name, phone]);
-const goods = async (p, sku = SKU) => (await p.rows(sku)).filter((r) => r.startsWith(sku + ' '));
+const goods = async (p, sku = SKU) => (await p.rows(sku)).filter((r) => !r.startsWith('#'));
 const last = (p) => { const { method, status } = p.docs.at(-1); return [method, status]; };
 
 export const cases = {
@@ -307,8 +307,9 @@ export const cases = {
         await refused(c, `${label}: เปลี่ยนจำนวนถูกปฏิเสธ`, () => send(2));
       }
       for (const q of ['-1', '1.5', '1234567', 'x', '๗']) {
-        const j = c.s.jar(), r = await refused(c, `ปรับตะกร้าเป็น ${JSON.stringify(q)}`, () => c.s.cart(j, [[SKU, q]]), SKU);
-        c.ok(`ตะกร้ายังว่างหลังใส่ ${JSON.stringify(q)}`, (await c.s.state(j)).raw.includes(`name=${SKU} value=0>`), r.text);
+        const j = c.s.jar();
+        await refused(c, `ปรับตะกร้าเป็น ${JSON.stringify(q)}`, () => c.s.cart(j, [[SKU, q]]), SKU);
+        c.eq(`ตะกร้ายังว่างหลังใส่ ${JSON.stringify(q)}`, cartOf((await c.s.state(j)).raw), []);
       }
       for (const [label, op, x] of [['ราคาขาย 999999.99', 'product', put(PR, 3, '999999.99')], ['ราคาขาย 21474836.48', 'product', put(PR, 3, '21474836.48')], ['ราคาขาย 99999999999.00', 'product', put(PR, 3, '99999999999.00')], ['จุดเตือน 99999999999', 'product', put(PR, 4, '99999999999')], ['ต้นทุน 999999.99 จำนวน 9999999', 'receive', ['MED-01/N', RC[1], '9999999', '999999.99']], ['ต้นทุน 21474836.48', 'receive', put(RC, 3, '21474836.48')], ['รับเข้า 99999999999', 'receive', put(RC, 2, '99999999999')], ['ปรับ 99999999999', 'adjust', [String(R(3)), '99999999999', 'ก']], ['ปรับ 16777210', 'adjust', [String(R(3)), '16777210', 'ก']], ['ปรับ 0', 'adjust', [String(R(3)), '0', 'ก']], ['ส่งมอบเลข 99999999999', 'deliver', ['99999999999']], ['ยกเลิกเลข 99999999999', 'cancel', ['99999999999', 'ก']]]) {
         const jar = ['deliver', 'cancel'].includes(op) ? c.sales : c.stock, r = await c.s.api(jar, op, x);
@@ -562,7 +563,7 @@ export const cases = {
       for (const x of ['null', 'http://evil.example', c.s.url + '.evil.example', c.s.url.replace('//', '//x'), c.s.url.replace(/\d+$/, (n) => +n + 1)]) await harmless(c, `คำสั่งของ Admin จาก Origin ${x.replace(/\d{4,}/, 'พอร์ต')} ไม่มีผลกับข้อมูล`, () => c.s.api(c.admin, 'cancel', a1.cancel, { origin: x }));
       const cj = c.s.jar();
       await c.s.cart(cj, [[SKU, '2']]);
-      const inCart = async () => [...(await c.s.state(cj)).raw.matchAll(/type=number[^>]* value=(\d+)>/g)].map((m) => +m[1]);
+      const inCart = async () => cartOf((await c.s.state(cj)).raw).map((x) => x[1]);
       c.eq('ตะกร้าที่ส่งจากหน้าเว็บเองเก็บได้', await inCart(), [2]);
       await harmless(c, 'แก้ตะกร้าโดยไม่มี Origin', () => c.s.cart(cj, [[SKU, '9']], { origin: null }));
       await harmless(c, 'แก้ตะกร้าจาก Origin อื่น', () => c.s.cart(cj, [[SKU, '9']], { origin: 'http://evil.example' }));
