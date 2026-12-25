@@ -1,0 +1,8 @@
+services:
+  a:
+    environment:
+      LD_PRELOAD: /ft/libfaketimeMT.so.1
+      FAKETIME_TIMESTAMP_FILE: /ft/time
+      FAKETIME_CACHE_DURATION: "1"
+      FAKETIME_DONT_FAKE_MONOTONIC: "1"
+    volumes: ["${RUN}/ft:/ft"]

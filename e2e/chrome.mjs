@@ -47,6 +47,7 @@ export class Chrome {
     const p = new Page(this, sessionId, browserContextId);
     this.pages.set(sessionId, p);
     await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map((m) => p.send(m)));
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `{let n=0,f=fetch;window.fetch=async(...a)=>{n++;try{const r=await f(...a);await r.clone().text();return r}finally{setTimeout(()=>n--,30)}};window.__busy=()=>n}` });
     await p.size(width, height);
     await p.goto(url);
     return p;
@@ -62,7 +63,7 @@ export class Chrome {
 
 class Page {
   constructor(chrome, sessionId, contextId) {
-    Object.assign(this, { chrome, sessionId, contextId, alerts: [], answers: [], errors: [], flying: new Set(), quiet: Date.now() });
+    Object.assign(this, { chrome, sessionId, contextId, alerts: [], answers: [], errors: [], });
   }
 
   send(m, p) { return this.chrome.send(m, p, this.sessionId); }
@@ -72,9 +73,7 @@ class Page {
       if (p.type === 'alert') this.alerts.push(p.message);
       const text = p.type === 'prompt' ? this.answers.shift() : undefined;
       this.send('Page.handleJavaScriptDialog', { accept: p.type !== 'prompt' || text !== undefined, promptText: text === undefined ? '' : String(text) }).catch(() => {});
-    } else if (m === 'Network.requestWillBeSent') this.flying.add(p.requestId);
-    else if (m === 'Network.loadingFinished' || m === 'Network.loadingFailed') { this.flying.delete(p.requestId); this.quiet = Date.now(); }
-    else if (m === 'Runtime.exceptionThrown') this.errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
+    } else if (m === 'Runtime.exceptionThrown') this.errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
     else if (m === 'Page.loadEventFired') this.loaded?.();
   }
 
@@ -99,10 +98,9 @@ class Page {
   }
 
   async idle() {
-    const end = Date.now() + 8000;
-    await sleep(40);
-    while (Date.now() < end && (this.flying.size || Date.now() - this.quiet < 60)) await sleep(20);
-    await sleep(20);
+    const end = Date.now() + 15000;
+    do await sleep(15); while (Date.now() < end && (await this.eval(() => document.readyState !== 'complete' || window.__busy?.() > 0)));
+    await this.eval(() => new Promise((r) => setTimeout(r)));
   }
 
   async eval(fn, ...args) {
@@ -150,7 +148,7 @@ class Page {
   }
 
   fill(placeholder, value) {
-    return this.type(`(p)=>[...document.querySelectorAll('input')].find(e=>e.offsetParent&&(e.placeholder==p||p.length>4&&e.placeholder.startsWith(p)))`, value, placeholder);
+    return this.type(`(p)=>[...document.querySelectorAll('input')].find(e=>e.offsetParent&&(e.placeholder==p||p.length>3&&e.placeholder.startsWith(p)))`, value, placeholder);
   }
 
   qty(value, word) {

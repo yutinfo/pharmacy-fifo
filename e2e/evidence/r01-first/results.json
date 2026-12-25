@@ -1,0 +1,312 @@
+{
+ "label": "r01-first",
+ "started": "2026-12-25T17:43:41.171Z",
+ "seconds": 26.99,
+ "mode": "fast",
+ "bytes": 54139,
+ "files": [
+  {
+   "file": "build.gradle",
+   "bytes": 169
+  },
+  {
+   "file": "compose.yaml",
+   "bytes": 196
+  },
+  {
+   "file": "i.html",
+   "bytes": 27506
+  },
+  {
+   "file": "src/main/java/A.java",
+   "bytes": 26268
+  }
+ ],
+ "source": "f5a44424f89d",
+ "commit": "9c9d208",
+ "pass": 0,
+ "fail": 0,
+ "blocked": 20,
+ "results": [
+  {
+   "id": "S00",
+   "title": "ข้อมูลตั้งต้นที่ใส่ตรงลง DB ตรงกับที่แอปเขียนเองผ่าน API เมื่อย้อนเวลา",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.177Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-time --project-directory /tmp/pharmacy-e2e-B4ifVt/s-time/app -f /tmp/pharmacy-e2e-B4ifVt/s-time/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-time_default Creating \n Network pfifo-b4ifvt-time_default Created \n Container pfifo-b4ifvt-time-d-1 Creating \n Container pfifo-b4ifvt-time-a-1 Creating \n Container pfifo-b4ifvt-time-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T01",
+   "title": "ตะกร้า",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "title": "รายงานก่อนขายและขาย 7",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "title": "ขาย 10 และค้นย้อนล็อต A",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "title": "เวลารับเท่ากัน ใช้รหัสตัดสิน",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "title": "ของไม่พอ",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "title": "ราคาเปลี่ยนระหว่างมีตะกร้า",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "title": "ข้อมูลผิดรูปแบบ",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T08",
+   "title": "กดซ้ำพร้อมกัน 5 ครั้ง",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T09",
+   "title": "ลูกค้า 20 คนแย่งของ 12",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "title": "ล้มกลางการเขียน",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.178Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-time --project-directory /tmp/pharmacy-e2e-B4ifVt/s-time/app -f /tmp/pharmacy-e2e-B4ifVt/s-time/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-time_default Creating \n Network pfifo-b4ifvt-time_default Created \n Container pfifo-b4ifvt-time-d-1 Creating \n Container pfifo-b4ifvt-time-a-1 Creating \n Container pfifo-b4ifvt-time-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "title": "ยกเลิกแล้วคืนครั้งรับเดิม",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "title": "กักล็อตก่อนส่งมอบ",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T13",
+   "title": "ล็อตหมดอายุตามเวลาระบบ",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.178Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-time --project-directory /tmp/pharmacy-e2e-B4ifVt/s-time/app -f /tmp/pharmacy-e2e-B4ifVt/s-time/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-time_default Creating \n Network pfifo-b4ifvt-time_default Created \n Container pfifo-b4ifvt-time-d-1 Creating \n Container pfifo-b4ifvt-time-a-1 Creating \n Container pfifo-b4ifvt-time-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T14",
+   "title": "ส่งมอบชนยกเลิก",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T15",
+   "title": "สิทธิ์และข้อมูลรั่ว",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.353Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-api --project-directory /tmp/pharmacy-e2e-B4ifVt/s-api/app -f /tmp/pharmacy-e2e-B4ifVt/s-api/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-api_default Creating \n Network pfifo-b4ifvt-api_default Created \n Container pfifo-b4ifvt-api-d-1 Creating \n Container pfifo-b4ifvt-api-a-1 Creating \n Container pfifo-b4ifvt-api-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T16",
+   "title": "บทบาท ระงับ และ logout",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T17",
+   "title": "รับเข้าขัดกันและปรับยอด",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "T18",
+   "title": "ยอดขายข้ามวันและ restart",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.178Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-time --project-directory /tmp/pharmacy-e2e-B4ifVt/s-time/app -f /tmp/pharmacy-e2e-B4ifVt/s-time/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-time_default Creating \n Network pfifo-b4ifvt-time_default Created \n Container pfifo-b4ifvt-time-d-1 Creating \n Container pfifo-b4ifvt-time-a-1 Creating \n Container pfifo-b4ifvt-time-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  },
+  {
+   "id": "X01",
+   "title": "หน้าจอทุกขนาดและ XSS",
+   "status": "BLOCKED",
+   "at": "2026-12-25T17:44:07.274Z",
+   "ms": 0,
+   "checks": [
+    {
+     "label": "เริ่มระบบ",
+     "pass": false,
+     "note": "Command failed: docker compose -p pfifo-b4ifvt-ui --project-directory /tmp/pharmacy-e2e-B4ifVt/s-ui/app -f /tmp/pharmacy-e2e-B4ifVt/s-ui/app/compose.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/test.yaml -f /home/kittisak/Projects/Private/pharmacy-fifo/e2e/fast.yaml up -d --quiet-pull\n Network pfifo-b4ifvt-ui_default Creating \n Network pfifo-b4ifvt-ui_default Created \n Container pfifo-b4ifvt-ui-d-1 Creating \n Container pfifo-b4ifvt-ui-a-1 Creating \n Container pfifo-b4ifvt-ui-d-1 Error response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute \nError response from daemon: invalid mount config for type \"volume\": invalid mount path: 'd:/data/db' mount path must be absolute\n"
+    }
+   ]
+  }
+ ]
+}

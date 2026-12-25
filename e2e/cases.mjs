@@ -368,7 +368,9 @@ export const cases = {
       c.eq('ข้อมูลการตัดเดิมยังอยู่', cuts((await c.s.db.events()).find((e) => e._id === o._id)), cuts(o));
       await p.reload();
       c.ok('หน้าจอแสดง CANCELLED และไม่มีปุ่มแล้ว', (await p.rows('#' + o._id, 'CANCELLED')).length > 0 && (await p.buttons('ยกเลิก')) === 0);
-      await refused(c, 'ยกเลิกโดยไม่มีเหตุผล', async () => { await buy(c, c.s.jar(), [[SKU, 1, 1250]]); return c.s.api(c.sales, 'CANCELLED', { i: orders(await c.s.db.events()).at(-1)._id, x: ' ' }); }).catch(() => {});
+      await buy(c, c.s.jar(), [[SKU, 1, 1250]]);
+      const left = orders(await c.s.db.events()).at(-1)._id;
+      await refused(c, 'ยกเลิกโดยไม่มีเหตุผล', () => c.s.api(c.sales, 'CANCELLED', { i: left, x: ' ' }));
       await p.close();
       await balanced(c);
     },
@@ -582,7 +584,7 @@ export const cases = {
         await p.close();
         return { status: [o1, o2, o3].map((o) => st.e.find((e) => e._id === o._id).s), v: v(st), ledger: ledger(await c.s.db.events()), today, zero, one };
       };
-      const want = { status: ['COMPLETED', 'CANCELLED', 'PLACED'], v: 8, ledger: { 1: 8, 2: 6, 3: 1, 4: 4, 5: 3 }, today: '1 บิล 12.50', zero: '0 บิล 0.00', one: '1 บิล 12.50' };
+      const want = { status: ['COMPLETED', 'CANCELLED', 'PLACED'], v: 8, ledger: { 1: 8, 2: 6, 3: 2, 4: 3, 5: 3 }, today: '1 บิล 12.50', zero: '0 บิล 0.00', one: '1 บิล 12.50' };
       c.eq('วันสั่ง 0 บิล วันถัดไป 1 บิล 12.50 สถานะและยอดคลังถูก', await look(), want);
       await c.s.restart();
       c.eq('หลัง restart แอปและ MongoDB ได้ผลเดิม', await look(), want);

@@ -53,8 +53,9 @@ export async function cleanup(env) {
 }
 
 export class Stack {
-  constructor(env, name) {
+  constructor(env, name, clock) {
     this.env = env;
+    this.fake = clock;
     this.name = name;
     this.dir = path.join(env.run, 's-' + name);
     this.project = `pfifo-${path.basename(env.run).slice(-6).toLowerCase()}-${name}`;
@@ -81,11 +82,12 @@ export class Stack {
   compose(...args) {
     const f = ['compose', '-p', this.project, '--project-directory', path.join(this.dir, 'app'), '-f', path.join(this.dir, 'app/compose.yaml'), '-f', path.join(ROOT, 'e2e/test.yaml')];
     if (!this.env.final) f.push('-f', path.join(ROOT, 'e2e/fast.yaml'));
+    if (this.fake) f.push('-f', path.join(ROOT, 'e2e/clock.yaml'));
     return sh('docker', [...f, ...args], { env: this.vars });
   }
 
   async ready() {
-    const end = Date.now() + 100000;
+    const end = Date.now() + (this.env.final ? 400000 : 100000);
     for (let i = 1; Date.now() < end; i++) {
       try {
         const r = await fetch(this.url + '/g', { method: 'PUT', headers: { x: '1' }, body: '{}', signal: AbortSignal.timeout(5000) });

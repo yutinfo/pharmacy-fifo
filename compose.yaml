@@ -7,5 +7,5 @@ services:
   environment: [P]
  d:
   image: mongo:9.0.9
-  volumes: [d:/data/db]
-volumes: {d: }
+  volumes: [db:/data/db]
+volumes: {db: }

@@ -22,7 +22,7 @@ const todo = Object.entries(cases).filter(([id]) => !only || only.includes(id));
 async function shard(name) {
   const list = todo.filter(([, k]) => k.shard === name);
   if (!list.length) return;
-  const s = new Stack(env, name);
+  const s = new Stack(env, name, name === 'time');
   try {
     await s.start();
     console.log(`  [${name}] พร้อม ${secs()}`);

@@ -1,0 +1,2 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Shared read-only dependency cache is an incubating feature.
