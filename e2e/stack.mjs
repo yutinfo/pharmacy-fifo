@@ -5,7 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { FIRST, OP, ROLES, body, parse } from './app.mjs';
+import { FIRST, ROLES, decode, encode, encodeForm, message, parse, request } from './app.mjs';
 import { Mongo } from './mongo.mjs';
 
 const ex = promisify(execFile);
@@ -76,7 +76,7 @@ export class Stack {
     this.dbPort = await freePort();
     this.url = `http://127.0.0.1:${this.port}`;
     this.vars = { ...process.env, PORT: this.port, DBPORT: this.dbPort, RUN: dir, CACHE: env.cache, COMPOSE_IGNORE_ORPHANS: '1' };
-    this.db = new Mongo(this.dbPort);
+    this.db = Object.assign(new Mongo(this.dbPort), { raw: Mongo.prototype.events, events() { return this.raw().then((d) => d.map(decode)); }, replace(e) { return Mongo.prototype.replace.call(this, e.map(encode)); } });
     await this.compose('up', '-d', '--quiet-pull');
     await this.ready();
     return this;
@@ -121,14 +121,19 @@ export class Stack {
 
   jar() { return { cookie: '' }; }
 
-  async api(jar, op, a = [], { key = 'k-' + crypto.randomUUID(), method = OP[op] ?? op, signal } = {}) {
-    const headers = jar.cookie ? { cookie: jar.cookie } : {};
-    const r = await fetch(this.url, { method, headers, body: method === 'GET' ? undefined : typeof a === 'string' ? a : body(key, a), signal });
+  async api(jar, op, a = [], { key = 'k-' + crypto.randomUUID(), method = 'POST', origin = this.url, form, extra, signal } = {}) {
+    const headers = jar.cookie ? { cookie: jar.cookie } : {}, get = method === 'GET';
+    if (!get) headers['content-type'] = 'application/x-www-form-urlencoded';
+    if (!get && origin) headers.origin = origin;
+    const r = await fetch(this.url + '/' + (get || key === null ? '' : '?' + encodeURIComponent(key)), { method, headers, body: get ? undefined : form ?? encodeForm({ ...request(op, a), extra }), redirect: 'manual', signal });
     for (const c of r.headers.getSetCookie()) jar.cookie = c.split(';')[0];
-    return { status: r.status, ok: r.ok, text: await r.text() };
+    const html = await r.text(), id = r.headers.get('location')?.match(/^\/#(\d+)$/)?.[1];
+    return { status: r.status, ok: r.status === 302 && id !== undefined, text: id ?? message(html), html };
   }
 
-  async state(jar) { return parse((await this.api(jar, 'GET', [], { method: 'GET' })).text); }
+  cart(jar, items, opt = {}) { return this.api(jar, null, [], { ...opt, form: encodeForm({ items }) }); }
+
+  async state(jar) { const r = await this.api(jar, null, [], { method: 'GET' }); if (r.status !== 200) throw new Error('GET ได้ ' + r.status); return parse(r.html); }
 
   async login(name) {
     const jar = this.jar(), r = await this.api(jar, 'login', [name, this.passwords[name]]);
@@ -150,7 +155,7 @@ export class Stack {
   }
 
   async clock(target) {
-    const at = target && Date.parse(target + '+07:00');
+    const at = target && Date.parse(target.replace(' ', 'T') + '+07:00');
     const offset = target ? Math.ceil((at - Date.now()) / 1000) : 0, b = Buffer.alloc(8), f = fs.openSync(path.join(this.dir, 'ft/offset'), 'r+');
     b.writeBigInt64LE(BigInt(offset));
     fs.writeSync(f, b, 0, 8, 0);
@@ -158,7 +163,7 @@ export class Stack {
     const jar = this.jar(), end = Date.now() + 15000;
     while (Date.now() < end) {
       const { t } = await this.state(jar);
-      if (Math.abs(Date.parse(t.slice(0, 19) + '+07:00') - Date.now() - offset * 1000) < 3000) return t;
+      if (Math.abs(Date.parse(t.slice(0, 19).replace(' ', 'T') + '+07:00') - Date.now() - offset * 1000) < 3000) return t;
       await sleep(150);
     }
     throw new Error('นาฬิกาแอปไม่ตาม ' + target);

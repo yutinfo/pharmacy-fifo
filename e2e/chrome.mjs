@@ -2,7 +2,9 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { LABEL, ROW } from './app.mjs';
+import { FAIL, LABEL, SEARCH, request } from './app.mjs';
+
+const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.readOnly))s+=' '+n.value+' '}return s.replace(/\\s+/g,' ').trim()}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,7 +50,7 @@ export class Chrome {
     const p = new Page(this, sessionId, browserContextId);
     this.pages.set(sessionId, p);
     await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map((m) => p.send(m)));
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `{let n=0,f=fetch;window.fetch=(...a)=>(n++,f(...a));window.__busy=()=>n;window.__row='${ROW}'}` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: HELPERS });
     await p.size(width, height);
     await p.goto(url);
     return p;
@@ -64,45 +66,47 @@ export class Chrome {
 
 class Page {
   constructor(chrome, sessionId, contextId) {
-    Object.assign(this, { chrome, sessionId, contextId, alerts: [], answers: [], errors: [], });
+    Object.assign(this, { chrome, sessionId, contextId, alerts: [], errors: [], docs: [], sent: [] });
   }
 
   send(m, p) { return this.chrome.send(m, p, this.sessionId); }
 
   event(m, p) {
     if (m === 'Page.javascriptDialogOpening') {
-      if (p.type === 'alert') this.alerts.push(p.message);
-      const text = p.type === 'prompt' ? this.answers.shift() : undefined;
-      this.send('Page.handleJavaScriptDialog', { accept: p.type !== 'prompt' || text !== undefined, promptText: text === undefined ? '' : String(text) }).catch(() => {});
+      this.alerts.push(p.type + ': ' + p.message);
+      this.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
     } else if (m === 'Runtime.exceptionThrown') this.errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
+    else if (m === 'Network.requestWillBeSent' && p.type === 'Document') {
+      if (p.redirectResponse && this.docs.length) this.docs.at(-1).status = p.redirectResponse.status;
+      this.docs.push({ id: p.requestId, method: p.request.method, url: p.request.url });
+    } else if (m === 'Network.requestWillBeSentExtraInfo') {
+      const h = Object.fromEntries(Object.entries(p.headers).map(([k, v]) => [k.toLowerCase(), v]));
+      this.sent.push({ origin: h.origin, cookie: !!h.cookie });
+    } else if (m === 'Network.responseReceived' && p.type === 'Document') { const d = this.docs.findLast((x) => x.id === p.requestId); if (d) d.status = p.response.status; }
     else if (m === 'Page.loadEventFired') this.loaded?.();
+  }
+
+  async load(act) {
+    let timer;
+    const done = new Promise((ok, no) => { this.loaded = ok; timer = setTimeout(() => no(new Error('หน้าไม่โหลดใน 15 วินาที')), 15000); });
+    done.catch(() => {});
+    await act();
+    await done;
+    clearTimeout(timer);
+    this.loaded = null;
   }
 
   async size(width, height) {
     const mobile = width < 768;
+    this.width = width;
     await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     await this.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+    await this.eval((w) => new Promise((ok) => { const end = Date.now() + 1000, t = () => (document.documentElement.clientWidth === w || Date.now() > end ? ok() : setTimeout(t, 20)); t(); }), width);
   }
 
-  async goto(url) {
-    const l = new Promise((r) => (this.loaded = r));
-    await this.send('Page.navigate', { url });
-    await l;
-    await this.idle();
-  }
+  goto(url) { return this.load(() => this.send('Page.navigate', { url })); }
 
-  async reload() {
-    const l = new Promise((r) => (this.loaded = r));
-    await this.send('Page.reload');
-    await l;
-    await this.idle();
-  }
-
-  async idle() {
-    const end = Date.now() + 15000;
-    const settled = () => this.eval(() => document.readyState === 'complete' && window.__busy?.() === 0 && new Promise((r) => setTimeout(() => r(true)))).catch(() => false);
-    do await sleep(15); while (Date.now() < end && !(await settled()));
-  }
+  reload() { return this.load(() => this.send('Page.reload')); }
 
   async eval(fn, ...args) {
     const r = await this.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true });
@@ -111,63 +115,93 @@ class Page {
   }
 
   rows(...words) {
-    return this.eval((w) => [...document.querySelectorAll(window.__row)].map((r) => [r, r.innerText.replace(/\s+/g, ' ').trim()]).filter(([r, t]) => r.offsetParent && w.every((x) => ` ${t.replace(/,/g, ' ')} `.replace(/ +/g, ' ').includes(` ${x} `))).map((x) => x[1]), words);
+    return this.eval((w) => [...document.querySelectorAll('p')].filter((r) => r.offsetParent).map(window.__text).filter((t) => w.every((x) => ` ${t.replace(/[,;]/g, ' ')} `.replace(/ +/g, ' ').includes(` ${x} `))), words);
   }
 
-  text() { return this.eval(() => document.body.innerText.replace(/\s+/g, ' ')); }
+  text() { return this.eval(() => window.__text(document.body)); }
 
-  buttons(text, words = []) {
-    return this.eval((t, w) => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.disabled && b.innerText.trim() === t && w.every((x) => (b.closest(window.__row)?.innerText || '').includes(x))).length, text, words);
-  }
+  failed() { return this.eval((f) => [...document.querySelectorAll('form')].flatMap((x) => [...x.childNodes]).filter((n) => n.nodeType === 3 && n.data.trim().startsWith(f)).map((n) => n.data.trim())[0] ?? null, FAIL); }
 
-  async click(text, words = [], nth = 0) {
-    const at = await this.eval((t, w, n) => {
-      const b = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.innerText.trim() === t && w.every((x) => (b.closest(window.__row)?.innerText || '').includes(x)))[n];
+  buttons(label) { return this.eval((t) => [...document.querySelectorAll('input[type=submit]')].filter((b) => b.offsetParent && !b.disabled && b.value === t).length, label); }
+
+  async click(label, times = 1) {
+    const at = await this.eval((t) => {
+      const b = [...document.querySelectorAll('input[type=submit]')].find((b) => b.offsetParent && b.value === t);
       if (!b) return null;
       b.scrollIntoView({ block: 'center', inline: 'center' });
-      const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, top = document.elementFromPoint(x, y);
-      return { x, y, covered: !(top === b || b.contains(top)), disabled: b.disabled };
-    }, text, words, nth);
-    if (!at) throw new Error(`ไม่พบปุ่ม "${text}" ${words.join(' ')}`);
-    if (at.covered) throw new Error(`ปุ่ม "${text}" ถูกบัง`);
-    if (at.disabled) throw new Error(`ปุ่ม "${text}" กดไม่ได้`);
-    const m = (type) => this.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
-    await m('mousePressed');
-    await m('mouseReleased');
-    await this.idle();
+      const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return { x, y, covered: document.elementFromPoint(x, y) !== b, disabled: b.disabled };
+    }, label);
+    if (!at) throw new Error(`ไม่พบปุ่ม "${label}"`);
+    if (at.covered) throw new Error(`ปุ่ม "${label}" ถูกบัง`);
+    if (at.disabled) throw new Error(`ปุ่ม "${label}" กดไม่ได้`);
+    const m = (type, clickCount) => this.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount });
+    await this.load(() => Promise.all(Array.from({ length: times }, (_, i) => [m('mousePressed', i + 1), m('mouseReleased', i + 1)]).flat()));
+    if (times > 1) await this.settle();
+  }
+
+  async settle() {
+    for (let n = -1; n !== this.docs.length; await sleep(300)) n = this.docs.length;
+    await this.eval(() => new Promise((ok) => (document.readyState === 'complete' ? ok() : addEventListener('load', ok))));
+  }
+
+  async key(key, code) {
+    for (const type of ['keyDown', 'keyUp']) await this.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) });
   }
 
   async type(find, value, ...args) {
-    const kind = await this.eval(`(...a)=>{const e=(${find})(...a);if(!e)return null;e.scrollIntoView({block:'center'});e.focus();if(e.type=='checkbox'||e.type=='date'||e.tagName=='SELECT')return e.type=='checkbox'?'checkbox':'set';e.select?.();return 'text'}`, ...args);
+    const kind = await this.eval(`(...a)=>{const e=(${find})(...a);if(!e||!e.offsetParent)return null;e.scrollIntoView({block:'center'});e.focus();if(e.type=='date')return 'set';e.select?.();return 'text'}`, ...args);
     if (!kind) throw new Error('ไม่พบช่องกรอก ' + args.join(' '));
     if (kind === 'text') {
-      if (value === '') await this.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+      if (value === '') await this.key('Backspace', 8);
       else await this.send('Input.insertText', { text: String(value) });
-    } else await this.eval(`(v,...a)=>{const e=(${find})(...a);if(e.type=='checkbox'){if(e.checked!=v)e.click()}else{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}}`, value, ...args);
-    await this.eval(() => document.activeElement?.blur());
-    await this.idle();
+    } else await this.eval(`(v,...a)=>{const e=(${find})(...a);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}`, value, ...args);
   }
 
-  fill(placeholder, value) {
-    return this.type(`(p)=>[...document.querySelectorAll('input')].find(e=>e.offsetParent&&(e.placeholder==p||p.length>3&&e.placeholder.startsWith(p)))`, value, placeholder);
+  async search(value) {
+    const q = '()=>document.querySelector("input[name=q]")';
+    if ((await this.eval(() => document.querySelector('input[name=q]').placeholder)) !== SEARCH) throw new Error('ไม่พบช่องค้นหา');
+    await this.type(q, value);
+    await this.load(() => this.key('Enter', 13));
   }
 
-  cart() { return this.eval(() => [...document.querySelectorAll('output')].map((o) => +o.value.split(', ').at(-1))); }
+  cart() { return this.eval(() => [...document.querySelectorAll('input[type=number]')].map((i) => +i.value).filter(Boolean)); }
 
-  async form(op, values) {
-    for (const [i, v] of values.entries())
-      if (v !== null)
-        await this.type(`(t,i)=>[...[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==t).closest('form').querySelectorAll('input,select')][i]`, v, LABEL[op], i);
-    await this.click(LABEL[op]);
+  quantity(sku) { return this.eval((s) => [...document.querySelectorAll('input[type=number]')].filter((i) => i.name === s).map((i) => +i.value)[0] ?? null, sku); }
+
+  async setQuantity(sku, n) {
+    if ((await this.quantity(sku)) === null) throw new Error('ไม่มีช่องจำนวนของ ' + sku);
+    await this.type('(s)=>[...document.querySelectorAll("input[type=number]")].find(i=>i.name==s)', n, sku);
+    await this.load(() => this.eval(() => document.activeElement.blur()));
+  }
+
+  async enterQuantity(sku, n) {
+    await this.type('(s)=>[...document.querySelectorAll("input[type=number]")].find(i=>i.name==s)', n, sku);
+    await this.load(() => this.key('Enter', 13));
+    await this.settle();
+  }
+
+  async arrow(sku, times, key = 'ArrowUp') {
+    for (let i = 0; i < times; i++) {
+      await this.eval((s) => [...document.querySelectorAll('input[type=number]')].find((i) => i.name === s).focus(), sku);
+      await this.load(() => this.key(key, key === 'ArrowUp' ? 38 : 40));
+    }
+  }
+
+  async form(op, args, times) {
+    const { o, a, h } = request(op, args), at = '(o,n,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value==o)?.form.querySelectorAll("input[name="+n+"]:not([readonly])")??[]][i]';
+    for (const [i, v] of (op === 'place' ? a.slice(0, 2) : a).entries()) await this.type(at, v, o, 'a', i);
+    if (h !== undefined) await this.type(at, h, o, 'h', 0);
+    await this.click(o, times);
   }
 
   has(op) { return this.buttons(LABEL[op]); }
 
   login(user, password) { return this.form('login', [user, password]); }
 
-  logout() { return this.form('login', ['', '']); }
+  logout() { return this.form('logout', []); }
 
-  overflow() { return this.eval(() => document.documentElement.scrollWidth - innerWidth); }
+  overflow() { return this.eval((w) => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - w, this.width); }
 
   async shot(file) {
     const { cssContentSize: s } = await this.send('Page.getLayoutMetrics');
