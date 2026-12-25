@@ -36,11 +36,12 @@ export async function prepare(final) {
     copy(path.join(run, 'warm'));
     console.log('  โหลด dependency ลง cache ครั้งแรก');
     await sh('docker', ['run', '--rm', '-v', `${run}/warm:/home/gradle`, '-v', `${cache}:/cache`, IMAGE, 'bash', '-c', `set -e
-gradle -q --no-daemon -g /cache/gradle installDist & (apt-get update -qq && apt-get install -y -qq faketime) >/dev/null 2>&1; wait %1
+gradle -q --no-daemon -g /cache/gradle installDist
 mkdir -p /cache/jars; cp build/install/*/lib/*.jar /cache/jars/; rm -f /cache/jars/gradle.jar
-cp $(find /usr/lib -name libfaketimeMT.so.1) /cache/; find /cache/gradle \\( -name '*.lock' -o -name gc.properties \\) -delete
+find /cache/gradle \\( -name '*.lock' -o -name gc.properties \\) -delete
 rm -rf /home/gradle/build; chown -R ${me} /cache /home/gradle; touch /cache/ready; chown ${me} /cache/ready`]);
   }
+  await sh('cc', ['-O2', '-shared', '-fPIC', '-o', path.join(run, 'clock.so'), path.join(ROOT, 'e2e/clock.c'), '-ldl']);
   if (!final) {
     const w = path.join(run, 'src'), out = path.join(run, 'classes');
     copy(w);
@@ -56,9 +57,8 @@ export async function cleanup(env) {
 }
 
 export class Stack {
-  constructor(env, name, clock) {
+  constructor(env, name) {
     this.env = env;
-    this.fake = clock;
     this.name = name;
     this.dir = path.join(env.run, 's-' + name);
     this.project = `pfifo-${path.basename(env.run).slice(-6).toLowerCase()}-${name}`;
@@ -69,8 +69,8 @@ export class Stack {
     const { env, dir } = this;
     env.copy(path.join(dir, 'app'));
     fs.mkdirSync(path.join(dir, 'ft'));
-    fs.copyFileSync(path.join(env.cache, 'libfaketimeMT.so.1'), path.join(dir, 'ft/libfaketimeMT.so.1'));
-    fs.writeFileSync(path.join(dir, 'ft/time'), '+0\n');
+    fs.copyFileSync(path.join(env.run, 'clock.so'), path.join(dir, 'ft/clock.so'));
+    fs.writeFileSync(path.join(dir, 'ft/offset'), Buffer.alloc(8));
     if (!env.final) fs.cpSync(path.join(env.run, 'classes'), path.join(dir, 'classes'), { recursive: true });
     this.port = await freePort();
     this.dbPort = await freePort();
@@ -85,7 +85,6 @@ export class Stack {
   compose(...args) {
     const f = ['compose', '-p', this.project, '--project-directory', this.dir, '-f', path.join(ROOT, 'e2e/test.yaml')];
     if (!this.env.final) f.push('-f', path.join(ROOT, 'e2e/fast.yaml'));
-    if (this.fake) f.push('-f', path.join(ROOT, this.env.final ? 'e2e/clock-final.yaml' : 'e2e/clock.yaml'));
     return sh('docker', [...f, ...args], { env: this.vars });
   }
 
@@ -152,9 +151,10 @@ export class Stack {
 
   async clock(target) {
     const at = target && Date.parse(target + '+07:00');
-    const offset = target ? Math.ceil((at - Date.now()) / 1000) : 0, f = path.join(this.dir, 'ft/time');
-    fs.writeFileSync(f + '.new', `${offset < 0 ? '' : '+'}${offset}\n`);
-    fs.renameSync(f + '.new', f);
+    const offset = target ? Math.ceil((at - Date.now()) / 1000) : 0, b = Buffer.alloc(8), f = fs.openSync(path.join(this.dir, 'ft/offset'), 'r+');
+    b.writeBigInt64LE(BigInt(offset));
+    fs.writeSync(f, b, 0, 8, 0);
+    fs.closeSync(f);
     const jar = this.jar(), end = Date.now() + 15000;
     while (Date.now() < end) {
       const { t } = await this.state(jar);

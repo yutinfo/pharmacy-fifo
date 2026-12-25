@@ -15,6 +15,8 @@ services:
     command: gradle run
     environment:
       GRADLE_RO_DEP_CACHE: /ro/caches
-    volumes: ["${RUN}/app:/home/gradle", "${CACHE}/gradle:/ro:ro"]
+      LD_PRELOAD: /ft/clock.so
+      CLOCK_FILE: /ft/offset
+    volumes: ["${RUN}/app:/home/gradle", "${CACHE}/gradle:/ro:ro", "${RUN}/ft:/ft:ro"]
 volumes:
   db: {}

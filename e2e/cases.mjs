@@ -49,7 +49,7 @@ const add = async (p, n, word = SKU) => { for (const _ of range(n)) await p.clic
 
 export const cases = {
   S00: {
-    shard: 'time', title: 'ข้อมูลตั้งต้นที่ใส่ตรงลง DB ตรงกับที่แอปเขียนเองผ่าน API เมื่อย้อนเวลา',
+    title: 'ข้อมูลตั้งต้นที่ใส่ตรงลง DB ตรงกับที่แอปเขียนเองผ่าน API เมื่อย้อนเวลา',
     async run(c) {
       await c.reset([]);
       const want = standard(c.D), k = c.stock;
@@ -67,7 +67,7 @@ export const cases = {
   },
 
   T01: {
-    shard: 'ui', title: 'ตะกร้า',
+    title: 'ตะกร้า',
     async run(c) {
       await c.reset([...standard(c.D), ...second(c.D)]);
       const n = (await c.s.db.events()).length;
@@ -102,7 +102,7 @@ export const cases = {
   },
 
   T02: {
-    shard: 'ui', title: 'รายงานก่อนขายและขาย 7',
+    title: 'รายงานก่อนขายและขาย 7',
     async run(c) {
       await c.reset(standard(c.D));
       const k = await c.page(1440, 900, 'stock1'), rec = (n, ...w) => k.rows('#' + R(n), 'รับ', ...w);
@@ -148,7 +148,7 @@ export const cases = {
   },
 
   T03: {
-    shard: 'api', title: 'ขาย 10 และค้นย้อนล็อต A',
+    title: 'ขาย 10 และค้นย้อนล็อต A',
     async run(c) {
       await c.reset(standard(c.D));
       const g = c.s.jar();
@@ -185,7 +185,7 @@ export const cases = {
   },
 
   T04: {
-    shard: 'api', title: 'เวลารับเท่ากัน ใช้รหัสตัดสิน',
+    title: 'เวลารับเท่ากัน ใช้รหัสตัดสิน',
     async run(c) {
       const same = plus(c.D, -25) + 'T09:00:00Z', runs = [];
       for (const i of range(10)) {
@@ -202,7 +202,7 @@ export const cases = {
   },
 
   T05: {
-    shard: 'ui', title: 'ของไม่พอ',
+    title: 'ของไม่พอ',
     async run(c) {
       await c.reset([...standard(c.D), ...second(c.D)]);
       const g = c.s.jar(), before = ledger(await c.s.db.events());
@@ -226,7 +226,7 @@ export const cases = {
   },
 
   T06: {
-    shard: 'ui', title: 'ราคาเปลี่ยนระหว่างมีตะกร้า',
+    title: 'ราคาเปลี่ยนระหว่างมีตะกร้า',
     async run(c) {
       await c.reset(standard(c.D));
       await buy(c, c.s.jar(), one(1));
@@ -255,7 +255,7 @@ export const cases = {
   },
 
   T07: {
-    shard: 'api', title: 'ข้อมูลผิดรูปแบบ',
+    title: 'ข้อมูลผิดรูปแบบ',
     async run(c) {
       await c.reset([...standard(c.D), ...second(c.D, { sku: 'MED-09', name: 'ปิดขาย', price: 1000, open: false, qty: 5 })]);
       const g = c.s.jar();
@@ -283,7 +283,7 @@ export const cases = {
   },
 
   T08: {
-    shard: 'api', title: 'กดซ้ำพร้อมกัน 5 ครั้ง',
+    title: 'กดซ้ำพร้อมกัน 5 ครั้ง',
     async run(c) {
       const rounds = [];
       for (const i of range(10)) {
@@ -307,7 +307,7 @@ export const cases = {
   },
 
   T09: {
-    shard: 'api', title: 'ลูกค้า 20 คนแย่งของ 12',
+    title: 'ลูกค้า 20 คนแย่งของ 12',
     async run(c) {
       const rounds = [], jars = range(20).map(() => c.s.jar());
       await Promise.all(jars.map((j) => c.s.state(j)));
@@ -324,7 +324,7 @@ export const cases = {
   },
 
   T10: {
-    shard: 'time', title: 'ล้มกลางการเขียน',
+    title: 'ล้มกลางการเขียน',
     async run(c) {
       await c.reset(standard(c.D));
       const g = c.s.jar(), before = await c.s.db.events();
@@ -355,7 +355,7 @@ export const cases = {
   },
 
   T11: {
-    shard: 'ui', title: 'ยกเลิกแล้วคืนครั้งรับเดิม',
+    title: 'ยกเลิกแล้วคืนครั้งรับเดิม',
     async run(c) {
       await c.reset(standard(c.D));
       await buy(c, c.s.jar(), one(7));
@@ -386,7 +386,7 @@ export const cases = {
   },
 
   T12: {
-    shard: 'ui', title: 'กักล็อตก่อนส่งมอบ',
+    title: 'กักล็อตก่อนส่งมอบ',
     async run(c) {
       await c.reset(standard(c.D));
       await buy(c, c.s.jar(), one(7));
@@ -414,7 +414,7 @@ export const cases = {
   },
 
   T13: {
-    shard: 'time', title: 'ล็อตหมดอายุตามเวลาระบบ',
+    title: 'ล็อตหมดอายุตามเวลาระบบ',
     async run(c) {
       await c.reset(standard(c.D));
       await buy(c, c.s.jar(), one(7));
@@ -438,7 +438,7 @@ export const cases = {
   },
 
   T14: {
-    shard: 'api', title: 'ส่งมอบชนยกเลิก',
+    title: 'ส่งมอบชนยกเลิก',
     async run(c) {
       const rounds = [], seen = {};
       for (const i of range(12)) {
@@ -458,7 +458,7 @@ export const cases = {
   },
 
   T15: {
-    shard: 'api', title: 'สิทธิ์และข้อมูลรั่ว',
+    title: 'สิทธิ์และข้อมูลรั่ว',
     async run(c) {
       await c.reset(standard(c.D));
       const g = c.s.jar(), g2 = c.s.jar();
@@ -503,7 +503,7 @@ export const cases = {
   },
 
   T16: {
-    shard: 'ui', title: 'บทบาท ระงับ และ logout',
+    title: 'บทบาท ระงับ และ logout',
     async run(c) {
       await c.reset(standard(c.D));
       const a = await c.page(1440, 900, 'admin'), pw = 'pw-' + Math.random();
@@ -547,7 +547,7 @@ export const cases = {
   },
 
   T17: {
-    shard: 'ui', title: 'รับเข้าขัดกันและปรับยอด',
+    title: 'รับเข้าขัดกันและปรับยอด',
     async run(c) {
       await c.reset(standard(c.D));
       const r3 = String(R(3));
@@ -583,7 +583,7 @@ export const cases = {
   },
 
   T18: {
-    shard: 'time', title: 'ยอดขายข้ามวันและ restart',
+    title: 'ยอดขายข้ามวันและ restart', restarts: true,
     async run(c) {
       await c.reset(standard(c.D));
       for (const q of [1, 2, 3]) await buy(c, c.s.jar(), one(q));
@@ -608,7 +608,7 @@ export const cases = {
   },
 
   X01: {
-    shard: 'ui', title: 'หน้าจอทุกขนาดและ XSS',
+    title: 'หน้าจอทุกขนาดและ XSS',
     async run(c) {
       const evil = '<img src=x onerror=alert(1)>"\'';
       await c.reset(standard(c.D));

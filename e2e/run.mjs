@@ -19,24 +19,24 @@ console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'gradle
 const chrome = await Chrome.launch(), results = [];
 const todo = Object.entries(cases).filter(([id]) => !only || only.includes(id));
 
-const SLOW = ['T18', 'S00', 'T16', 'X01', 'T02', 'T06', 'T17', 'T13', 'T12', 'T01', 'T15'];
+const SLOW = ['T18', 'T16', 'X01', 'T06', 'T12', 'T02', 'T01', 'T17', 'T15', 'T13', 'T09', 'S00'];
 const rank = ([id]) => (SLOW.indexOf(id) + 1 || 99);
-const queue = (time) => todo.filter(([, k]) => (k.shard === 'time') === time).sort((a, b) => rank(a) - rank(b));
-const queues = { x: queue(false), t: queue(true) };
+const list = todo.sort((a, b) => rank(a) - rank(b));
 
 async function shard(name) {
-  const list = queues[name[0]];
-  if (!list.length) return;
-  const s = new Stack(env, name, name[0] === 't');
+  const s = new Stack(env, name);
   try {
     await s.start();
     console.log(`  [${name}] พร้อม ${secs()}`);
     const admin = await s.setup([['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]);
     const users = await s.db.events();
     const D = (await s.state(admin)).t.slice(0, 10), seen = new Set();
-    const jars = { admin, sales: await s.login('sales1'), sales2: await s.login('sales2'), stock: await s.login('stock1') };
+    const WHO = { admin: ['admin', 'A'], sales: ['sales1', 'S'], sales2: ['sales2', 'S'], stock: ['stock1', 'K'] }, jars = { admin, sales: {}, sales2: {}, stock: {} };
+    const alive = async () => clean(await Promise.all(Object.keys(WHO).map(async (k) => (await s.state(jars[k])).r))) === clean(Object.values(WHO).map((x) => x[1]));
     for (let next; (next = list.shift()); ) {
-      const [id, k] = next, checks = [], t = Date.now(), at = new Date().toISOString();
+      const [id, k] = next, checks = [];
+      if (!(await alive())) for (const [k, [name]] of Object.entries(WHO)) jars[k] = await s.login(name);
+      const t = Date.now(), at = new Date().toISOString();
       const ok = (label, pass, note = '') => checks.push({ label, pass: !!pass, note });
       const c = {
         s, D, seen, ...jars, ok,
@@ -45,7 +45,10 @@ async function shard(name) {
         reset: (events) => s.db.replace([...users, ...events]),
         page: async (width, height, who) => { const p = await chrome.page(s.url, { width, height }); if (who) await p.login(who, s.passwords[who]); return p; },
       };
-      try { await k.run(c); } catch (e) { ok('ทำงานจนจบ', false, String(e.stack || e).slice(0, 700)); }
+      try {
+        await k.run(c);
+        if (!k.restarts) ok('session ของผู้ทดสอบทุกบทบาทยังใช้ได้จนจบเคส (การถูกปฏิเสธจึงไม่ได้มาจาก session หมด)', await alive());
+      } catch (e) { ok('ทำงานจนจบ', false, String(e.stack || e).slice(0, 700)); }
       const pass = checks.length > 0 && checks.every((x) => x.pass);
       results.push({ id, title: k.title, status: pass ? 'PASS' : 'FAIL', at, ms: Date.now() - t, checks });
       console.log(`  ${pass ? 'PASS' : 'FAIL'} ${id} ${k.title} (${checks.filter((x) => x.pass).length}/${checks.length}, ${((Date.now() - t) / 1000).toFixed(1)}s)`);
@@ -61,8 +64,7 @@ async function shard(name) {
   }
 }
 
-const names = Object.entries(queues).flatMap(([q, l]) => [...Array(Math.min(l.length, q === 'x' ? 3 : 2)).keys()].map((i) => q + i));
-await Promise.all(names.map(shard));
+await Promise.all([...Array(Math.min(list.length, 4)).keys()].map((i) => shard('s' + i)));
 await chrome.close();
 await cleanup(env);
 results.sort((a, b) => (a.id < b.id ? -1 : 1));
