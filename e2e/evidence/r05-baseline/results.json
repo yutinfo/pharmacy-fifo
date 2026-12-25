@@ -758,7 +758,7 @@
     {
      "label": "อ่าน DB ใหม่: ไม่มีข้อมูลขายค้าง",
      "pass": true,
-     "note": "[{\"_id\":-4,\"b\":{\"k\":\"1uKucyqY+lZcNtH1c00WDw==:eziAk0PrZqavZTERQUv6WCluusU0XgMeAZKtqVOVTnTMrdmzn7Zpkqm5wHH5SPdk86TmBqT7lvcdJeL/qxmtYg==\",\"n\":\"admin\",\"r\":\"A\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:15:57.972473528\",\"w\":null},{\"_id\":-3,\"b\":{\"k\":\"m8jn6cYPRqK+z9wVs/dslg==:nBTEN+QQkyQw7R/26dtlLWsL9zrDxWKv39lDQhchjhHp8mr1HcVg5xCIZ+dWhnT/C1PvkZF/dtu02NzSmP6FqQ==\",\"n\":\"sales1\",\"r\":\"S\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:16:18.512563744\",\"w\":\"admin\"},{\"_id\":-2,\"b\":{\"k\":\"qkEFxuIWptFqr6Gxs5U3tg==:4tUMe2NixVy6ycU8xsNDfj+VXdQ3X64Bvk82FiBTd5LF7FdnWrf1NM2ERflfilZNLpOW3KLmLGytdPWHQYo8xQ==\",\"n\":\"sales2\",\"r\":\"S\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:16:20.016359664\",\"w\":\"admin\"},{\"_id\":-1,\"b\":{\"k\":\"sksx9oAvEue+3CLim/WK"
+     "note": "[{\"_id\":-4,\"b\":{\"k\":\"1uKucyqY+lZcNtH1c00WDw==:[ตัดแฮชออก]\",\"n\":\"admin\",\"r\":\"A\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:15:57.972473528\",\"w\":null},{\"_id\":-3,\"b\":{\"k\":\"m8jn6cYPRqK+z9wVs/dslg==:[ตัดแฮชออก]\",\"n\":\"sales1\",\"r\":\"S\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:16:18.512563744\",\"w\":\"admin\"},{\"_id\":-2,\"b\":{\"k\":\"qkEFxuIWptFqr6Gxs5U3tg==:[ตัดแฮชออก]\",\"n\":\"sales2\",\"r\":\"S\"},\"m\":[],\"o\":\"u\",\"t\":\"2026-12-26T01:16:20.016359664\",\"w\":\"admin\"},{\"_id\":-1,\"b\":{\"k\":\"sksx9oAvEue+3CLim/WK"
     },
     {
      "label": "พร้อมขายยัง 12",

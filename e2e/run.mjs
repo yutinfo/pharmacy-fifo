@@ -15,7 +15,7 @@ const T0 = Date.now(), secs = () => ((Date.now() - T0) / 1000).toFixed(1) + 's';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const env = await prepare(final);
-console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'gradle run จากไฟล์ที่ส่ง' : 'ชุดรันเร็ว'} เตรียมเสร็จ ${secs()}`);
+console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'jbang A.java จากไฟล์ที่ส่ง' : 'ชุดรันเร็ว'} เตรียมเสร็จ ${secs()}`);
 const chrome = await Chrome.launch(), results = [];
 const todo = Object.entries(cases).filter(([id]) => !only || only.includes(id));
 
@@ -71,6 +71,6 @@ results.sort((a, b) => (a.id < b.id ? -1 : 1));
 let commit = '';
 try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch {}
 const count = (s) => results.filter((r) => r.status === s).length;
-fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ label, started, seconds: (Date.now() - T0) / 1000, mode: final ? 'gradle run' : 'fast', bytes: env.bytes, files: env.files, source: env.hash, commit, pass: count('PASS'), fail: count('FAIL'), blocked: count('BLOCKED'), results }, null, 1));
+fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ label, started, seconds: (Date.now() - T0) / 1000, mode: final ? 'jbang A.java' : 'fast', bytes: env.bytes, files: env.files, source: env.hash, commit, pass: count('PASS'), fail: count('FAIL'), blocked: count('BLOCKED'), results }, null, 1));
 console.log(`${label}: PASS ${count('PASS')} FAIL ${count('FAIL')} BLOCKED ${count('BLOCKED')} จาก ${results.length} เคส ${results.reduce((a, r) => a + r.checks.length, 0)} จุดตรวจ ใน ${secs()}`);
 process.exit(count('PASS') === results.length ? 0 : 1);

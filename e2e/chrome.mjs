@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { FAIL, LABEL, SEARCH, request } from './app.mjs';
 
-const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.readOnly))s+=' '+n.value+' '}return s.replace(/\\s+/g,' ').trim()}`;
+const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.type=='submit'))s+=' '+n.value+' '}return s.replace(/${LABEL.place}=/g,'${LABEL.place} =').replace(/\\s+/g,' ').trim()}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -165,7 +165,7 @@ class Page {
     await this.load(() => this.key('Enter', 13));
   }
 
-  cart() { return this.eval(() => [...document.querySelectorAll('input[type=number]')].map((i) => +i.value).filter(Boolean)); }
+  cart() { return this.eval(() => [...document.querySelectorAll('input[type=number]')].sort((a, b) => (a.name < b.name ? -1 : 1)).map((i) => +i.value).filter(Boolean)); }
 
   quantity(sku) { return this.eval((s) => [...document.querySelectorAll('input[type=number]')].filter((i) => i.name === s).map((i) => +i.value)[0] ?? null, sku); }
 
@@ -189,9 +189,9 @@ class Page {
   }
 
   async form(op, args, times) {
-    const { o, a, h } = request(op, args), at = '(o,n,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value==o)?.form.querySelectorAll("input[name="+n+"]:not([readonly])")??[]][i]';
-    for (const [i, v] of (op === 'place' ? a.slice(0, 2) : a).entries()) await this.type(at, v, o, 'a', i);
-    if (h !== undefined) await this.type(at, h, o, 'h', 0);
+    const { a, ...r } = request(op, args), at = '(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value==o)?.form.querySelectorAll("input[name=a]")??[]][i]';
+    const o = op === 'place' ? await this.eval((l) => [...document.querySelectorAll('input[type=submit]')].map((b) => b.value).find((v) => v.startsWith(l)), LABEL.place + '=') : r.o;
+    for (const [i, v] of a.entries()) await this.type(at, v, o, i);
     await this.click(o, times);
   }
 

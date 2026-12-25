@@ -12,11 +12,10 @@ services:
   a:
     image: gradle:9.9.4-jdk27
     network_mode: service:n
-    command: gradle run
+    command: /jbang/bin/jbang A.java
     environment:
-      GRADLE_RO_DEP_CACHE: /ro/caches
       LD_PRELOAD: /ft/clock.so
       CLOCK_FILE: /ft/offset
-    volumes: ["${RUN}/app:/home/gradle", "${CACHE}/gradle:/ro:ro", "${RUN}/ft:/ft:ro"]
+    volumes: ["${RUN}/app:/home/gradle", "${CACHE}/jbang:/jbang:ro", "${RUN}/ft:/ft:ro"]
 volumes:
   db: {}

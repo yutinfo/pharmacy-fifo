@@ -12,7 +12,7 @@ const ex = promisify(execFile);
 export const ROOT = path.resolve(import.meta.dirname, '..');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const sh = async (cmd, args, opt = {}) => (await ex(cmd, args, { maxBuffer: 1e8, ...opt })).stdout;
-const IMAGE = 'gradle:9.9.4-jdk27';
+const IMAGE = 'gradle:9.9.4-jdk27', JBANG = '0.145.0', JBANG_SHA = 'c3f279d43b9054c8a64d56b1fb64ddc68aced6c0b3989a1c2ae9792f617a3557';
 const me = `${process.getuid()}:${process.getgid()}`;
 
 export const counted = () => {
@@ -28,7 +28,7 @@ export async function prepare(final) {
   const hash = crypto.createHash('sha256');
   for (const { file } of files) hash.update(file + '\0').update(fs.readFileSync(path.join(ROOT, file)));
   const deps = files.filter((f) => !/\.(java|html)$/.test(f.file)).map((f) => fs.readFileSync(path.join(ROOT, f.file), 'utf8')).join().match(/[\w.-]+:[\w.-]+:\d[\w.-]*/g).sort().join();
-  const key = crypto.createHash('sha256').update(IMAGE + deps).digest('hex').slice(0, 12);
+  const key = crypto.createHash('sha256').update(IMAGE + JBANG + deps).digest('hex').slice(0, 12);
   const cache = path.join(os.homedir(), '.cache/pharmacy-e2e', key);
   const copy = (to) => files.forEach(({ file }) => { fs.mkdirSync(path.dirname(path.join(to, file)), { recursive: true }); fs.copyFileSync(path.join(ROOT, file), path.join(to, file)); });
   if (!fs.existsSync(path.join(cache, 'ready'))) {
@@ -36,17 +36,20 @@ export async function prepare(final) {
     copy(path.join(run, 'warm'));
     console.log('  โหลด dependency ลง cache ครั้งแรก');
     await sh('docker', ['run', '--rm', '-v', `${run}/warm:/home/gradle`, '-v', `${cache}:/cache`, IMAGE, 'bash', '-c', `set -e
-gradle -q --no-daemon -g /cache/gradle installDist
-mkdir -p /cache/jars; cp build/install/*/lib/*.jar /cache/jars/; rm -f /cache/jars/gradle.jar
-find /cache/gradle \\( -name '*.lock' -o -name gc.properties \\) -delete
-rm -rf /home/gradle/build; chown -R ${me} /cache /home/gradle; touch /cache/ready; chown ${me} /cache/ready`]);
+curl -fsSLo /tmp/jbang.zip https://github.com/jbangdev/jbang/releases/download/v${JBANG}/jbang-${JBANG}.zip
+echo '${JBANG_SHA}  /tmp/jbang.zip' | sha256sum -c
+unzip -q /tmp/jbang.zip -d /tmp; mv /tmp/jbang-${JBANG} /cache/jbang
+export JBANG_REPO=/tmp/m2; mkdir -p /cache/jars
+/cache/jbang/bin/jbang build A.java
+/cache/jbang/bin/jbang info classpath A.java | tr ':' '\\n' | grep '^/tmp/m2/' | xargs cp -t /cache/jars
+chown -R ${me} /cache /home/gradle; touch /cache/ready; chown ${me} /cache/ready`]);
   }
   await sh('cc', ['-O2', '-shared', '-fPIC', '-o', path.join(run, 'clock.so'), path.join(ROOT, 'e2e/clock.c'), '-ldl']);
   if (!final) {
     const w = path.join(run, 'src'), out = path.join(run, 'classes');
     copy(w);
     fs.mkdirSync(out);
-    await sh('docker', ['run', '--rm', '-u', me, '-v', `${w}:/w:ro`, '-v', `${out}:/out`, '-v', `${cache}/jars:/jars:ro`, IMAGE, 'bash', '-c', `javac -d /out -cp '/jars/*' $(find /w/src -name '*.java')`]);
+    await sh('docker', ['run', '--rm', '-u', me, '-v', `${w}:/w:ro`, '-v', `${out}:/out`, '-v', `${cache}/jars:/jars:ro`, IMAGE, 'bash', '-c', `javac -d /out -cp '/jars/*' $(find /w -name '*.java')`]);
   }
   return { files, run, cache, final, copy, hash: hash.digest('hex').slice(0, 12), bytes: files.reduce((a, f) => a + f.bytes, 0) };
 }
