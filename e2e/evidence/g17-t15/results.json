@@ -1,0 +1,978 @@
+{
+ "label": "g17-t15",
+ "started": "2026-12-25T22:27:28.785Z",
+ "seconds": 18.06,
+ "mode": "fast",
+ "bytes": 3979,
+ "files": [
+  {
+   "file": "A.java",
+   "bytes": 3911
+  },
+  {
+   "file": "jbang.properties",
+   "bytes": 68
+  }
+ ],
+ "source": "149910326938",
+ "commit": "1e8b909",
+ "pass": 1,
+ "fail": 0,
+ "blocked": 0,
+ "results": [
+  {
+   "id": "T15",
+   "title": "สิทธิ์และข้อมูลรั่ว",
+   "status": "PASS",
+   "at": "2026-12-25T22:27:37.782Z",
+   "ms": 7574,
+   "checks": [
+    {
+     "label": "Guest เรียก product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก receive",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก adjust",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก hold",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก deliver",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest เรียก cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Sales เรียก product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Sales เรียก receive",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Sales เรียก adjust",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Sales เรียก hold",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Sales เรียก staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Stock เรียก staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Stock เรียก deliver",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Stock เรียก cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"-\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"-\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"-\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"A\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"A\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"A\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"l\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"l\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"l\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"t\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"t\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"t\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"o\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"o\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"o\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"c\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"c\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"c\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"k\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"k\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"k\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aPLACED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aPLACED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aPLACED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \" aCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \" aCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \" aCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED \" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED \" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED \" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"acancelled\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"acancelled\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"acancelled\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"x\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"x\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"x\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \">\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \">\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \">\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"<\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"<\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"<\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED><input\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED><input\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"aCANCELLED><input\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\\naCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\\naCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"PLACED=0.00\\naCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\\naCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\\naCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"\\naCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a placeholder=ชื่อ/SKU/LOT/#\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a placeholder=ชื่อ/SKU/LOT/#\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a placeholder=ชื่อ/SKU/LOT/#\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a type=submit\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a type=submit\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a type=submit\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a value=LOGIN\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a value=LOGIN\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"a value=LOGIN\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"submit name=a value=LOGIN\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"submit name=a value=LOGIN\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"submit name=a value=LOGIN\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"LOGIN\\naCANCELLED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"LOGIN\\naCANCELLED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"LOGIN\\naCANCELLED\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"Lx\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"Lx\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"Lx\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"text\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"text\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"text\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"0.00\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"0.00\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"0.00\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"post action=?0\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"post action=?0\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"post action=?0\" พร้อมข้อมูล product",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"a\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"a\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"A\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"A\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"S\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"S\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"Sale\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"Sale\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"ASale \" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"ASale \" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"AAdmin\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"AAdmin\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"aPLACED\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"aPLACED\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"ASale\\nAAdminStockSale\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"ASale\\nAAdminStockSale\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"Zx\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"Zx\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"a placeholder=0.00\" พร้อมข้อมูล staff",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Admin ส่งคำสั่งที่ไม่มีบนหน้าจอ \"a placeholder=0.00\" พร้อมข้อมูล cancel",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method PUT กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method DELETE กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method PATCH กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method OPTIONS กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method GETA กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ใช้ HTTP method X กับคำสั่งยกเลิกบิล",
+     "pass": true,
+     "note": "HTTP 404 \"ผิด\" เหตุการณ์ 12→12"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"n\" พร้อมข้อมูล staff ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"n\" พร้อมข้อมูล cancel ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"n\" พร้อมข้อมูล product ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"null\" พร้อมข้อมูล staff ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"null\" พร้อมข้อมูล cancel ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"null\" พร้อมข้อมูล product ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"nCANCELLED\" พร้อมข้อมูล staff ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"nCANCELLED\" พร้อมข้อมูล cancel ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ส่งคำสั่ง \"nCANCELLED\" พร้อมข้อมูล product ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"AAdminStockSale\\nevil\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"cแก้\\n7\\nก\\n\\n\\n99\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"PLACED=12.50\\nก\\n08\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"LOGIN\\nก\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"Mออก\\nก\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest ขึ้นบรรทัดใหม่ดิบใน body เพื่อปลอมเหตุการณ์ \"nดู\\nก\" ไม่ได้",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "Guest อื่นไม่เห็นใบยืนยัน",
+     "pass": true,
+     "note": "0"
+    },
+    {
+     "label": "เจ้าของเห็นใบของตัวเอง",
+     "pass": true,
+     "note": "[11]"
+    },
+    {
+     "label": "Guest ไม่มีต้นทุน ล็อต ยอดคงเหลือจริง หรือชื่อพนักงาน",
+     "pass": true,
+     "note": "[[null,null],[null,null]]"
+    },
+    {
+     "label": "Guest อื่นค้น \"MED-01/A\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"#11\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"11\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"admin\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"stock1\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"oรับ\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"กัก\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"AAdminStockSale\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Guest อื่นค้น \"2026-12-26\" ไม่พบข้อมูลหลังบ้านหรือบิลของคนอื่น",
+     "pass": true,
+     "note": "[200,0,null]"
+    },
+    {
+     "label": "Sales ไม่เห็นต้นทุนและบัญชีพนักงาน",
+     "pass": true,
+     "note": "[null,0]"
+    },
+    {
+     "label": "Sales เห็นล็อตที่จัดให้และลูกค้า",
+     "pass": true,
+     "note": "#11 7 -2 MED-01/A 2026-12-26T05:27:37.787767324 2026-12-26 05:27:37.787767324 2 MED-01 พาราเซตามอล 500 มก. กล่อง 12.50; PLACED=25.00 ลูกค้าทดสอบ 0812345678"
+    },
+    {
+     "label": "Stock ไม่เห็นลูกค้าและบัญชีพนักงาน",
+     "pass": true,
+     "note": "[null,0,true]"
+    },
+    {
+     "label": "ไม่มีแฮชรหัสผ่านในคำตอบใดเลย",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "DB ไม่มีรหัสผ่านจริงหรือ session token",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "คำสั่งของ Admin ที่ไม่มี Origin ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "คำสั่งของ Admin จาก Origin null ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "คำสั่งของ Admin จาก Origin http://evil.example ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "คำสั่งของ Admin จาก Origin http://127.0.0.1:พอร์ต.evil.example ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "คำสั่งของ Admin จาก Origin http://x127.0.0.1:พอร์ต ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "คำสั่งของ Admin จาก Origin http://127.0.0.1:พอร์ต ไม่มีผลกับข้อมูล",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "ตะกร้าที่ส่งจากหน้าเว็บเองเก็บได้",
+     "pass": true,
+     "note": "[2]"
+    },
+    {
+     "label": "แก้ตะกร้าโดยไม่มี Origin",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "แก้ตะกร้าจาก Origin อื่น",
+     "pass": true,
+     "note": "HTTP 200 \"\" ข้อมูลใน DB เหมือนเดิมทุกตัวอักษร"
+    },
+    {
+     "label": "ตะกร้าไม่เปลี่ยน",
+     "pass": true,
+     "note": "[2]"
+    },
+    {
+     "label": "ก่อนลองโจมตี เบราว์เซอร์นี้ login เป็น Admin อยู่จริง",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "สร้างบัญชี Admin ใหม่แทน Admin: ฟอร์มจากพอร์ตอื่นใน Chrome จริงส่ง cookie ของ Admin มาด้วย แต่ server ไม่ทำตาม",
+     "pass": true,
+     "note": "[[true],[\"POST\",200],[],12]"
+    },
+    {
+     "label": "ใส่ของลงตะกร้าแทนผู้ใช้: ฟอร์มจากพอร์ตอื่นใน Chrome จริงส่ง cookie ของ Admin มาด้วย แต่ server ไม่ทำตาม",
+     "pass": true,
+     "note": "[[true],[\"POST\",200],[],12]"
+    },
+    {
+     "label": "fetch จากเว็บต้นทางอื่นสั่งแทน Admin ไม่ได้",
+     "pass": true,
+     "note": "ถึง opaque0, ถูกบล็อก, ถูกบล็อก"
+    },
+    {
+     "label": "หลังถูกโจมตี Admin ยัง login อยู่ ตะกร้าว่างเหมือนเดิม และบิลยังเป็น PLACED",
+     "pass": true,
+     "note": "[1,[],\"PLACED\"]"
+    },
+    {
+     "label": "ยอดไม่เปลี่ยนจากคำขอที่ถูกปฏิเสธ",
+     "pass": true,
+     "note": "10"
+    },
+    {
+     "label": "คำขอรูปแบบเดียวกันสำเร็จเมื่อผู้มีสิทธิ์เป็นคนส่ง (การปฏิเสธข้างบนจึงมาจากสิทธิ์)",
+     "pass": true,
+     "note": "[]"
+    },
+    {
+     "label": "ยอดทุกครั้งรับ = ผลรวมความเคลื่อนไหวใน DB และไม่ติดลบ",
+     "pass": true,
+     "note": "{\"1\":8,\"2\":6,\"3\":4,\"4\":4,\"5\":3,\"9\":1}"
+    },
+    {
+     "label": "ไม่มีครั้งรับใดติดลบ",
+     "pass": true,
+     "note": "{\"1\":8,\"2\":6,\"3\":4,\"4\":4,\"5\":3,\"9\":1}"
+    },
+    {
+     "label": "session ของผู้ทดสอบทุกบทบาทยังใช้ได้จนจบเคส (การถูกปฏิเสธจึงไม่ได้มาจาก session หมด)",
+     "pass": true,
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

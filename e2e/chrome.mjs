@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { FAIL, LABEL, SEARCH, request } from './app.mjs';
 
+const FIELD = '(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value.startsWith(o))?.form.querySelectorAll("input[name=a]:not([type=submit])")??[]][i]';
+
 const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.type=='submit'))s+=' '+n.value+' '}return s.replace(/${LABEL.place}=/g,'${LABEL.place} =').replace(/\\s+/g,' ').trim()}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,10 +161,9 @@ class Page {
   }
 
   async search(value) {
-    const q = '()=>document.querySelector("input[name=q]")';
-    if ((await this.eval(() => document.querySelector('input[name=q]').placeholder)) !== SEARCH) throw new Error('ไม่พบช่องค้นหา');
-    await this.type(q, value);
-    await this.load(() => this.key('Enter', 13));
+    if ((await this.eval(`(...a)=>(${FIELD})(...a)?.placeholder`, LABEL.look, 0)) !== SEARCH) throw new Error('ไม่พบช่องค้นหา');
+    if (value) await this.type(FIELD, value, LABEL.look, 0);
+    await this.click(LABEL.look);
   }
 
   cart() { return this.eval(() => [...document.querySelectorAll('input[type=number]')].sort((a, b) => (a.name < b.name ? -1 : 1)).map((i) => +i.value).filter(Boolean)); }
@@ -172,26 +173,21 @@ class Page {
   async setQuantity(sku, n) {
     if ((await this.quantity(sku)) === null) throw new Error('ไม่มีช่องจำนวนของ ' + sku);
     await this.type('(s)=>[...document.querySelectorAll("input[type=number]")].find(i=>i.name==s)', n, sku);
-    await this.load(() => this.eval(() => document.activeElement.blur()));
+    await this.load(() => this.key('Enter', 13));
   }
 
-  async enterQuantity(sku, n) {
-    await this.type('(s)=>[...document.querySelectorAll("input[type=number]")].find(i=>i.name==s)', n, sku);
-    await this.load(() => this.key('Enter', 13));
-    await this.settle();
-  }
+  total() { return this.eval((l) => [...document.querySelectorAll('input[type=submit]')].map((b) => b.value).find((v) => v.startsWith(l))?.slice(l.length) ?? null, LABEL.place + '='); }
 
   async arrow(sku, times, key = 'ArrowUp') {
-    for (let i = 0; i < times; i++) {
-      await this.eval((s) => [...document.querySelectorAll('input[type=number]')].find((i) => i.name === s).focus(), sku);
-      await this.load(() => this.key(key, key === 'ArrowUp' ? 38 : 40));
-    }
+    await this.eval((s) => [...document.querySelectorAll('input[type=number]')].find((i) => i.name === s).focus(), sku);
+    for (let i = 0; i < times; i++) await this.key(key, key === 'ArrowUp' ? 38 : 40);
+    await this.load(() => this.key('Enter', 13));
   }
 
   async form(op, args, times) {
-    const { a, ...r } = request(op, args), at = '(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value==o)?.form.querySelectorAll("input[name=a]")??[]][i]';
+    const { a, ...r } = request(op, args);
     const o = op === 'place' ? await this.eval((l) => [...document.querySelectorAll('input[type=submit]')].map((b) => b.value).find((v) => v.startsWith(l)), LABEL.place + '=') : r.o;
-    for (const [i, v] of a.entries()) await this.type(at, v, o, i);
+    for (const [i, v] of a.entries()) if (v !== '') await this.type(FIELD, v, o, i);
     await this.click(o, times);
   }
 

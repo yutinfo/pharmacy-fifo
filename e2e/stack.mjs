@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { FIRST, ROLES, decode, encode, encodeForm, message, parse, request } from './app.mjs';
+
+const bangkok = (date) => new Date(Date.parse(date) + 7 * 36e5).toISOString().slice(0, 19).replace('T', ' ');
 import { Mongo } from './mongo.mjs';
 
 const ex = promisify(execFile);
@@ -131,12 +133,14 @@ export class Stack {
     const r = await fetch(this.url + '/' + (get || key === null ? '' : '?' + encodeURIComponent(key)), { method, headers, body: get ? undefined : form ?? encodeForm({ ...request(op, a), extra }), redirect: 'manual', signal });
     for (const c of r.headers.getSetCookie()) jar.cookie = c.split(';')[0];
     const html = await r.text(), id = r.headers.get('location')?.match(/^\/#(\d+)$/)?.[1];
-    return { status: r.status, ok: r.status === 302 && id !== undefined, text: id ?? message(html), html };
+    return { status: r.status, ok: r.status === 302 && id !== undefined, text: id ?? message(html), html, t: bangkok(r.headers.get('date')) };
   }
 
-  cart(jar, items, opt = {}) { return this.api(jar, null, [], { ...opt, form: encodeForm({ items }) }); }
+  cart(jar, items, opt = {}) { return this.api(jar, null, [], { ...opt, form: encodeForm({ ...request('look', []), items }) }); }
 
-  async state(jar) { const r = await this.api(jar, null, [], { method: 'GET' }); if (r.status !== 200) throw new Error('GET ได้ ' + r.status); return parse(r.html); }
+  look(jar, q, opt = {}) { return this.api(jar, 'look', [q], opt); }
+
+  async state(jar) { const r = await this.api(jar, null, [], { method: 'GET' }); if (r.status !== 200) throw new Error('GET ได้ ' + r.status); return { ...parse(r.html), t: r.t }; }
 
   async login(name) {
     const jar = this.jar(), r = await this.api(jar, 'login', [name, this.passwords[name]]);

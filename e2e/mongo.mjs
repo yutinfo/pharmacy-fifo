@@ -103,7 +103,7 @@ export class Mongo {
   }
 
   async events() {
-    const r = await this.cmd({ find: 'a', filter: {}, sort: { _id: 1 }, batchSize: 100000, singleBatch: true });
+    const r = await this.cmd({ find: 'a', filter: {}, hint: { $natural: 1 }, batchSize: 100000, singleBatch: true });
     return r.cursor.firstBatch;
   }
 
