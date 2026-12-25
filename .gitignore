@@ -1,0 +1,5 @@
+build/
+.gradle/
+.codex-runs/
+.agy-runs/
+e2e/.run/

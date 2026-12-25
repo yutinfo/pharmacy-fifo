@@ -1,0 +1,15 @@
+import com.mongodb.client.*;import io.javalin.*;import io.javalin.http.*;import org.bson.*;
+MongoCollection<Document>C=MongoClients.create("mongodb://d").getDatabase("a").getCollection("a");
+String h(String p,String s)throws Exception{return s+new BigInteger(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(new PBEKeySpec(p.toCharArray(),s.getBytes(),600000,256)).getEncoded());}
+synchronized void f(Context c)throws Exception{
+var t=LocalDateTime.now(ZoneId.of("Asia/Bangkok"))+"";
+switch(c.pathParam("o")){
+case"hash"->{long a=System.nanoTime();h("secret",UUID.randomUUID()+"");c.result((System.nanoTime()-a)/1000000+" ms");}
+case"login"->{c.req().changeSessionId();c.sessionAttribute("u","x");c.result("ok");}
+case"who"->c.result(c.sessionAttribute("u")+" "+c.req().getSession().getMaxInactiveInterval());
+case"out"->{c.req().getSession().invalidate();c.result("bye");}
+case"boom"->throw new BadRequestResponse("ผิด");
+case"npe"->{Object o=null;o.hashCode();}
+default->{var b=Document.parse(c.body());int n=0;for(var e:C.find().sort(new Document("_id",1)).into(new ArrayList<>()))n=(int)e.get("_id")+1;C.insertOne(new Document("_id",n).append("t",t).append("o",c.pathParam("o")).append("b",b));c.result(new Document("n",n).append("t",t).append("b",b).append("k",Security.getAlgorithms("KDF")+""+Security.getAlgorithms("SecretKeyFactory")).toJson());}
+}}
+void main(){Javalin.create(c->{c.routes.get("/",x->x.html(Files.readString(Path.of("i.html"))));c.routes.put("/{o}",this::f);}).start(8080);}
