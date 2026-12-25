@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { LABEL, ROW } from './app.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -47,7 +48,7 @@ export class Chrome {
     const p = new Page(this, sessionId, browserContextId);
     this.pages.set(sessionId, p);
     await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map((m) => p.send(m)));
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `{let n=0,f=fetch;window.fetch=async(...a)=>{n++;try{const r=await f(...a);await r.clone().text();return r}finally{setTimeout(()=>n--,30)}};window.__busy=()=>n}` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `{let n=0,f=fetch;window.fetch=(...a)=>(n++,f(...a));window.__busy=()=>n;window.__row='${ROW}'}` });
     await p.size(width, height);
     await p.goto(url);
     return p;
@@ -99,8 +100,8 @@ class Page {
 
   async idle() {
     const end = Date.now() + 15000;
-    do await sleep(15); while (Date.now() < end && (await this.eval(() => document.readyState !== 'complete' || window.__busy?.() > 0)));
-    await this.eval(() => new Promise((r) => setTimeout(r)));
+    const settled = () => this.eval(() => document.readyState === 'complete' && window.__busy?.() === 0 && new Promise((r) => setTimeout(() => r(true)))).catch(() => false);
+    do await sleep(15); while (Date.now() < end && !(await settled()));
   }
 
   async eval(fn, ...args) {
@@ -110,18 +111,18 @@ class Page {
   }
 
   rows(...words) {
-    return this.eval((w) => [...document.querySelectorAll('tr')].filter((r) => r.offsetParent && w.every((x) => (' ' + r.innerText.replace(/\s+/g, ' ') + ' ').includes(' ' + x + ' '))).map((r) => r.innerText.replace(/\s+/g, ' ').trim()), words);
+    return this.eval((w) => [...document.querySelectorAll(window.__row)].map((r) => [r, r.innerText.replace(/\s+/g, ' ').trim()]).filter(([r, t]) => r.offsetParent && w.every((x) => ` ${t.replace(/,/g, ' ')} `.replace(/ +/g, ' ').includes(` ${x} `))).map((x) => x[1]), words);
   }
 
   text() { return this.eval(() => document.body.innerText.replace(/\s+/g, ' ')); }
 
   buttons(text, words = []) {
-    return this.eval((t, w) => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.disabled && b.innerText.trim() === t && w.every((x) => (' ' + (b.closest('tr')?.innerText || '').replace(/\s+/g, ' ') + ' ').includes(' ' + x + ' '))).length, text, words);
+    return this.eval((t, w) => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.disabled && b.innerText.trim() === t && w.every((x) => (b.closest(window.__row)?.innerText || '').includes(x))).length, text, words);
   }
 
   async click(text, words = [], nth = 0) {
     const at = await this.eval((t, w, n) => {
-      const b = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.innerText.trim() === t && w.every((x) => (' ' + (b.closest('tr')?.innerText || '').replace(/\s+/g, ' ') + ' ').includes(' ' + x + ' ')))[n];
+      const b = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.innerText.trim() === t && w.every((x) => (b.closest(window.__row)?.innerText || '').includes(x)))[n];
       if (!b) return null;
       b.scrollIntoView({ block: 'center', inline: 'center' });
       const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, top = document.elementFromPoint(x, y);
@@ -151,22 +152,20 @@ class Page {
     return this.type(`(p)=>[...document.querySelectorAll('input')].find(e=>e.offsetParent&&(e.placeholder==p||p.length>3&&e.placeholder.startsWith(p)))`, value, placeholder);
   }
 
-  qty(value, word) {
-    return this.type(`(w)=>[...document.querySelectorAll('tr input[type=number]')].find(e=>e.offsetParent&&(!w||e.closest('tr').innerText.includes(w)))`, value, word || '');
-  }
+  cart() { return this.eval(() => [...document.querySelectorAll('output')].map((o) => +o.value.split(', ').at(-1))); }
 
-  async form(button, values) {
+  async form(op, values) {
     for (const [i, v] of values.entries())
       if (v !== null)
-        await this.type(`(t,i)=>[...[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==t).closest('form').querySelectorAll('input,select')].filter(e=>e.type!='hidden')[i]`, v, button, i);
-    await this.click(button);
+        await this.type(`(t,i)=>[...[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==t).closest('form').querySelectorAll('input,select')][i]`, v, LABEL[op], i);
+    await this.click(LABEL[op]);
   }
 
-  async login(user, password) {
-    await this.fill('ผู้ใช้', user);
-    await this.fill('รหัสผ่าน', password);
-    await this.click('เข้าสู่ระบบ');
-  }
+  has(op) { return this.buttons(LABEL[op]); }
+
+  login(user, password) { return this.form('login', [user, password]); }
+
+  logout() { return this.form('login', ['', '']); }
 
   overflow() { return this.eval(() => document.documentElement.scrollWidth - innerWidth); }
 

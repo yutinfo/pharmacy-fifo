@@ -15,28 +15,28 @@ const T0 = Date.now(), secs = () => ((Date.now() - T0) / 1000).toFixed(1) + 's';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const env = await prepare(final);
-console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'compose.yaml จริง' : 'ชุดรันเร็ว'} เตรียมเสร็จ ${secs()}`);
+console.log(`${label}: ${env.bytes} bytes, source ${env.hash}, ${final ? 'gradle run จากไฟล์ที่ส่ง' : 'ชุดรันเร็ว'} เตรียมเสร็จ ${secs()}`);
 const chrome = await Chrome.launch(), results = [];
 const todo = Object.entries(cases).filter(([id]) => !only || only.includes(id));
 
+const SLOW = ['T18', 'S00', 'T16', 'X01', 'T02', 'T06', 'T17', 'T13', 'T12', 'T01', 'T15'];
+const rank = ([id]) => (SLOW.indexOf(id) + 1 || 99);
+const queue = (time) => todo.filter(([, k]) => (k.shard === 'time') === time).sort((a, b) => rank(a) - rank(b));
+const queues = { x: queue(false), t: queue(true) };
+
 async function shard(name) {
-  const list = todo.filter(([, k]) => k.shard === name);
+  const list = queues[name[0]];
   if (!list.length) return;
-  const s = new Stack(env, name, name === 'time');
+  const s = new Stack(env, name, name[0] === 't');
   try {
     await s.start();
     console.log(`  [${name}] พร้อม ${secs()}`);
-    const admin = await s.login('admin');
-    for (const [n, r] of [['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]) {
-      s.passwords[n] = crypto.randomUUID();
-      const x = await s.api(admin, 'u', { n, r, k: s.passwords[n] });
-      if (!x.ok) throw new Error(`สร้าง ${n} ไม่ได้: ${x.status} ${x.text}`);
-    }
-    const users = (await s.db.events()).map((e, i, a) => ({ ...e, _id: i - a.length }));
+    const admin = await s.setup([['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]);
+    const users = await s.db.events();
     const D = (await s.state(admin)).t.slice(0, 10), seen = new Set();
     const jars = { admin, sales: await s.login('sales1'), sales2: await s.login('sales2'), stock: await s.login('stock1') };
-    for (const [id, k] of list) {
-      const checks = [], t = Date.now(), at = new Date().toISOString();
+    for (let next; (next = list.shift()); ) {
+      const [id, k] = next, checks = [], t = Date.now(), at = new Date().toISOString();
       const ok = (label, pass, note = '') => checks.push({ label, pass: !!pass, note });
       const c = {
         s, D, seen, ...jars, ok,
@@ -53,7 +53,7 @@ async function shard(name) {
     }
   } catch (e) {
     console.log(`  [${name}] หยุด: ${e.message}`);
-    for (const [id, k] of list) if (!results.some((r) => r.id === id)) results.push({ id, title: k.title, status: 'BLOCKED', at: new Date().toISOString(), ms: 0, checks: [{ label: 'เริ่มระบบ', pass: false, note: e.message.slice(0, 1500) }] });
+    for (const [id, k] of list.splice(0)) results.push({ id, title: k.title, status: 'BLOCKED', at: new Date().toISOString(), ms: 0, checks: [{ label: 'เริ่มระบบ', pass: false, note: e.message.slice(0, 1500) }] });
   } finally {
     fs.writeFileSync(path.join(out, `${name}-mongo.log`), (await s.logs('d').catch(() => '')).split('\n').filter((l) => /20289|"Set failpoint"/.test(l)).join('\n'));
     if (results.some((r) => r.status !== 'PASS')) fs.writeFileSync(path.join(out, `${name}-app.log`), (await s.logs('a').catch(() => '')).slice(-20000));
@@ -61,13 +61,14 @@ async function shard(name) {
   }
 }
 
-await Promise.all(['ui', 'api', 'time'].map(shard));
+const names = Object.entries(queues).flatMap(([q, l]) => [...Array(Math.min(l.length, q === 'x' ? 3 : 2)).keys()].map((i) => q + i));
+await Promise.all(names.map(shard));
 await chrome.close();
 await cleanup(env);
 results.sort((a, b) => (a.id < b.id ? -1 : 1));
 let commit = '';
 try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch {}
 const count = (s) => results.filter((r) => r.status === s).length;
-fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ label, started, seconds: (Date.now() - T0) / 1000, mode: final ? 'compose.yaml' : 'fast', bytes: env.bytes, files: env.files, source: env.hash, commit, pass: count('PASS'), fail: count('FAIL'), blocked: count('BLOCKED'), results }, null, 1));
+fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ label, started, seconds: (Date.now() - T0) / 1000, mode: final ? 'gradle run' : 'fast', bytes: env.bytes, files: env.files, source: env.hash, commit, pass: count('PASS'), fail: count('FAIL'), blocked: count('BLOCKED'), results }, null, 1));
 console.log(`${label}: PASS ${count('PASS')} FAIL ${count('FAIL')} BLOCKED ${count('BLOCKED')} จาก ${results.length} เคส ${results.reduce((a, r) => a + r.checks.length, 0)} จุดตรวจ ใน ${secs()}`);
 process.exit(count('PASS') === results.length ? 0 : 1);

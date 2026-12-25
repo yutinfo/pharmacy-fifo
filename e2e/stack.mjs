@@ -5,6 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { FIRST, OP, ROLES, body, parse } from './app.mjs';
 import { Mongo } from './mongo.mjs';
 
 const ex = promisify(execFile);
@@ -26,12 +27,14 @@ export async function prepare(final) {
   const files = counted(), run = fs.mkdtempSync(path.join(os.tmpdir(), 'pharmacy-e2e-'));
   const hash = crypto.createHash('sha256');
   for (const { file } of files) hash.update(file + '\0').update(fs.readFileSync(path.join(ROOT, file)));
-  const key = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'build.gradle'))).digest('hex').slice(0, 12);
+  const deps = files.filter((f) => !/\.(java|html)$/.test(f.file)).map((f) => fs.readFileSync(path.join(ROOT, f.file), 'utf8')).join().match(/[\w.-]+:[\w.-]+:\d[\w.-]*/g).sort().join();
+  const key = crypto.createHash('sha256').update(IMAGE + deps).digest('hex').slice(0, 12);
   const cache = path.join(os.homedir(), '.cache/pharmacy-e2e', key);
   const copy = (to) => files.forEach(({ file }) => { fs.mkdirSync(path.dirname(path.join(to, file)), { recursive: true }); fs.copyFileSync(path.join(ROOT, file), path.join(to, file)); });
   if (!fs.existsSync(path.join(cache, 'ready'))) {
     fs.mkdirSync(cache, { recursive: true });
     copy(path.join(run, 'warm'));
+    console.log('  โหลด dependency ลง cache ครั้งแรก');
     await sh('docker', ['run', '--rm', '-v', `${run}/warm:/home/gradle`, '-v', `${cache}:/cache`, IMAGE, 'bash', '-c', `set -e
 gradle -q --no-daemon -g /cache/gradle installDist & (apt-get update -qq && apt-get install -y -qq faketime) >/dev/null 2>&1; wait %1
 mkdir -p /cache/jars; cp build/install/*/lib/*.jar /cache/jars/; rm -f /cache/jars/gradle.jar
@@ -72,7 +75,7 @@ export class Stack {
     this.port = await freePort();
     this.dbPort = await freePort();
     this.url = `http://127.0.0.1:${this.port}`;
-    this.vars = { ...process.env, PORT: this.port, DBPORT: this.dbPort, RUN: dir, CACHE: env.cache, P: this.passwords.admin };
+    this.vars = { ...process.env, PORT: this.port, DBPORT: this.dbPort, RUN: dir, CACHE: env.cache, COMPOSE_IGNORE_ORPHANS: '1' };
     this.db = new Mongo(this.dbPort);
     await this.compose('up', '-d', '--quiet-pull');
     await this.ready();
@@ -80,9 +83,9 @@ export class Stack {
   }
 
   compose(...args) {
-    const f = ['compose', '-p', this.project, '--project-directory', path.join(this.dir, 'app'), '-f', path.join(this.dir, 'app/compose.yaml'), '-f', path.join(ROOT, 'e2e/test.yaml')];
+    const f = ['compose', '-p', this.project, '--project-directory', this.dir, '-f', path.join(ROOT, 'e2e/test.yaml')];
     if (!this.env.final) f.push('-f', path.join(ROOT, 'e2e/fast.yaml'));
-    if (this.fake) f.push('-f', path.join(ROOT, 'e2e/clock.yaml'));
+    if (this.fake) f.push('-f', path.join(ROOT, this.env.final ? 'e2e/clock-final.yaml' : 'e2e/clock.yaml'));
     return sh('docker', [...f, ...args], { env: this.vars });
   }
 
@@ -90,7 +93,7 @@ export class Stack {
     const end = Date.now() + (this.env.final ? 400000 : 100000);
     for (let i = 1; Date.now() < end; i++) {
       try {
-        const r = await fetch(this.url + '/g', { method: 'PUT', headers: { x: '1' }, body: '{}', signal: AbortSignal.timeout(5000) });
+        const r = await fetch(this.url, { signal: AbortSignal.timeout(5000) });
         if (r.ok) return;
       } catch {}
       if (i % 8 === 0 && !(await this.compose('ps', '--status', 'running', '--services')).includes('a')) break;
@@ -119,22 +122,32 @@ export class Stack {
 
   jar() { return { cookie: '' }; }
 
-  async api(jar, op, body = {}, { csrf = true, method = 'PUT', signal } = {}) {
-    const headers = { ...(csrf ? { x: '1' } : {}), ...(jar.cookie ? { cookie: jar.cookie } : {}) };
-    const r = await fetch(`${this.url}/${op}`, { method, headers, body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body), signal });
+  async api(jar, op, a = [], { key = 'k-' + crypto.randomUUID(), method = OP[op] ?? op, signal } = {}) {
+    const headers = jar.cookie ? { cookie: jar.cookie } : {};
+    const r = await fetch(this.url, { method, headers, body: method === 'GET' ? undefined : typeof a === 'string' ? a : body(key, a), signal });
     for (const c of r.headers.getSetCookie()) jar.cookie = c.split(';')[0];
-    const text = await r.text();
-    let json;
-    try { json = JSON.parse(text); } catch {}
-    return { status: r.status, ok: r.ok, json, text };
+    return { status: r.status, ok: r.ok, text: await r.text() };
   }
 
-  async state(jar) { return (await this.api(jar, 'g')).json; }
+  async state(jar) { return parse((await this.api(jar, 'GET', [], { method: 'GET' })).text); }
 
   async login(name) {
-    const jar = this.jar(), r = await this.api(jar, 'l', { n: name, k: this.passwords[name] });
+    const jar = this.jar(), r = await this.api(jar, 'login', [name, this.passwords[name]]);
     if (!r.ok) throw new Error(`login ${name}: ${r.status} ${r.text}`);
     return jar;
+  }
+
+  async setup(staff) {
+    const first = await this.api(this.jar(), 'staff', ['admin', this.passwords.admin, ROLES.A]);
+    if (!first.ok) throw new Error(`สร้าง admin ไม่ได้: ${first.status} ${first.text}`);
+    const admin = await this.login('admin');
+    for (const [n, r] of staff) {
+      this.passwords[n] = crypto.randomUUID();
+      const x = await this.api(admin, 'staff', [n, this.passwords[n], ROLES[r]]);
+      if (!x.ok) throw new Error(`สร้าง ${n} ไม่ได้: ${x.status} ${x.text}`);
+    }
+    if ((await this.db.events()).length !== FIRST) throw new Error('จำนวนบัญชีตั้งต้นไม่ตรงกับ FIRST');
+    return admin;
   }
 
   async clock(target) {

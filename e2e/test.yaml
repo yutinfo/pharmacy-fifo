@@ -1,10 +1,20 @@
 services:
-  a:
-    ports: !override ["127.0.0.1:${PORT}:8080"]
-    environment:
-      P: ${P}
-      GRADLE_RO_DEP_CACHE: /ro/caches
-    volumes: ["${CACHE}/gradle:/ro:ro"]
+  n:
+    image: mongo:9.0.9
+    entrypoint: sleep infinity
+    init: true
+    ports: ["127.0.0.1:${PORT}:8080", "127.0.0.1:${DBPORT}:27017"]
   d:
-    ports: ["127.0.0.1:${DBPORT}:27017"]
+    image: mongo:9.0.9
+    network_mode: service:n
     command: --setParameter enableTestCommands=1
+    volumes: [db:/data/db]
+  a:
+    image: gradle:9.9.4-jdk27
+    network_mode: service:n
+    command: gradle run
+    environment:
+      GRADLE_RO_DEP_CACHE: /ro/caches
+    volumes: ["${RUN}/app:/home/gradle", "${CACHE}/gradle:/ro:ro"]
+volumes:
+  db: {}
