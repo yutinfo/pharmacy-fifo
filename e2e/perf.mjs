@@ -1,0 +1,126 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { CODE, FIRST, baht, encode, itemsField, line, product, receipt } from './app.mjs';
+import { ROOT, Stack, cleanup, prepare } from './stack.mjs';
+
+const PRODUCTS = 300, RECEIPTS = 1000, BILLS = 10000, CANCELLED = 700, PENDING = 300, RUNS = 7;
+const at = process.argv.indexOf('--label'), label = at < 0 ? 'qa-perf' : process.argv[at + 1];
+const began = Date.now();
+let seed = 7;
+const rand = (n) => (seed = (seed * 48271) % 2147483647) % n;
+
+function history(D) {
+  const docs = [], queues = [...Array(PRODUCTS)].map(() => []), sku = (k) => 'P' + String(k).padStart(3, '0'), lots = [];
+  const events = PRODUCTS + RECEIPTS + BILLS * 2 - PENDING, start = Date.parse(D + 'T00:00:00Z') - 90 * 864e5, step = Math.floor((89 * 864e5) / events);
+  const time = () => new Date(start + docs.length * step).toISOString().slice(0, 19);
+  const push = (e) => docs.push(encode(e));
+  const next = () => FIRST + docs.length;
+  const expiry = new Date(Date.parse(D) + 365 * 864e5).toISOString().slice(0, 10);
+  let received = 0;
+  const receive = (k) => {
+    const id = next(), lot = `${sku(k)}/L${received}`, cost = 100 + rand(900);
+    queues[k].push({ id, lot, left: 400, cost });
+    lots.push(lot);
+    push(receipt(id, time(), lot, expiry, 400, cost));
+    received++;
+  };
+  for (let k = 0; k < PRODUCTS; k++) push(product(next(), time(), sku(k), 'ยาทดสอบ ' + k, 1000 + k, 5));
+  for (let k = 0; k < PRODUCTS; k++) receive(k);
+  const bills = [], cancelled = new Set();
+  while (cancelled.size < CANCELLED) cancelled.add(rand(BILLS - PENDING));
+  for (let i = 0; i < BILLS; i++) {
+    while (received < RECEIPTS && received < PRODUCTS + Math.ceil(((RECEIPTS - PRODUCTS) * (i + 1)) / BILLS)) receive(received % PRODUCTS);
+    const picks = new Set(), want = 1 + rand(3);
+    while (picks.size < want) picks.add(rand(PRODUCTS));
+    const rows = [], cuts = [];
+    let total = 0, cost = 0;
+    for (const k of [...picks].sort((a, b) => a - b)) {
+      let need = 1 + rand(3);
+      const qty = need, price = 1000 + k;
+      for (const q of queues[k]) {
+        const take = Math.min(need, q.left);
+        if (!take) continue;
+        q.left -= take;
+        need -= take;
+        cost += take * q.cost;
+        cuts.push({ q, take });
+        if (!need) break;
+      }
+      if (need) throw new Error('ข้อมูลจำลองมีของไม่พอ');
+      total += qty * price;
+      rows.push({ sku: sku(k), name: 'ยาทดสอบ ' + k, price, qty });
+    }
+    const id = next(), t = time().replace('T', ' '), m = cuts.map((c) => ` ${c.q.id} -${c.take} ${c.q.lot} 0`).join('');
+    push({ id: ` <${t}.${i}/${id}`, t, w: `<${t}.${i}`, m, costs: [cost, ...cuts.map((c) => c.q.cost)].map(baht).join(' '), label: CODE.place, a: ['ลูกค้า ' + i, '08' + String(i).padStart(8, '0'), baht(total), itemsField(rows), ...rows.flatMap((r) => [r.sku, r.name, 'กล่อง', baht(r.price), String(r.qty)])] });
+    bills.push(id);
+    if (i >= BILLS - PENDING) continue;
+    if (cancelled.has(i)) {
+      for (const c of cuts) c.q.left += c.take;
+      push({ id: ' ' + id, t: time().replace('T', ' '), w: 'sales1', m: cuts.map((c) => ` ${c.q.id} ${c.take} ${c.q.lot} 0`).join(''), costs: '0.00', label: CODE.cancel, a: [String(id), 'ไม่มารับ'] });
+    } else push({ id: ' ' + id, t: time().replace('T', ' '), w: 'sales1', m: '', costs: '0.00', label: CODE.deliver, a: [String(id)] });
+  }
+  return { docs, bills, lots, sku };
+}
+
+const summary = (list) => { const s = [...list].sort((a, b) => a - b); return { median: s[s.length >> 1], max: s.at(-1) }; };
+async function measure(name, call) {
+  const times = [];
+  let size = 0;
+  for (let i = 0; i < RUNS; i++) {
+    const t = performance.now(), r = await call(i);
+    times.push(Math.round((performance.now() - t) * 10) / 10);
+    if (r.status !== 200) throw new Error(`${name}: HTTP ${r.status}`);
+    size = Math.max(size, Buffer.byteLength(r.text));
+  }
+  return { name, ...summary(times), bytes: size };
+}
+
+const env = await prepare(false), s = new Stack(env, 'perf');
+try {
+  await s.start();
+  await s.setup([['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]);
+  const D = (await s.state(s.jar())).t.slice(0, 10), { docs, bills, lots, sku } = history(D);
+  for (let i = 0; i < docs.length; i += 5000) await s.db.cmd({ insert: 'a', documents: docs.slice(i, i + 5000) });
+  let t = performance.now();
+  await s.reload();
+  const ready = Math.round(performance.now() - t);
+  const first = await s.state(s.jar()), loaded = Math.round(performance.now() - t);
+  if (+first.n !== FIRST + docs.length) throw new Error(`แอปเห็น ${first.n} เหตุการณ์ ต้องได้ ${FIRST + docs.length}`);
+  const guest = s.jar(), sales = s.jar('sales1'), stock = s.jar('stock1'), admin = s.jar('admin');
+  for (const jar of [sales, stock, admin]) await s.use(jar);
+  await s.state(guest);
+  const counts = {};
+  for (const e of (await s.state(admin)).rows.filter((x) => x.o === 'R')) { const k = e.x[0] === 'l' ? 'delivered' : e.x[0] === 'e' ? 'cancelled' : 'pending'; counts[k] = (counts[k] ?? 0) + 1; }
+  const results = [];
+  for (const [who, jar] of [['guest', guest], ['sales', sales], ['stock', stock], ['admin', admin]]) results.push(await measure(`GET /?q= ${who}`, () => s.look(jar, '')));
+  const day = new Date(Date.parse(D) - 30 * 864e5).toISOString().slice(0, 10);
+  results.push(await measure('ค้นเลขบิล (admin)', (i) => s.look(admin, String(bills[i * 1000]))));
+  results.push(await measure('ค้นล็อต (admin)', (i) => s.look(admin, lots[i * 100])));
+  results.push(await measure('ค้นวัน (admin)', () => s.look(admin, day)));
+  results.push(await measure('สั่งซื้อหนึ่งบิล (guest)', (i) => s.api(guest, 'place', ['ลูกค้าวัดเวลา', '0812345678', line(sku(i), 1, 1000 + i)], { key: 'perf-' + i })));
+  const waits = [], logins = { done: false };
+  const six = Promise.all(['admin', 'sales1', 'stock1', 'admin', 'sales1', 'stock1'].map((n) => s.login(n))).finally(() => (logins.done = true));
+  const busy = performance.now();
+  while (!logins.done) {
+    const t0 = performance.now(), r = await s.look(guest, '');
+    if (r.status !== 200) throw new Error('หน้าลูกค้าระหว่างเข้าระบบ: HTTP ' + r.status);
+    waits.push(Math.round((performance.now() - t0) * 10) / 10);
+  }
+  await six;
+  const duringLogin = { logins: 6, loginsMs: Math.round(performance.now() - busy), requests: waits.length, ...summary(waits), limitMs: 200 };
+  duringLogin.pass = duringLogin.max <= duringLogin.limitMs;
+  if (!duringLogin.pass) process.exitCode = 1;
+  const report = { label, duringLogin, products: PRODUCTS, receipts: RECEIPTS, bills: BILLS, events: +first.n, seen: counts, firstRestartMs: ready, firstDataMs: loaded, runs: RUNS, cpus: os.cpus().length, load: os.loadavg().map((x) => Math.round(x * 100) / 100), results, seconds: (Date.now() - began) / 1000 };
+  const out = path.join(ROOT, 'e2e/evidence', label);
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, 'perf.json'), JSON.stringify(report, null, 1));
+  console.log(`${label}: เหตุการณ์ ${report.events} รายการ restart ครั้งแรก ${ready} ms อ่านข้อมูลครั้งแรกเสร็จ ${loaded} ms (load ${report.load[0]} บน ${report.cpus} CPU)`);
+  console.log(`บิลที่ Admin ได้จาก q ว่าง: ${JSON.stringify(counts)}`);
+  for (const r of results) console.log(`  ${r.name}: ค่ากลาง ${r.median} ms สูงสุด ${r.max} ms ขนาด ${r.bytes} bytes`);
+  console.log(`  ${duringLogin.pass ? 'PASS' : 'FAIL'} หน้าลูกค้าระหว่างเข้าระบบพร้อมกัน 6 คน: ${duringLogin.requests} คำขอ ค่ากลาง ${duringLogin.median} ms สูงสุด ${duringLogin.max} ms (เกณฑ์ 200 ms) เข้าระบบครบใน ${duringLogin.loginsMs} ms`);
+  console.log(`ใช้เวลา ${report.seconds}s`);
+} finally {
+  await s.stop();
+  await cleanup(env);
+}

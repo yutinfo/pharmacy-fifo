@@ -1,0 +1,81 @@
+{
+ "label": "qa-perf-fix1",
+ "duringLogin": {
+  "logins": 6,
+  "loginsMs": 1680,
+  "requests": 35,
+  "median": 42.6,
+  "max": 157.7,
+  "limitMs": 200,
+  "pass": true
+ },
+ "products": 300,
+ "receipts": 1000,
+ "bills": 10000,
+ "events": 21004,
+ "seen": {
+  "pending": 200,
+  "delivered": 200,
+  "cancelled": 200
+ },
+ "firstRestartMs": 2371,
+ "firstDataMs": 2446,
+ "runs": 7,
+ "cpus": 4,
+ "load": [
+  10.42,
+  9.15,
+  7.83
+ ],
+ "results": [
+  {
+   "name": "GET /?q= guest",
+   "median": 14.8,
+   "max": 29.2,
+   "bytes": 27145
+  },
+  {
+   "name": "GET /?q= sales",
+   "median": 41.1,
+   "max": 67.7,
+   "bytes": 188743
+  },
+  {
+   "name": "GET /?q= stock",
+   "median": 62.6,
+   "max": 64.2,
+   "bytes": 319111
+  },
+  {
+   "name": "GET /?q= admin",
+   "median": 61.1,
+   "max": 82.5,
+   "bytes": 348958
+  },
+  {
+   "name": "ค้นเลขบิล (admin)",
+   "median": 47.2,
+   "max": 92.8,
+   "bytes": 704
+  },
+  {
+   "name": "ค้นล็อต (admin)",
+   "median": 40.1,
+   "max": 48.7,
+   "bytes": 25577
+  },
+  {
+   "name": "ค้นวัน (admin)",
+   "median": 26.2,
+   "max": 43.1,
+   "bytes": 42790
+  },
+  {
+   "name": "สั่งซื้อหนึ่งบิล (guest)",
+   "median": 8.7,
+   "max": 42.3,
+   "bytes": 5
+  }
+ ],
+ "seconds": 15.368
+}

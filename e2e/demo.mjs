@@ -8,16 +8,16 @@ const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'sample/data.json')));
 const env = await prepare(false), s = new Stack(env, 'demo');
 if (port) Object.defineProperty(s, 'port', { get: () => port, set() {} });
 await s.start();
-const admin = await s.setup([['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]), users = await s.db.events();
-const D = (await s.state(admin)).t.slice(0, 10), day = (n) => new Date(Date.parse(D) + n * 864e5).toISOString().slice(0, 10);
+await s.setup([['sales1', 'S'], ['sales2', 'S'], ['stock1', 'K']]);
+const D = (await s.state(s.jar())).t.slice(0, 10), day = (n) => new Date(Date.parse(D) + n * 864e5).toISOString().slice(0, 10);
 const rows = [
   ...data.products.map((p) => [p.day, (i, t) => product(i, t, p.sku, p.name, satang(p.price), p.alert, true, p.unit)]),
   ...data.receipts.map((r) => [r.day, (i, t) => receipt(i, t, r.lot, day(r.expires), r.qty, satang(r.cost))]),
   ...data.holds.map((h) => [h.day, (i, t) => hold(i, t, h.lot, true, h.reason)]),
 ].sort((a, b) => a[0] - b[0]);
-await s.db.replace([...users, ...rows.map(([n, make], i) => make(FIRST + i, day(n) + 'T09:00:00'))]);
+await s.reset([...rows.map(([n, make], i) => make(FIRST + i, day(n) + 'T09:00:00'))]);
 const price = Object.fromEntries(data.products.map((p) => [p.sku, satang(p.price)])), sales = await s.login('sales1');
-const must = async (r) => { const x = await r; if (!x.ok) throw new Error(`${x.status} ${x.text}`); return x.text; };
+const must = async (r) => { const x = await r; if (!x.ok) throw new Error(`${x.status} ${x.text.slice(0, 90)}`); return x.text; };
 for (const o of data.orders) {
   const id = await must(s.api(s.jar(), 'place', [o.name, o.phone, ...Object.entries(o.items).map(([sku, q]) => line(sku, q, price[sku]))]));
   if (o.then) await must(s.api(sales, o.then, o.then === 'cancel' ? [id, o.reason] : [id]));

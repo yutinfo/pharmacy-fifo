@@ -1,90 +1,95 @@
 export const FIRST = 4;
-export const ROLES = { A: 'nCktocle>Admin', S: 'nC>Sale', K: 'nC>Stock', X: 'n  **>ระงับ' };
+export const ROLES = { A: 'StockleAdmin', S: 'Sale', K: 'Stock', X: 'ระงับ' };
 export const OP = { place: 'R', deliver: 'l', cancel: 'e', product: 't', receive: 'c', adjust: 'k', hold: 'o', staff: 'n' };
-export const LABEL = { place: 'R>สั่งซื้อ ', look: 'K>ค้น/คิดยอด', login: 'F>เข้าระบบ', logout: 'C>ออก', receive: 'c>รับเข้า', adjust: 'k>ปรับยอด', deliver: 'l>ส่งมอบ COMPLETED', cancel: 'e>ยกเลิก CANCELLED', staff: 'nC>Sale', product: 't>เปิดขาย', hold: 'o>กัก' };
-export const HOLD = { on: 'o>กัก', off: 'o>ปลดกัก' };
-export const OPEN = { yes: 't>เปิดขาย', no: 't>ปิดขาย' };
-export const FLAG = { held: 'กัก', expired: 'EXP', soon: 'ใกล้EXP', low: 'ต่ำ', out: 'หมด' };
-export const FAIL = 'โปรดตรวจ', OVER = 'มี';
-export const SEARCH = 'ชื่อ/SKU';
-export const shown = (label) => label.slice(label.indexOf('>') + 1).trim();
-export const SEEN = { ...Object.fromEntries(Object.entries(LABEL).map(([k, v]) => [k, shown(v)])), place: 'PLACED', deliver: 'COMPLETED', cancel: 'CANCELLED' };
-export const bill = (satang) => 'สั่งซื้อ ' + baht(satang);
-export const stockWord = (free, real, low = false) => (free ? 'มี ' + free : FLAG.out) + (real === undefined ? '' : ' / ' + real + (low ? ' ' + FLAG.low : ''));
-export const report = (bills, satang) => `d>ยอดขาย ${bills} บิล ${baht(satang)}`;
-export const REPORT = /d>ยอดขาย \d+ บิล [\d.]+/;
-export const REAL_LEAK = /(มี \d+|หมด) \/ -?\d/;
+export const CODE = { place: 'R', login: 'F', logout: 'C', receive: 'c', adjust: 'k', deliver: 'l', cancel: 'e', staff: 'n1', product: 't1', hold: 'o1' };
+export const HOLD = { on: 'o1', off: 'o0' };
+export const OPEN = { yes: 't1', no: 't0' };
 
 export const baht = (satang) => (satang / 100).toFixed(2);
 export const satang = (s) => Math.round(String(s).replace(/[^-\d.]/g, '') * 100);
 
 export const line = (sku, qty, price = 1250) => ({ sku, qty: String(qty), price });
 export const claim = (lines) => baht(lines.reduce((a, l) => a + l.price * (Number(l.qty) || 0), 0));
+export const itemsField = (lines) => lines.map((l) => l.sku + ' ' + l.qty).join(' ');
 
 const sent = (...x) => x.filter((v) => v !== undefined);
 export const request = (op, a) => {
-  if (op === 'logout') return { o: LABEL.logout, a: ['', ''] };
-  if (op === 'login') return { o: LABEL.login, a };
-  if (op === 'look') return { o: LABEL.look, a: [a[0] ?? '', '', '', '', ''] };
-  if (op === 'staff') return { o: a[2], a: [a[0], a[1]] };
-  if (op === 'product') return { o: a[5], a: sent(...a.slice(0, 5)) };
-  if (op === 'hold') return { o: a[1], a: sent(a[0], a[2], '', '', '') };
-  if (op === 'receive') return { o: LABEL.receive, a: sent(a[0], '', a[1], a[3], a[2]) };
-  if (op === 'adjust') return { o: LABEL.adjust, a: sent(a[0], a[2], '', '', a[1]) };
+  if (op === 'logout') return [CODE.logout];
+  if (op === 'staff') return [a[2] === ROLES.X ? 'n0' : 'n1', a[0], a[1] ?? '', a[2] === ROLES.X ? ROLES.S : a[2]];
+  if (op === 'product') return sent(a[5], ...a.slice(0, 5));
+  if (op === 'hold') return sent(a[1], a[0], a[2]);
+  if (op === 'receive') return sent(CODE.receive, a[0], a[1], a[3], a[2]);
+  if (op === 'adjust') return sent(CODE.adjust, a[0], a[1], a[2]);
   if (op === 'place') {
     const lines = a.filter((x) => typeof x === 'object'), text = a.filter((x) => typeof x === 'string');
-    return { o: LABEL.place + claim(lines), a: [...text, '', '', ''], items: lines.map((l) => [l.sku, l.qty]) };
+    return [CODE.place, ...text, claim(lines), itemsField(lines)];
   }
-  return { o: LABEL[op], a: sent(a[0], op === 'cancel' ? a[1] : a[1] ?? '', '', '', '') };
+  return sent(CODE[op], ...a);
 };
-export const encodeForm = ({ o, a = [], items = [], extra = [] }) => new URLSearchParams([...(o === undefined ? [] : [['.', o]]), ...a.map((v) => ['.', v]), ...items, ...extra]).toString();
+export const body = (fields) => fields.join('\n');
 
 export const decode = ({ _id: id, o }, _id) => {
-  const [first, items, t, w, m, costs, label, ...rest] = o.split('\n'), h = first.slice(id.length);
-  if (!first.startsWith(id)) throw new Error('บรรทัดแรกไม่ขึ้นต้นด้วย _id');
-  while (rest.at(-1) === '') rest.pop();
-  return { _id, id, h, costs, m, w, t, items, label, o: label[0], a: rest };
+  const all = o.split('\n');
+  if (all.pop() !== '') throw new Error('เอกสารไม่จบด้วยขึ้นบรรทัดใหม่');
+  const [first, t, w, m, costs, label, ...a] = all;
+  if (first !== id) throw new Error('บรรทัดแรกไม่ตรงกับ _id');
+  return { _id, id, costs, m, w, t, label, o: label[0], a };
 };
-export const encode = ({ id, h, costs, m, w, t, items, label, a }) => ({ _id: id, o: [id + h, items, t, w, m, costs, label, ...a].join('\n') + '\n'.repeat(5) });
+export const encode = ({ id, t, w, m, costs, label, a }) => ({ _id: id, o: [id, t, w, m, costs, label, ...a].join('\n') + '\n' });
 
-const event = (_id, t, label, a, m = '') => ({ _id, id: 'seed' + _id, h: '', costs: '', m, w: 'stock1', t: t.replace('T', ' ').slice(0, 19), items: '', label, o: label[0], a });
+const event = (n, t, label, a, m = '') => ({ _id: n, id: ' seed' + n, costs: '0.00', m, w: 'stock1', t: t.replace('T', ' ').slice(0, 19), label, o: label[0], a });
 export const product = (id, t, sku, name, price = 1250, min = 5, open = true, unit = 'กล่อง') => event(id, t, open ? OPEN.yes : OPEN.no, [sku, name, unit, baht(price), String(min)]);
-export const receipt = (id, t, lot, exp, qty, cost) => event(id, t, LABEL.receive, [lot, '', exp, baht(cost), String(qty)], ` ${id} ${qty}`);
+export const receipt = (id, t, lot, exp, qty, cost) => event(id, t, CODE.receive, [lot, exp, baht(cost), String(qty)], ` ${id} ${qty} ${lot} 0`);
 export const hold = (id, t, lot, on, why) => event(id, t, on ? HOLD.on : HOLD.off, [lot, why]);
 
 export const opOf = (e) => Object.keys(OP).find((k) => OP[k] === e.o);
-export const args = (e) => ({ t: [...e.a, e.label], o: [e.a[0], e.label, e.a[1]], n: [e.a[0], e.label], c: [e.a[0], e.a[2], e.a[4], e.a[3]], k: [e.a[0], e.a[4], e.a[1]] })[e.o] || e.a;
+export const args = (e) => ({
+  t: () => [...e.a, e.label],
+  o: () => [e.a[0], e.label, e.a[1]],
+  n: () => [e.a[0], e.label === 'n0' ? ROLES.X : e.a[1]],
+  c: () => [e.a[0], e.a[1], e.a[3], e.a[2]],
+}[e.o]?.() ?? e.a);
 export const moves = (e) => {
   const z = e.m.split(' '), costs = e.costs.split(' '), out = [];
-  for (let i = 1; i < z.length; i += 3) out.push({ r: +z[i], q: +z[i + 1], l: z[i + 2], c: satang(costs[(i + 2) / 3]) });
+  for (let i = 1; i < z.length; i += 4) out.push({ r: +z[i], q: +z[i + 1], l: z[i + 2], left: +z[i + 3], c: satang(costs[(i + 3) / 4] ?? '') });
   return out;
 };
 export const statedCost = (e) => satang(e.costs.split(' ')[0]);
-export const lines = (e) => e.items.split('<br>').filter(Boolean).map((s) => { const [, qty, sku, name, unit, price] = s.match(/^(\d+) (\S+) (.*) (\S+) ([\d.]+)$/); return { sku, name, unit, price: satang(price), qty: +qty }; });
-export const customer = (e) => ({ name: e.a[0], phone: e.a[1] });
-export const statedTotal = (e) => satang(e.label.match(/ ([\d.]+)$/)[1]);
-export const secret = (e) => e.h;
-
-const plain = (s) => s.replace(/<input[^>]*>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim();
-export const message = (html) => html.split(/<tr[^>]*>/).filter((x) => /^\s*<td>\s*<e>/.test(x)).map(plain).join(' ');
-export const parse = (html) => {
-  if (!/action=\d+>/.test(html)) throw new Error('ไม่พบฟอร์มในหน้าเว็บ: ' + html.slice(0, 200));
-  const has = (l) => html.includes(`value='${l}'`), part = html.split('<tr').slice(1);
-  const r = has(ROLES.S) ? 'A' : has(LABEL.receive) ? 'K' : has(LABEL.deliver) ? 'S' : 'G';
-  const e = part.filter((x) => x.startsWith(' id=')).map((x) => {
-    const [, id, rest] = x.match(/^ id=(\d+)><td> #\1 <td> (.*)$/s), cells = rest.split(' <td> ');
-    const order = cells[0].match(/^PLACED <(R>สั่งซื้อ [\d.]+)(?: <[el]>\S+ ([A-Z]+))?$/);
-    if (!order && !/^<\w+[^>]*>[^<>]+$/.test(cells[0])) throw new Error('อ่านป้ายของแถวไม่ได้: ' + cells[0]);
-    const label = order ? order[1] : cells[0].slice(1);
-    return { _id: +id, label, o: label[0], status: order ? order[2] ?? 'PLACED' : undefined, cells, text: plain('#' + id + ' ' + rest) };
-  });
-  const goods = part.filter((x) => x.includes('type=number')).map((x) => ({ sku: x.match(/ name=([\w-]+)/)[1], text: plain(x.slice(x.indexOf('>') + 1)) }));
-  return { r, e, goods, raw: html };
+export const lines = (e) => {
+  const z = e.a.slice(4), out = [];
+  for (let i = 0; i < z.length; i += 5) out.push({ sku: z[i], name: z[i + 1], unit: z[i + 2], price: satang(z[i + 3]), qty: +z[i + 4] });
+  return out;
 };
-export const pageKey = (html) => html.match(/action=(\d+)>/)[1];
-export const cartOf = (html) => [...html.matchAll(/<input(?=[^>]* type=number)(?=[^>]* name=([\w-]+))(?=[^>]* value=(\d+))[^>]*>/g)].map((m) => [m[1], +m[2]]).filter((x) => x[1]);
-export const status = (st, id) => st.e.find((e) => e._id === id)?.status;
+export const customer = (e) => ({ name: e.a[0], phone: e.a[1] });
+export const statedTotal = (e) => satang(e.a[2]);
+export const secret = (e) => e.a.slice(2).join(' ').trim();
+
+const ROLE_KEY = { '': 'G', n: 'N', [ROLES.S]: 'S', [ROLES.K]: 'K', [ROLES.A]: 'A' };
+export const parse = (text) => {
+  const [head, ...rest] = text.split('\r'), [n, user, role, t] = head.split('\n');
+  if (!/^\d+$/.test(n) || !(role in ROLE_KEY) || !/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(t)) throw new Error('แถวแรกของข้อมูลผิดรูปแบบ: ' + JSON.stringify(head.slice(0, 200)));
+  const rows = rest.filter(Boolean).map((row) => {
+    const [id, x, at, w, m, costs, label, ...a] = row.split('\n');
+    if (label === undefined) throw new Error('แถวข้อมูลมีช่องไม่ครบ: ' + JSON.stringify(row.slice(0, 200)));
+    return { _id: +id, x, t: at, w, m, costs, label, o: label[0], a };
+  });
+  const goods = rows.filter((e) => e.o === 't' && e.x !== '').map((e) => {
+    const [free, real] = e.x.split(' ');
+    return { sku: e.a[0], name: e.a[1], unit: e.a[2], price: e.a[3], min: e.a[4], label: e.label, free: +free, real: real === undefined ? undefined : +real };
+  });
+  const publicGood = (e) => role === '' && e.label === OPEN.yes && /^\d+$/.test(e.x) && !e.w && !e.m && !e.costs;
+  return { n, user, r: ROLE_KEY[role], t, rows, e: rows.filter((e) => !publicGood(e)), goods, raw: text };
+};
+export const status = (st, id) => {
+  const e = st.e.find((x) => x._id === +id && x.o === 'R');
+  return e && ({ l: 'COMPLETED', e: 'CANCELLED' }[e.x[0]] ?? 'PLACED');
+};
 const good = (st, sku) => st.goods.find((g) => g.sku === sku);
-export const available = (st, sku = 'MED-01') => +(good(st, sku)?.text.match(/^มี (\d+) /)?.[1] ?? 0);
-export const real = (st, sku = 'MED-01') => { const m = good(st, sku)?.text.match(/^(?:มี \d+|หมด) \/ (-?\d+) /); return m ? +m[1] : undefined; };
-export const balances = (st) => Object.fromEntries(st.e.filter((e) => e.label === LABEL.receive).map((e) => [e._id, +e.cells[6].match(/^(-?\d+) <e>/)[1]]));
+export const available = (st, sku = 'MED-01') => good(st, sku)?.free ?? 0;
+export const real = (st, sku = 'MED-01') => good(st, sku)?.real;
+export const balances = (st) => Object.fromEntries(st.e.filter((e) => e.label === CODE.receive).map((e) => [e._id, +e.x.split(' ')[0]]));
+export const heldReason = (row) => row.x.slice(row.x.indexOf(' ') + 1);
+export const sales = (st, day) => {
+  const done = st.rows.filter((e) => e.o === 'R' && e.x.startsWith('l ') && (!day || e.x.split(' ')[1] === day));
+  return { bills: done.length, total: baht(done.reduce((a, e) => a + satang(e.a[2]), 0)) };
+};

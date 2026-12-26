@@ -1,0 +1,24 @@
+const todo = (name, needs) => () => { throw new Error(`ยังไม่ต่อหน้าจอ: ${name} — ${needs}`); };
+
+export const signIn = todo('signIn', 'ช่องผู้ใช้ ช่องรหัสผ่าน และปุ่มเข้าระบบ แล้วรอคำตอบ');
+export const signOut = todo('signOut', 'ปุ่มออกจากระบบ แล้วรอจนกลับเป็นหน้าลูกค้า');
+export const loginError = todo('loginError', 'ข้อความที่แสดงเมื่อเข้าระบบไม่สำเร็จ หรือ null');
+export const pages = todo('pages', 'เมนูที่เห็นอยู่ คืนเป็น shop, stock, bills, sales, staff, history, login');
+export const openPage = todo('openPage', 'เมนูของหน้า shop, stock, bills, sales, staff หรือ history แล้วกด');
+export const searchProducts = todo('searchProducts', 'ช่องค้นหาชื่อหรือ SKU ในหน้าร้าน');
+export const products = todo('products', 'รายการสินค้าในหน้าร้าน คืน sku, name, unit, price, free, out, qty, sum');
+export const setQuantity = todo('setQuantity', 'ช่องจำนวนของสินค้าตาม SKU พิมพ์แล้วยืนยันด้วย Enter ค่าว่างหรือ 0 คือเอาออก');
+export const stepQuantity = todo('stepQuantity', 'ปุ่มหรือคีย์เพิ่มลดจำนวนของสินค้าตาม SKU n ครั้ง ค่าบวกเพิ่ม ค่าลบลด');
+export const cart = todo('cart', 'รายการในตะกร้าเรียงตาม SKU คืน sku, qty, price, sum');
+export const total = todo('total', 'ยอดรวมของตะกร้าเป็นข้อความ เช่น 87.50 ตะกร้าว่างคือ 0.00');
+export const placeOrder = todo('placeOrder', 'ช่องชื่อ ช่องเบอร์ ปุ่มสั่งซื้อ กด times ครั้งติดกันได้ แล้วรอคำตอบ');
+export const failure = todo('failure', 'ข้อความผิดพลาดของคำสั่งหรือตะกร้าล่าสุด คืน null หรือ {items} ที่แต่ละรายการมี sku, name, unit, price, free ของสินค้าที่ต้องแก้');
+export const receiptShown = todo('receiptShown', 'ใบยืนยันที่เพิ่งได้ คืน id, status, total, items (sku, name, qty), highlighted, inView');
+export const searchRecords = todo('searchRecords', 'ช่องค้นหาของหน้าหลังบ้านปัจจุบัน ค่าว่างคือแสดงทั้งหมด รับ # นำหน้าเลขบิลได้');
+export const bills = todo('bills', 'บิลที่เห็นบนจอ คืน id, status, total, cost, unitCosts, customer, cuts (receipt, lot, qty), by, reason');
+export const receipts = todo('receipts', 'ครั้งรับที่เห็นบนจอ คืน id, lot, received, left, expired, soon, held, by');
+export const history = todo('history', 'รายการเคลื่อนไหวและ audit ที่เห็นบนจอ คืน id, by, text');
+export const stockOf = todo('stockOf', 'ยอดในหน้าคลังของ SKU คืน free, real, low');
+export const submit = todo('submit', 'ฟอร์ม product, receive, adjust, hold, cancel, deliver หรือ staff กรอกตามป้ายช่อง กดปุ่มยืนยันที่เห็น แล้วรอคำตอบ');
+export const salesReport = todo('salesReport', 'หน้ายอดขาย เลือกวันหรือทุกวัน คืน bills, total');
+export const text = todo('text', 'ข้อความทั้งหมดที่ผู้ใช้เห็นบนหน้าปัจจุบัน รวมค่าในช่องกรอก');

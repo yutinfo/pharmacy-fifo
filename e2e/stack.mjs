@@ -5,9 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { FIRST, ROLES, decode, encode, encodeForm, message, parse, request } from './app.mjs';
-
-const bangkok = (date) => new Date(Date.parse(date) + 7 * 36e5).toISOString().slice(0, 19).replace('T', ' ');
+import { FIRST, ROLES, body, decode, encode, parse, request } from './app.mjs';
 import { Mongo } from './mongo.mjs';
 
 const ex = promisify(execFile);
@@ -18,7 +16,7 @@ const IMAGE = 'gradle:9.9.4-jdk27', JBANG = '0.145.0', JBANG_SHA = 'c3f279d43b90
 const me = `${process.getuid()}:${process.getgid()}`;
 
 export const counted = () => {
-  const skip = /^(\.git|\.gitignore|\.gradle|\.codex-runs|\.agy-runs|build|e2e|tasks|worklog|sample|.*\.md)$/;
+  const skip = /^(\.git|\.gitignore|\.gradle|\.codex-runs|\.agy-runs|build|design|e2e|tasks|worklog|sample|.*\.md)$/;
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((f) => (d === '' && skip.test(f.name) ? [] : f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]));
   return walk('').map((f) => ({ file: f, bytes: fs.statSync(path.join(ROOT, f)).size }));
 };
@@ -71,6 +69,8 @@ export class Stack {
     this.dir = path.join(env.run, 's-' + name);
     this.project = `pfifo-${path.basename(env.run).slice(-6).toLowerCase()}-${name}`;
     this.passwords = { admin: crypto.randomUUID() };
+    this.epoch = 0;
+    this.users = [];
   }
 
   async start() {
@@ -84,7 +84,7 @@ export class Stack {
     this.dbPort = await freePort();
     this.url = `http://127.0.0.1:${this.port}`;
     this.vars = { ...process.env, PORT: this.port, DBPORT: this.dbPort, RUN: dir, CACHE: env.cache, COMPOSE_IGNORE_ORPHANS: '1' };
-    this.db = Object.assign(new Mongo(this.dbPort), { raw: Mongo.prototype.events, events() { return this.raw().then((d) => d.map(decode)); }, replace(e) { return Mongo.prototype.replace.call(this, e.map(encode)); } });
+    this.db = Object.assign(new Mongo(this.dbPort), { raw: Mongo.prototype.events, events() { return this.raw().then((d) => d.map(decode)); } });
     await this.compose('up', '-d', '--quiet-pull');
     await this.ready();
     return this;
@@ -103,8 +103,8 @@ export class Stack {
         const r = await fetch(this.url, { signal: AbortSignal.timeout(5000) });
         if (r.ok) return;
       } catch {}
-      if (i % 8 === 0 && !(await this.compose('ps', '--status', 'running', '--services')).includes('a')) break;
-      await sleep(250);
+      if (i % 100 === 0 && !(await this.compose('ps', '--status', 'running', '--services')).split('\n').includes('a')) break;
+      await sleep(25);
     }
     throw new Error(`${this.name}: แอปไม่พร้อม\n` + (await this.logs('a')).slice(-3000));
   }
@@ -114,7 +114,19 @@ export class Stack {
   async restart() {
     this.db.close();
     await this.compose('restart', '-t', '3');
+    this.epoch++;
     await this.ready();
+  }
+
+  async reload() {
+    await sh('docker', ['restart', '-t', '0', `${this.project}-a-1`]);
+    this.epoch++;
+    await this.ready();
+  }
+
+  async reset(events) {
+    await this.db.replace([...this.users, ...events.map(encode)]);
+    await this.reload();
   }
 
   async killDb() {
@@ -127,41 +139,58 @@ export class Stack {
     throw new Error('mongod ไม่กลับมา');
   }
 
-  jar() { return { cookie: '' }; }
+  jar(user) { return { cookie: '', user }; }
 
-  async api(jar, op, a = [], { key = 'k-' + crypto.randomUUID(), method = 'POST', origin = this.url, form, extra, signal } = {}) {
-    const headers = jar.cookie ? { cookie: jar.cookie } : {}, get = method === 'GET';
-    if (!get) headers['content-type'] = 'application/x-www-form-urlencoded';
-    if (!get && origin) headers.origin = origin;
-    const r = await fetch(this.url + '/' + (get || !key ? '' : number(key)), { method, headers, body: get ? undefined : form ?? encodeForm({ ...request(op, a), extra }), redirect: 'manual', signal });
-    for (const c of r.headers.getSetCookie()) jar.cookie = c.split(';')[0];
-    const html = await r.text(), id = r.headers.get('location')?.match(/^#(\d+)$/)?.[1];
-    return { status: r.status, ok: r.status === 302 && id !== undefined, text: id ?? message(html), html, t: bangkok(r.headers.get('date')) };
+  async use(jar) {
+    if (!jar.user || jar.epoch === this.epoch) return jar;
+    jar.pending ??= (async () => {
+      const epoch = this.epoch, fresh = await this.login(jar.user);
+      Object.assign(jar, { cookie: fresh.cookie, epoch, pending: null });
+    })();
+    await jar.pending;
+    return jar;
   }
 
-  cart(jar, items, opt = {}) { return this.api(jar, null, [], { ...opt, form: encodeForm({ ...request('look', []), items }) }); }
+  async api(jar, op, a = [], { key = 'k-' + crypto.randomUUID(), method = op === 'look' ? 'GET' : 'POST', origin = this.url, form, signal } = {}) {
+    await this.use(jar);
+    const get = method === 'GET', headers = jar.cookie ? { cookie: jar.cookie } : {};
+    if (!get) headers['content-type'] = 'text/plain;charset=UTF-8';
+    if (!get && origin) headers.origin = origin;
+    const url = this.url + (get ? '/?q=' + encodeURIComponent(a[0] ?? '') : '/' + (key ? number(key) : ''));
+    const r = await fetch(url, { method, headers, body: get ? undefined : form ?? body(request(op, a)), redirect: 'manual', signal });
+    const cookies = r.headers.getSetCookie();
+    for (const c of cookies) jar.cookie = c.split(';')[0];
+    const text = await r.text();
+    return { status: r.status, ok: r.status === 200 && /^\d+$/.test(text), text, type: r.headers.get('content-type'), cookies };
+  }
 
   look(jar, q, opt = {}) { return this.api(jar, 'look', [q], opt); }
 
-  async state(jar) { const r = await this.api(jar, null, [], { method: 'GET' }); if (r.status !== 200) throw new Error('GET ได้ ' + r.status); return { ...parse(r.html), t: r.t }; }
+  async search(jar, q) {
+    const r = await this.look(jar, q);
+    if (r.status !== 200 || !r.type?.startsWith('text/plain')) throw new Error(`GET /?q= ได้ ${r.status} ${r.type}`);
+    return parse(r.text);
+  }
+
+  state(jar) { return this.search(jar, ''); }
 
   async login(name) {
     const jar = this.jar(), r = await this.api(jar, 'login', [name, this.passwords[name]]);
-    if (!r.ok) throw new Error(`login ${name}: ${r.status} ${r.text}`);
+    if (r.status !== 200 || !jar.cookie) throw new Error(`login ${name}: ${r.status} ${r.text.slice(0, 90)}`);
     return jar;
   }
 
   async setup(staff) {
     const first = await this.api(this.jar(), 'staff', ['admin', this.passwords.admin, ROLES.A]);
-    if (!first.ok) throw new Error(`สร้าง admin ไม่ได้: ${first.status} ${first.text}`);
+    if (first.status !== 200) throw new Error(`สร้าง admin ไม่ได้: ${first.status} ${first.text.slice(0, 90)}`);
     const admin = await this.login('admin');
     for (const [n, r] of staff) {
       this.passwords[n] = crypto.randomUUID();
       const x = await this.api(admin, 'staff', [n, this.passwords[n], ROLES[r]]);
-      if (!x.ok) throw new Error(`สร้าง ${n} ไม่ได้: ${x.status} ${x.text}`);
+      if (x.status !== 200) throw new Error(`สร้าง ${n} ไม่ได้: ${x.status} ${x.text.slice(0, 90)}`);
     }
-    if ((await this.db.events()).length !== FIRST) throw new Error('จำนวนบัญชีตั้งต้นไม่ตรงกับ FIRST');
-    return admin;
+    this.users = await this.db.raw();
+    if (this.users.length !== FIRST) throw new Error('จำนวนบัญชีตั้งต้นไม่ตรงกับ FIRST: ' + this.users.length);
   }
 
   async clock(target) {
@@ -173,7 +202,7 @@ export class Stack {
     const jar = this.jar(), end = Date.now() + 15000;
     while (Date.now() < end) {
       const { t } = await this.state(jar);
-      if (Math.abs(Date.parse(t.slice(0, 19).replace(' ', 'T') + '+07:00') - Date.now() - offset * 1000) < 3000) return t;
+      if (Math.abs(Date.parse(t.replace(' ', 'T') + '+07:00') - Date.now() - offset * 1000) < 3000) return t;
       await sleep(150);
     }
     throw new Error('นาฬิกาแอปไม่ตาม ' + target);

@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านขายยา — ระบบหน้าร้านและหลังบ้าน FIFO</title>
+<style>
+:root{
+  --pri:#0F6B5F; --pri-h:#0B554B; --pri-bg:#EAF4F2; --pri-bd:#B4DAD4;
+  --bg:#F6F7F7; --sf:#FFFFFF; --sf2:#F1F2F3;
+  --bd:#DCDFE2; --bd2:#BFC4CA;
+  --tx:#16181A; --tx2:#4A5056; --tx3:#5D636A;
+  --ok:#0E5C48; --ok-bg:#E8F4F0; --ok-bd:#B2D8CB;
+  --warn:#854607; --warn-bg:#FDF3E1; --warn-bd:#E8CA96;
+  --err:#A41C20; --err-bg:#FDECEC; --err-bd:#EEB4B6;
+  --mut:#464B52; --mut-bg:#EFEFF1; --mut-bd:#D4D6DA;
+  --r:4px;
+  --font:"Noto Sans Thai","Sarabun","Leelawadee UI","Thonburi","Tahoma",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","Menlo","Consolas",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font:400 14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.45;font-weight:700;word-break:keep-all;overflow-wrap:break-word}
+p{margin:0}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--pri);outline-offset:2px;
+}
+.mono{font-family:var(--mono);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+.muted{color:var(--tx2)}
+.sm{font-size:12.5px}
+.xs{font-size:12px}
+.b{font-weight:600}
+.nowrap{white-space:nowrap}
+
+/* --- Top Chrome & Postman-Style Tabs --- */
+.topbar{
+  background:var(--sf);border-bottom:1px solid var(--bd);
+  height:48px;padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;
+  position:sticky;top:0;z-index:30;
+}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--tx);white-space:nowrap;flex-shrink:0}
+.brand:hover{text-decoration:none;color:var(--pri)}
+.mark{
+  width:22px;height:22px;border-radius:3px;background:var(--pri);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;line-height:1;flex-shrink:0;
+}
+.sep{width:1px;height:18px;background:var(--bd);flex-shrink:0}
+.top-l,.top-r{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
+.user-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
+  background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);font-size:13px;white-space:nowrap;
+}
+
+.tabbar{
+  background:var(--sf2);border-bottom:1px solid var(--bd);
+  padding:5px 16px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+}
+.tabs{display:flex;align-items:flex-end;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+  padding:7px 13px;font-size:13.5px;font-weight:500;color:var(--tx2);
+  background:transparent;border:1px solid transparent;border-bottom:none;
+  border-radius:4px 4px 0 0;cursor:pointer;margin-bottom:-1px;white-space:nowrap;
+}
+.tab:hover{color:var(--tx);background:rgba(255,255,255,.55);text-decoration:none}
+.tab.act{
+  background:var(--sf);color:var(--tx);font-weight:600;
+  border-color:var(--bd);border-top:2px solid var(--pri);padding-top:6px;
+}
+.tab .cnt{
+  font-size:11.5px;font-weight:600;padding:0 5px;border-radius:3px;
+  background:var(--sf2);color:var(--tx2);border:1px solid var(--bd);font-variant-numeric:tabular-nums;
+}
+.tab.act .cnt{background:var(--pri-bg);color:var(--pri);border-color:var(--pri-bd)}
+
+/* --- Reusable Components (1 style each) --- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:34px;padding:5px 12px;border-radius:var(--r);
+  border:1px solid var(--bd2);background:var(--sf);color:var(--tx);
+  font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;line-height:1.4;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.btn:hover:not(:disabled){background:var(--sf2);border-color:var(--tx3);text-decoration:none}
+.btn:disabled{opacity:.48;cursor:not-allowed;background:var(--sf2);color:var(--tx3);border-color:var(--bd)}
+.btn-pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.btn-pri:hover:not(:disabled){background:var(--pri-h);border-color:var(--pri-h);color:#fff}
+.btn-out{background:var(--sf);border-color:var(--pri);color:var(--pri);font-weight:600}
+.btn-out:hover:not(:disabled){background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn-err{background:var(--sf);border-color:var(--err-bd);color:var(--err);font-weight:600}
+.btn-err:hover:not(:disabled){background:var(--err);color:#fff;border-color:var(--err)}
+.btn-err-s{background:var(--err);border-color:var(--err);color:#fff;font-weight:600}
+.btn-err-s:hover:not(:disabled){background:#881518;border-color:#881518;color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--tx2)}
+.btn-ghost:hover:not(:disabled){background:var(--sf2);border-color:transparent;color:var(--tx)}
+.btn-sm{min-height:28px;padding:3px 9px;font-size:12.5px}
+.btn-blk{width:100%}
+
+.inp{
+  width:100%;min-height:34px;padding:6px 10px;
+  border:1px solid var(--bd2);border-radius:var(--r);background:var(--sf);color:var(--tx);
+  font-size:14px;line-height:1.45;
+}
+.inp::placeholder{color:var(--tx3)}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-bg);outline:none}
+.inp:disabled,.inp[readonly]{background:var(--sf2);color:var(--tx2)}
+.inp-err{border-color:var(--err);background:#FFFBFB}
+.inp-sm{width:auto;min-height:28px;padding:2px 8px;font-size:12.5px}
+textarea.inp{min-height:72px;resize:vertical}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12.5px;font-weight:600;color:var(--tx2)}
+.fld .hint{font-size:12px;color:var(--tx3)}
+.fld .ferr{font-size:12px;color:var(--err);font-weight:500}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 7px;border-radius:3px;border:1px solid var(--mut-bd);
+  background:var(--mut-bg);color:var(--mut);
+  font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap;
+}
+.t-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.t-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.t-err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
+.t-mut{background:var(--mut-bg);color:var(--mut);border-color:var(--mut-bd)}
+
+.note{
+  padding:10px 12px;border:1px solid var(--bd);border-left:3px solid var(--pri);
+  border-radius:var(--r);background:var(--pri-bg);color:var(--tx);font-size:13.5px;line-height:1.5;
+}
+.n-err{background:var(--err-bg);border-color:var(--err-bd);border-left-color:var(--err);color:var(--err)}
+.n-warn{background:var(--warn-bg);border-color:var(--warn-bd);border-left-color:var(--warn);color:var(--warn)}
+.n-ok{background:var(--ok-bg);border-color:var(--ok-bd);border-left-color:var(--ok);color:var(--ok)}
+
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);min-width:0}
+.panel-h{
+  padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--sf);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.panel-b{padding:14px}
+.panel-f{padding:10px 14px;border-top:1px solid var(--bd);background:var(--sf2);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* --- Chips / Filter Strips --- */
+.toolbar{
+  padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.tb-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:32px;padding:4px 10px;border-radius:var(--r);
+  border:1px solid var(--bd);background:var(--sf);color:var(--tx2);
+  font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;
+}
+.chip:hover{border-color:var(--bd2);color:var(--tx);background:var(--sf2)}
+.chip.act{background:var(--pri-bg);border-color:var(--pri);color:var(--pri);font-weight:600}
+.chip.c-warn{border-color:var(--warn-bd);color:var(--warn);background:var(--warn-bg)}
+.chip.c-warn.act{box-shadow:inset 0 0 0 1px var(--warn)}
+.chip.c-err{border-color:var(--err-bd);color:var(--err);background:var(--err-bg)}
+.chip.c-err.act{box-shadow:inset 0 0 0 1px var(--err)}
+.search-box{display:flex;align-items:center;gap:6px;min-width:220px;flex:1;max-width:340px}
+
+/* --- Tables --- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  text-align:left;padding:7px 10px;background:var(--sf2);color:var(--tx2);
+  font-size:12px;font-weight:700;border-bottom:1px solid var(--bd);white-space:nowrap;
+}
+.tbl th.num{text-align:right}
+.tbl td{
+  padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;line-height:1.45;
+  overflow-wrap:break-word;
+}
+.tbl-lots th,.tbl-lots td{padding:5px 8px;white-space:nowrap;vertical-align:middle;font-size:13px;line-height:1.35}
+.tbl-lots tbody tr{height:35px}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr.click{cursor:pointer}
+.tbl tbody tr.click:hover{background:#F5F8F7}
+.tbl tbody tr.sel{background:var(--pri-bg)}
+.tbl tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+.tbl tbody tr.row-dim{background:#F9FAFA;color:var(--tx2)}
+.tbl tbody tr.row-next{background:#F4FAF8}
+.tbl tbody tr.row-next td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+.tbl-sm th,.tbl-sm td{padding:6px 8px;font-size:12.5px}
+
+/* --- Storefront Layout (Pharmacy Retail Identity) --- */
+.shop-wrap{
+  max-width:1400px;margin:0 auto;padding:18px 20px 32px;
+  display:grid;grid-template-columns:minmax(0,1fr) 364px;gap:20px;align-items:start;
+}
+.shop-search-bar{
+  margin-bottom:16px;display:flex;align-items:center;gap:12px;
+}
+.shop-search-inp{
+  flex:1;min-height:44px;padding:9px 14px;font-size:15px;
+  border:1px solid var(--bd2);border-radius:var(--r);background:var(--sf);color:var(--tx);
+}
+.shop-search-inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-bg);outline:none}
+.shop-search-inp::placeholder{color:var(--tx3)}
+.shop-count{font-size:13px;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pcard{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;min-width:0;
+  transition:border-color .12s,background .12s;
+}
+.pcard:hover{border-color:var(--pri)}
+.pcard.in-cart{border-color:var(--pri);background:#FBFDFC;box-shadow:inset 0 2px 0 var(--pri)}
+.pcard.oos{background:var(--sf2);border-color:var(--bd)}
+.pcard.oos:hover{border-color:var(--bd)}
+.p-head{display:flex;flex-direction:column;gap:4px}
+.p-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.p-sku{font-family:var(--mono);font-size:11.5px;color:var(--tx3);letter-spacing:.01em}
+.p-name{font-size:16px;font-weight:600;color:var(--tx);line-height:1.48;overflow-wrap:break-word}
+.pcard.oos .p-name{color:var(--tx2)}
+.p-foot{
+  margin-top:auto;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+}
+.p-price{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-amt{font-size:22px;font-weight:700;color:var(--tx);line-height:1.15;letter-spacing:-.01em}
+.pcard.in-cart .p-amt{color:var(--pri)}
+.pcard.oos .p-amt{color:var(--tx2)}
+.p-unit{font-size:13px;color:var(--tx2)}
+
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--pri);border-radius:var(--r);background:var(--pri-bg)}
+.stepper button{
+  width:30px;height:30px;border:none;background:transparent;color:var(--pri);
+  font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+}
+.stepper button:hover:not(:disabled){background:var(--pri);color:#fff}
+.stepper button:disabled{opacity:.4;cursor:not-allowed}
+.stepper span{min-width:26px;text-align:center;font-weight:700;font-size:13.5px;color:var(--tx);font-variant-numeric:tabular-nums}
+
+/* --- Cart Rail --- */
+.cart-rail{position:sticky;top:60px;max-height:calc(100vh - 72px);overflow-y:auto;overscroll-behavior:contain}
+.c-item{padding:10px 0;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}
+.c-item:first-child{padding-top:0}
+.c-item:last-child{border-bottom:none;padding-bottom:0}
+.c-item.has-err{background:var(--err-bg);margin:0 -14px;padding:10px 14px;border-bottom-color:var(--err-bd)}
+.c-row1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c-row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.c-err-msg{
+  font-size:12.5px;font-weight:600;color:var(--err);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.c-sum{
+  margin-top:12px;padding-top:12px;border-top:2px solid var(--bd);
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.c-total{font-size:22px;font-weight:700;color:var(--pri);font-variant-numeric:tabular-nums}
+.c-form{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+.c-empty{padding:24px 8px;text-align:center;color:var(--tx2);display:flex;flex-direction:column;gap:8px;align-items:center}
+.pickup-note{
+  text-align:center;font-size:12.5px;font-weight:600;color:var(--tx2);
+  padding:7px 10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);
+}
+.m-shop-tabs{display:none}
+.m-cart-bar{display:none}
+
+/* --- Receipt Page --- */
+.rcp-wrap{
+  max-width:1060px;margin:0 auto;padding:18px 16px 32px;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start;
+}
+.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r)}
+.meta-k{font-size:12px;color:var(--tx2)}
+.meta-v{font-size:14px;font-weight:600;color:var(--tx);overflow-wrap:break-word}
+
+/* --- Auth Pages (Focused Single-Card) --- */
+.auth-wrap{max-width:416px;margin:48px auto;padding:0 16px}
+.auth-card{border-top:3px solid var(--pri);padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.auth-stack{display:flex;flex-direction:column;gap:12px}
+
+/* --- Backoffice Split Workbench --- */
+.wb{
+  padding:12px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 388px;gap:14px;align-items:start;
+}
+.wb.wb-wide{grid-template-columns:minmax(0,1fr) 336px}
+.wb.wb-single{grid-template-columns:minmax(0,1fr)}
+.insp{position:sticky;top:58px;align-self:start;max-height:calc(100vh - 70px);overflow-y:auto;overscroll-behavior:contain}
+.insp-stack{display:flex;flex-direction:column;gap:10px}
+.kv-list{display:flex;flex-direction:column;gap:6px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
+.kv .k{color:var(--tx2);white-space:nowrap}
+.kv .v{font-weight:600;text-align:right;overflow-wrap:break-word}
+.sec-t{font-size:12px;font-weight:700;color:var(--tx2);letter-spacing:.02em;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--bd)}
+.sec-t:first-child{margin-top:0}
+.act-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* --- FIFO Queue Strip (Active Cut Order + Quiet Skipped Line) --- */
+.fifo-box{
+  margin:10px 16px 0;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px;
+}
+.fifo-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fifo-track{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.fstep{
+  flex:1;min-width:220px;max-width:340px;
+  border:1px solid var(--bd);border-radius:var(--r);padding:8px 11px;background:var(--sf);
+  display:flex;flex-direction:column;gap:3px;cursor:pointer;
+}
+.fstep:hover{border-color:var(--pri)}
+.fstep.f-next{background:var(--pri-bg);border:2px solid var(--pri)}
+.fstep.f-queue{background:var(--sf);border:1px solid var(--bd2)}
+.fstep-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fstep-qty{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx)}
+.fstep.f-next .fstep-qty{color:var(--pri)}
+.fifo-skip{
+  margin-top:8px;padding-top:7px;border-top:1px solid var(--bd);
+  font-size:12.5px;color:var(--tx2);line-height:1.45;
+}
+.fifo-skip b{color:var(--tx);font-weight:600}
+
+/* --- Report KPI & Mini Bar --- */
+.kpi-strip{
+  margin:14px 16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;min-width:0}
+.kpi .k{font-size:12px;color:var(--tx2);font-weight:600}
+.kpi .v{font-size:22px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi.k-pri{border-left:3px solid var(--pri)}
+.kpi.k-pri .v{color:var(--pri)}
+.bar-bg{height:6px;background:var(--sf2);border-radius:2px;margin-top:4px;width:100%}
+.bar-fg{height:100%;background:var(--pri);border-radius:2px}
+
+/* --- Segmented Control --- */
+.seg{display:inline-flex;border:1px solid var(--bd2);border-radius:var(--r);background:var(--sf2);padding:2px;gap:2px}
+.seg button{
+  border:none;background:transparent;padding:4px 10px;border-radius:3px;cursor:pointer;
+  font-size:12.5px;font-weight:600;color:var(--tx2);min-height:28px;
+}
+.seg button.act{background:var(--sf);color:var(--pri);box-shadow:0 0 0 1px var(--bd)}
+
+/* --- Dialog / Modal --- */
+.dlg-bg{
+  position:fixed;inset:0;background:rgba(20,25,32,.52);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.dlg{
+  background:var(--sf);border:1px solid var(--bd2);border-radius:6px;
+  width:100%;max-width:460px;max-height:92vh;overflow-y:auto;
+  box-shadow:0 12px 32px rgba(20,25,32,.22);
+}
+.dlg-h{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dlg-b{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.dlg-f{padding:10px 16px;border-top:1px solid var(--bd);background:var(--sf2);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+/* --- Toast --- */
+.toast{
+  position:fixed;bottom:16px;right:16px;z-index:80;
+  background:var(--tx);color:#fff;padding:10px 14px;border-radius:var(--r);
+  font-size:13.5px;font-weight:500;max-width:360px;
+}
+
+/* --- Tablet / 1024px Tuning --- */
+@media (max-width:1180px){
+  .shop-wrap{grid-template-columns:minmax(0,1fr) 332px;gap:14px;padding:14px}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .wb{grid-template-columns:minmax(0,1fr) 324px;padding:10px 12px 20px;gap:12px}
+  .wb.wb-wide{grid-template-columns:minmax(0,1fr) 288px}
+  .tbl th,.tbl td{padding:6px 6px;font-size:12.5px}
+  .tbl-lots th,.tbl-lots td{padding:5px 4px;font-size:12px}
+  .fifo-box{margin:8px 12px 0;padding:10px 12px}
+  .kpi-strip{margin:10px 12px 0}
+  .toolbar .tb-note{display:none}
+}
+
+/* --- Mobile <= 767px (Single-row chrome, content < 190px) --- */
+@media (max-width:767px){
+  .topbar{height:48px;padding:0 10px;gap:6px;flex-wrap:nowrap}
+  .top-l,.top-r{gap:5px;flex-wrap:nowrap}
+  .brand{font-size:14px;gap:6px}
+  .mark{width:20px;height:20px;font-size:14px}
+  .top-hide-m{display:none!important}
+  .top-link-m{min-height:40px;padding:0 6px;font-size:12px}
+  .user-chip{padding:2px 6px;font-size:11.5px;gap:3px}
+  .btn,.inp,.inp-sm,.chip,.tab,.seg button{min-height:40px}
+  .btn-sm{min-height:40px;padding:4px 9px;font-size:12.5px}
+  .topbar .btn-sm{padding:0 8px;font-size:12px}
+  .stepper button{width:38px;height:38px}
+
+  /* Single-row horizontally scrollable tabs */
+  .tabbar{padding:4px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabs{gap:4px;flex-wrap:nowrap;width:max-content}
+  .tab{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:0;background:var(--sf);padding:4px 10px;font-size:13px;min-height:40px}
+  .tab.act{background:var(--pri-bg);border-color:var(--pri);color:var(--pri);border-top-width:1px}
+
+  /* Single-row horizontally scrollable filter/toolbar */
+  .toolbar{
+    padding:5px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;
+  }
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar .tb-group{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+  .toolbar .tb-note{display:none}
+  .chips{flex-wrap:nowrap;flex-shrink:0;gap:5px}
+  .chip{flex-shrink:0;padding:4px 9px;font-size:12.5px}
+  .search-box{flex:0 0 185px;min-width:170px;max-width:none}
+  .lot-sku-sel{width:190px!important;min-width:180px!important;flex-shrink:0}
+  .seg{flex-shrink:0}
+
+  /* Mobile Storefront: clean tab switch + sticky bottom cart bar */
+  .shop-wrap{grid-template-columns:minmax(0,1fr);padding:8px 10px 84px;gap:10px}
+  .shop-search-bar{margin-bottom:10px;gap:8px}
+  .shop-search-inp{min-height:42px;padding:7px 12px;font-size:14px}
+  .shop-count{display:none}
+  .pgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pcard{padding:13px 14px;gap:10px}
+  .m-shop-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:0;
+  }
+  .m-shop-tabs button{
+    min-height:40px;border:1px solid var(--bd2);border-radius:var(--r);background:var(--sf);
+    font-weight:600;font-size:13px;color:var(--tx2);cursor:pointer;padding:4px 6px;white-space:nowrap;
+  }
+  .m-shop-tabs button.act{background:var(--pri);border-color:var(--pri);color:#fff}
+  .shop-wrap.m-view-shop .cart-rail{display:none}
+  .shop-wrap.m-view-cart .shop-main{display:none}
+  .cart-rail{position:static;max-height:none;overflow:visible}
+  .m-cart-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--sf);border-top:2px solid var(--pri);padding:8px 12px;
+  }
+  .shop-wrap.m-view-cart .m-cart-bar{display:none}
+
+  /* Mobile Receipt */
+  .rcp-wrap{grid-template-columns:minmax(0,1fr);padding:10px 10px 24px}
+  .meta-grid{grid-template-columns:minmax(0,1fr)}
+
+  /* Mobile Auth */
+  .auth-wrap{margin:16px auto;padding:0 12px}
+  .auth-card{padding:16px}
+
+  /* Mobile Backoffice: Inspector on top when focused, responsive card-rows for tables */
+  .wb,.wb.wb-wide{grid-template-columns:minmax(0,1fr);padding:10px 10px 24px;gap:10px}
+  .wb.m-insp-top .insp{order:-1}
+  .insp{position:static;max-height:none;overflow:visible}
+  .fifo-box{margin:8px 10px 0;padding:10px}
+  .fifo-track{flex-direction:column}
+  .fstep{max-width:none;min-width:0}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 10px 0;gap:8px}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+
+  /* Responsive Table -> Compact Readable Structured Rows */
+  .tbl-m thead{display:none}
+  .tbl-m,.tbl-m tbody{display:block;width:100%}
+  .tbl-m tbody tr{
+    display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;height:auto;
+    padding:8px 10px;border-bottom:1px solid var(--bd);
+  }
+  .tbl-m tbody tr:last-child{border-bottom:none}
+  .tbl-m tbody td{
+    display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;
+    padding:1px 0;border:none;text-align:right!important;white-space:normal;font-size:13px;
+  }
+  .tbl-m tbody td.m-full{grid-column:1 / -1;flex-direction:column;align-items:flex-start;text-align:left!important;gap:2px}
+  .tbl-m tbody td::before{
+    content:attr(data-l);font-size:11.5px;font-weight:600;color:var(--tx3);text-align:left;flex-shrink:0;
+  }
+  .tbl-m tbody td.m-nolabel::before{display:none}
+  .tbl-m tbody tr.sel td:first-child,.tbl-m tbody tr.row-next td:first-child{box-shadow:none}
+  .tbl-m tbody tr.sel{box-shadow:inset 3px 0 0 var(--pri)}
+  .tbl-m tbody tr.row-next{box-shadow:inset 3px 0 0 var(--pri)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DATA={
+ "now": "2026-12-26 14:20",
+ "products": [
+  {
+   "sku": "MED-01",
+   "name": "พาราเซตามอล 500 มก.",
+   "unit": "กล่อง",
+   "price": "12.50",
+   "min": 5,
+   "on": true,
+   "real": 19,
+   "sell": 5,
+   "low": true
+  },
+  {
+   "sku": "MED-02",
+   "name": "วิตามินซี 1000 มก.",
+   "unit": "ขวด",
+   "price": "180.00",
+   "min": 10,
+   "on": true,
+   "real": 29,
+   "sell": 12,
+   "low": false
+  },
+  {
+   "sku": "MED-03",
+   "name": "ผงเกลือแร่ รสส้ม",
+   "unit": "ซอง",
+   "price": "6.00",
+   "min": 20,
+   "on": true,
+   "real": 70,
+   "sell": 70,
+   "low": false
+  },
+  {
+   "sku": "MED-04",
+   "name": "เจลล้างมือ 50 มล.",
+   "unit": "หลอด",
+   "price": "39.00",
+   "min": 10,
+   "on": true,
+   "real": 0,
+   "sell": 0,
+   "low": true
+  },
+  {
+   "sku": "MED-05",
+   "name": "พลาสเตอร์ปิดแผล 20 ชิ้น",
+   "unit": "กล่อง",
+   "price": "35.00",
+   "min": 8,
+   "on": true,
+   "real": 22,
+   "sell": 22,
+   "low": false
+  },
+  {
+   "sku": "MED-06",
+   "name": "น้ำเกลือล้างแผล 1000 มล.",
+   "unit": "ขวด",
+   "price": "45.00",
+   "min": 6,
+   "on": true,
+   "real": 8,
+   "sell": 8,
+   "low": false
+  },
+  {
+   "sku": "MED-07",
+   "name": "ยาดมสมุนไพร",
+   "unit": "หลอด",
+   "price": "22.00",
+   "min": 12,
+   "on": true,
+   "real": 10,
+   "sell": 10,
+   "low": true
+  },
+  {
+   "sku": "MED-08",
+   "name": "หน้ากากอนามัย 50 ชิ้น",
+   "unit": "กล่อง",
+   "price": "89.00",
+   "min": 10,
+   "on": true,
+   "real": 40,
+   "sell": 40,
+   "low": false
+  },
+  {
+   "sku": "MED-09",
+   "name": "ครีมกันแดด SPF50 50 มล.",
+   "unit": "หลอด",
+   "price": "259.00",
+   "min": 4,
+   "on": true,
+   "real": 3,
+   "sell": 3,
+   "low": true
+  },
+  {
+   "sku": "MED-10",
+   "name": "ยาหม่องน้ำ 24 มล.",
+   "unit": "ขวด",
+   "price": "65.00",
+   "min": 6,
+   "on": true,
+   "real": 17,
+   "sell": 17,
+   "low": false
+  },
+  {
+   "sku": "MED-11",
+   "name": "ปรอทวัดไข้ดิจิทัล",
+   "unit": "เครื่อง",
+   "price": "149.00",
+   "min": 3,
+   "on": true,
+   "real": 5,
+   "sell": 5,
+   "low": false
+  },
+  {
+   "sku": "MED-12",
+   "name": "สำลีก้าน 200 ก้าน",
+   "unit": "ถุง",
+   "price": "18.00",
+   "min": 10,
+   "on": true,
+   "real": 23,
+   "sell": 23,
+   "low": false
+  },
+  {
+   "sku": "MED-13",
+   "name": "แอลกอฮอล์ 70% 450 มล.",
+   "unit": "ขวด",
+   "price": "55.00",
+   "min": 10,
+   "on": true,
+   "real": 5,
+   "sell": 5,
+   "low": true
+  },
+  {
+   "sku": "MED-14",
+   "name": "ผ้าก๊อซปลอดเชื้อ 3×3 นิ้ว",
+   "unit": "ซอง",
+   "price": "8.00",
+   "min": 30,
+   "on": true,
+   "real": 70,
+   "sell": 70,
+   "low": false
+  },
+  {
+   "sku": "MED-15",
+   "name": "เจลประคบร้อนเย็น",
+   "unit": "ชิ้น",
+   "price": "120.00",
+   "min": 2,
+   "on": false,
+   "real": 5,
+   "sell": 0,
+   "low": false
+  },
+  {
+   "sku": "MED-16",
+   "name": "ครีมบำรุงสำหรับผิวแพ้ง่าย สูตรไม่มีน้ำหอม 200 มล.",
+   "unit": "หลอด",
+   "price": "320.00",
+   "min": 3,
+   "on": true,
+   "real": 7,
+   "sell": 7,
+   "low": false
+  }
+ ],
+ "receipts": [
+  {
+   "id": "R1",
+   "sku": "MED-01",
+   "lot": "X",
+   "at": "2026-11-06 09:01",
+   "exp": "2026-12-26",
+   "got": 8,
+   "left": 8,
+   "cost": "5.00",
+   "by": "stock1",
+   "state": "expired"
+  },
+  {
+   "id": "R2",
+   "sku": "MED-01",
+   "lot": "Q",
+   "at": "2026-11-16 09:02",
+   "exp": "2027-03-26",
+   "got": 6,
+   "left": 6,
+   "cost": "5.50",
+   "by": "stock1",
+   "state": "held",
+   "why": "รอผลตรวจคุณภาพ"
+  },
+  {
+   "id": "R3",
+   "sku": "MED-01",
+   "lot": "A",
+   "at": "2026-11-26 09:03",
+   "exp": "2027-06-24",
+   "got": 5,
+   "left": 0,
+   "cost": "6.00",
+   "by": "stock2",
+   "state": "empty"
+  },
+  {
+   "id": "R4",
+   "sku": "MED-01",
+   "lot": "B",
+   "at": "2026-12-06 09:04",
+   "exp": "2027-01-05",
+   "got": 4,
+   "left": 2,
+   "cost": "7.00",
+   "by": "stock1",
+   "state": "soon"
+  },
+  {
+   "id": "R5",
+   "sku": "MED-01",
+   "lot": "A",
+   "at": "2026-12-16 09:05",
+   "exp": "2027-06-24",
+   "got": 3,
+   "left": 3,
+   "cost": "8.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R6",
+   "sku": "MED-02",
+   "lot": "C1",
+   "at": "2026-12-01 09:06",
+   "exp": "2027-10-22",
+   "got": 20,
+   "left": 17,
+   "cost": "110.00",
+   "by": "stock2",
+   "state": "held",
+   "why": "ผู้ผลิตเรียกคืนล็อต"
+  },
+  {
+   "id": "R7",
+   "sku": "MED-02",
+   "lot": "C2",
+   "at": "2026-12-23 09:07",
+   "exp": "2028-02-19",
+   "got": 12,
+   "left": 12,
+   "cost": "112.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R8",
+   "sku": "MED-03",
+   "lot": "S1",
+   "at": "2026-11-28 09:08",
+   "exp": "2027-01-20",
+   "got": 30,
+   "left": 10,
+   "cost": "3.50",
+   "by": "stock1",
+   "state": "soon"
+  },
+  {
+   "id": "R9",
+   "sku": "MED-03",
+   "lot": "S2",
+   "at": "2026-12-21 09:09",
+   "exp": "2027-07-14",
+   "got": 60,
+   "left": 60,
+   "cost": "3.60",
+   "by": "stock2",
+   "state": "ok"
+  },
+  {
+   "id": "R10",
+   "sku": "MED-05",
+   "lot": "P9",
+   "at": "2026-12-04 09:10",
+   "exp": "2028-11-25",
+   "got": 24,
+   "left": 22,
+   "cost": "19.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R11",
+   "sku": "MED-06",
+   "lot": "N4",
+   "at": "2026-12-07 09:11",
+   "exp": "2028-01-30",
+   "got": 10,
+   "left": 8,
+   "cost": "26.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R12",
+   "sku": "MED-07",
+   "lot": "H7",
+   "at": "2026-12-08 09:12",
+   "exp": "2028-05-09",
+   "got": 14,
+   "left": 10,
+   "cost": "11.00",
+   "by": "stock2",
+   "state": "ok"
+  },
+  {
+   "id": "R13",
+   "sku": "MED-08",
+   "lot": "M2",
+   "at": "2026-12-10 09:13",
+   "exp": "2029-06-13",
+   "got": 40,
+   "left": 40,
+   "cost": "52.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R14",
+   "sku": "MED-09",
+   "lot": "U1",
+   "at": "2026-12-11 09:14",
+   "exp": "2027-01-23",
+   "got": 3,
+   "left": 3,
+   "cost": "160.00",
+   "by": "stock1",
+   "state": "soon"
+  },
+  {
+   "id": "R15",
+   "sku": "MED-10",
+   "lot": "B5",
+   "at": "2026-12-12 09:15",
+   "exp": "2028-08-17",
+   "got": 18,
+   "left": 17,
+   "cost": "38.00",
+   "by": "stock2",
+   "state": "ok"
+  },
+  {
+   "id": "R16",
+   "sku": "MED-11",
+   "lot": "T1",
+   "at": "2026-12-13 09:16",
+   "exp": "2031-02-03",
+   "got": 6,
+   "left": 5,
+   "cost": "88.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R17",
+   "sku": "MED-12",
+   "lot": "K3",
+   "at": "2026-12-14 09:17",
+   "exp": "2029-03-05",
+   "got": 25,
+   "left": 23,
+   "cost": "9.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R18",
+   "sku": "MED-13",
+   "lot": "L8",
+   "at": "2026-12-15 09:18",
+   "exp": "2027-12-26",
+   "got": 9,
+   "left": 5,
+   "cost": "31.00",
+   "by": "stock2",
+   "state": "ok"
+  },
+  {
+   "id": "R19",
+   "sku": "MED-14",
+   "lot": "G6",
+   "at": "2026-12-17 09:19",
+   "exp": "2028-11-25",
+   "got": 80,
+   "left": 70,
+   "cost": "4.20",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R20",
+   "sku": "MED-15",
+   "lot": "I2",
+   "at": "2026-12-18 09:20",
+   "exp": "2029-06-13",
+   "got": 5,
+   "left": 5,
+   "cost": "76.00",
+   "by": "stock1",
+   "state": "ok"
+  },
+  {
+   "id": "R21",
+   "sku": "MED-16",
+   "lot": "F1",
+   "at": "2026-12-24 09:21",
+   "exp": "2028-06-18",
+   "got": 7,
+   "left": 7,
+   "cost": "210.00",
+   "by": "stock2",
+   "state": "ok"
+  }
+ ],
+ "orders": [
+  {
+   "no": 40,
+   "at": "2026-12-26 14:05",
+   "name": "สมชาย ตัวอย่าง",
+   "phone": "0800000007",
+   "lines": [
+    {
+     "sku": "MED-01",
+     "name": "พาราเซตามอล 500 มก.",
+     "unit": "กล่อง",
+     "qty": 7,
+     "price": "12.50",
+     "sum": "87.50"
+    }
+   ],
+   "total": "87.50",
+   "cost": "44.00",
+   "cuts": [
+    {
+     "r": "R3",
+     "lot": "MED-01/A",
+     "qty": 5,
+     "cost": "6.00"
+    },
+    {
+     "r": "R4",
+     "lot": "MED-01/B",
+     "qty": 2,
+     "cost": "7.00"
+    }
+   ],
+   "state": "PLACED"
+  },
+  {
+   "no": 39,
+   "at": "2026-12-26 13:30",
+   "name": "สมหญิง ตัวอย่าง",
+   "phone": "0800000001",
+   "lines": [
+    {
+     "sku": "MED-02",
+     "name": "วิตามินซี 1000 มก.",
+     "unit": "ขวด",
+     "qty": 2,
+     "price": "180.00",
+     "sum": "360.00"
+    }
+   ],
+   "total": "360.00",
+   "cost": "220.00",
+   "cuts": [
+    {
+     "r": "R6",
+     "lot": "MED-02/C1",
+     "qty": 2,
+     "cost": "110.00"
+    }
+   ],
+   "state": "PLACED",
+   "blocked": "ล็อต MED-02/C1 ถูกกัก ส่งมอบไม่ได้ ให้ยกเลิกแล้วสั่งใหม่"
+  },
+  {
+   "no": 38,
+   "at": "2026-12-26 12:55",
+   "name": "วีระ ตัวอย่าง",
+   "phone": "0800000006",
+   "lines": [
+    {
+     "sku": "MED-06",
+     "name": "น้ำเกลือล้างแผล 1000 มล.",
+     "unit": "ขวด",
+     "qty": 2,
+     "price": "45.00",
+     "sum": "90.00"
+    },
+    {
+     "sku": "MED-10",
+     "name": "ยาหม่องน้ำ 24 มล.",
+     "unit": "ขวด",
+     "qty": 1,
+     "price": "65.00",
+     "sum": "65.00"
+    },
+    {
+     "sku": "MED-11",
+     "name": "ปรอทวัดไข้ดิจิทัล",
+     "unit": "เครื่อง",
+     "qty": 1,
+     "price": "149.00",
+     "sum": "149.00"
+    }
+   ],
+   "total": "304.00",
+   "cost": "178.00",
+   "cuts": [
+    {
+     "r": "R11",
+     "lot": "MED-06/N4",
+     "qty": 2,
+     "cost": "26.00"
+    },
+    {
+     "r": "R15",
+     "lot": "MED-10/B5",
+     "qty": 1,
+     "cost": "38.00"
+    },
+    {
+     "r": "R16",
+     "lot": "MED-11/T1",
+     "qty": 1,
+     "cost": "88.00"
+    }
+   ],
+   "state": "PLACED"
+  },
+  {
+   "no": 36,
+   "at": "2026-12-26 10:40",
+   "name": "ชูใจ ตัวอย่าง",
+   "phone": "0800000005",
+   "lines": [
+    {
+     "sku": "MED-13",
+     "name": "แอลกอฮอล์ 70% 450 มล.",
+     "unit": "ขวด",
+     "qty": 3,
+     "price": "55.00",
+     "sum": "165.00"
+    },
+    {
+     "sku": "MED-03",
+     "name": "ผงเกลือแร่ รสส้ม",
+     "unit": "ซอง",
+     "qty": 20,
+     "price": "6.00",
+     "sum": "120.00"
+    }
+   ],
+   "total": "285.00",
+   "cost": "163.00",
+   "cuts": [
+    {
+     "r": "R18",
+     "lot": "MED-13/L8",
+     "qty": 3,
+     "cost": "31.00"
+    },
+    {
+     "r": "R8",
+     "lot": "MED-03/S1",
+     "qty": 20,
+     "cost": "3.50"
+    }
+   ],
+   "state": "COMPLETED",
+   "end": {
+    "at": "2026-12-26 13:25",
+    "by": "sales2",
+    "reason": ""
+   }
+  },
+  {
+   "no": 35,
+   "at": "2026-12-26 09:15",
+   "name": "ปิติ ตัวอย่าง",
+   "phone": "0800000004",
+   "lines": [
+    {
+     "sku": "MED-07",
+     "name": "ยาดมสมุนไพร",
+     "unit": "หลอด",
+     "qty": 4,
+     "price": "22.00",
+     "sum": "88.00"
+    },
+    {
+     "sku": "MED-12",
+     "name": "สำลีก้าน 200 ก้าน",
+     "unit": "ถุง",
+     "qty": 2,
+     "price": "18.00",
+     "sum": "36.00"
+    }
+   ],
+   "total": "124.00",
+   "cost": "62.00",
+   "cuts": [
+    {
+     "r": "R12",
+     "lot": "MED-07/H7",
+     "qty": 4,
+     "cost": "11.00"
+    },
+    {
+     "r": "R17",
+     "lot": "MED-12/K3",
+     "qty": 2,
+     "cost": "9.00"
+    }
+   ],
+   "state": "COMPLETED",
+   "end": {
+    "at": "2026-12-26 11:02",
+    "by": "sales1",
+    "reason": ""
+   }
+  },
+  {
+   "no": 33,
+   "at": "2026-12-25 15:48",
+   "name": "มานี ตัวอย่าง",
+   "phone": "0800000003",
+   "lines": [
+    {
+     "sku": "MED-08",
+     "name": "หน้ากากอนามัย 50 ชิ้น",
+     "unit": "กล่อง",
+     "qty": 3,
+     "price": "89.00",
+     "sum": "267.00"
+    }
+   ],
+   "total": "267.00",
+   "cost": "156.00",
+   "cuts": [
+    {
+     "r": "R13",
+     "lot": "MED-08/M2",
+     "qty": 3,
+     "cost": "52.00"
+    }
+   ],
+   "state": "CANCELLED",
+   "end": {
+    "at": "2026-12-25 17:20",
+    "by": "sales1",
+    "reason": "ลูกค้าเปลี่ยนใจ"
+   }
+  },
+  {
+   "no": 32,
+   "at": "2026-12-25 09:30",
+   "name": "ประยุทธ์ ตัวอย่าง",
+   "phone": "0800000002",
+   "lines": [
+    {
+     "sku": "MED-02",
+     "name": "วิตามินซี 1000 มก.",
+     "unit": "ขวด",
+     "qty": 1,
+     "price": "180.00",
+     "sum": "180.00"
+    }
+   ],
+   "total": "180.00",
+   "cost": "110.00",
+   "cuts": [
+    {
+     "r": "R6",
+     "lot": "MED-02/C1",
+     "qty": 1,
+     "cost": "110.00"
+    }
+   ],
+   "state": "COMPLETED",
+   "end": {
+    "at": "2026-12-25 12:05",
+    "by": "sales2",
+    "reason": ""
+   }
+  },
+  {
+   "no": 31,
+   "at": "2026-12-24 10:12",
+   "name": "สมหญิง ตัวอย่าง",
+   "phone": "0800000001",
+   "lines": [
+    {
+     "sku": "MED-05",
+     "name": "พลาสเตอร์ปิดแผล 20 ชิ้น",
+     "unit": "กล่อง",
+     "qty": 2,
+     "price": "35.00",
+     "sum": "70.00"
+    },
+    {
+     "sku": "MED-14",
+     "name": "ผ้าก๊อซปลอดเชื้อ 3×3 นิ้ว",
+     "unit": "ซอง",
+     "qty": 10,
+     "price": "8.00",
+     "sum": "80.00"
+    }
+   ],
+   "total": "150.00",
+   "cost": "80.00",
+   "cuts": [
+    {
+     "r": "R10",
+     "lot": "MED-05/P9",
+     "qty": 2,
+     "cost": "19.00"
+    },
+    {
+     "r": "R19",
+     "lot": "MED-14/G6",
+     "qty": 10,
+     "cost": "4.20"
+    }
+   ],
+   "state": "COMPLETED",
+   "end": {
+    "at": "2026-12-24 16:40",
+    "by": "sales1",
+    "reason": ""
+   }
+  }
+ ],
+ "moves": [
+  {
+   "at": "2026-12-26 14:10",
+   "type": "กัก",
+   "who": "stock1",
+   "r": "",
+   "lot": "MED-02/C1",
+   "q": 0,
+   "reason": "ผู้ผลิตเรียกคืนล็อต"
+  },
+  {
+   "at": "2026-12-26 14:05",
+   "type": "ขาย",
+   "who": "#40",
+   "r": "R4",
+   "lot": "MED-01/B",
+   "q": -2,
+   "reason": "",
+   "bal": 2
+  },
+  {
+   "at": "2026-12-26 14:05",
+   "type": "ขาย",
+   "who": "#40",
+   "r": "R3",
+   "lot": "MED-01/A",
+   "q": -5,
+   "reason": "",
+   "bal": 0
+  },
+  {
+   "at": "2026-12-26 13:30",
+   "type": "ขาย",
+   "who": "#39",
+   "r": "R6",
+   "lot": "MED-02/C1",
+   "q": -2,
+   "reason": "",
+   "bal": 17
+  },
+  {
+   "at": "2026-12-26 12:55",
+   "type": "ขาย",
+   "who": "#38",
+   "r": "R16",
+   "lot": "MED-11/T1",
+   "q": -1,
+   "reason": "",
+   "bal": 5
+  },
+  {
+   "at": "2026-12-26 12:55",
+   "type": "ขาย",
+   "who": "#38",
+   "r": "R15",
+   "lot": "MED-10/B5",
+   "q": -1,
+   "reason": "",
+   "bal": 17
+  },
+  {
+   "at": "2026-12-26 12:55",
+   "type": "ขาย",
+   "who": "#38",
+   "r": "R11",
+   "lot": "MED-06/N4",
+   "q": -2,
+   "reason": "",
+   "bal": 8
+  },
+  {
+   "at": "2026-12-26 10:40",
+   "type": "ขาย",
+   "who": "#36",
+   "r": "R8",
+   "lot": "MED-03/S1",
+   "q": -20,
+   "reason": "",
+   "bal": 10
+  },
+  {
+   "at": "2026-12-26 10:40",
+   "type": "ขาย",
+   "who": "#36",
+   "r": "R18",
+   "lot": "MED-13/L8",
+   "q": -3,
+   "reason": "",
+   "bal": 5
+  },
+  {
+   "at": "2026-12-26 09:15",
+   "type": "ขาย",
+   "who": "#35",
+   "r": "R17",
+   "lot": "MED-12/K3",
+   "q": -2,
+   "reason": "",
+   "bal": 23
+  },
+  {
+   "at": "2026-12-26 09:15",
+   "type": "ขาย",
+   "who": "#35",
+   "r": "R12",
+   "lot": "MED-07/H7",
+   "q": -4,
+   "reason": "",
+   "bal": 10
+  },
+  {
+   "at": "2026-12-25 17:20",
+   "type": "ยกเลิกบิล",
+   "who": "#33",
+   "r": "R13",
+   "lot": "MED-08/M2",
+   "q": 3,
+   "reason": "ลูกค้าเปลี่ยนใจ",
+   "bal": 40
+  },
+  {
+   "at": "2026-12-25 16:10",
+   "type": "ปรับยอด",
+   "who": "stock2",
+   "r": "R18",
+   "lot": "MED-13/L8",
+   "q": -1,
+   "reason": "ขวดแตกระหว่างจัดเรียง",
+   "bal": 8
+  },
+  {
+   "at": "2026-12-25 15:48",
+   "type": "ขาย",
+   "who": "#33",
+   "r": "R13",
+   "lot": "MED-08/M2",
+   "q": -3,
+   "reason": "",
+   "bal": 37
+  },
+  {
+   "at": "2026-12-25 09:30",
+   "type": "ขาย",
+   "who": "#32",
+   "r": "R6",
+   "lot": "MED-02/C1",
+   "q": -1,
+   "reason": "",
+   "bal": 19
+  },
+  {
+   "at": "2026-12-24 10:12",
+   "type": "ขาย",
+   "who": "#31",
+   "r": "R19",
+   "lot": "MED-14/G6",
+   "q": -10,
+   "reason": "",
+   "bal": 70
+  },
+  {
+   "at": "2026-12-24 10:12",
+   "type": "ขาย",
+   "who": "#31",
+   "r": "R10",
+   "lot": "MED-05/P9",
+   "q": -2,
+   "reason": "",
+   "bal": 22
+  },
+  {
+   "at": "2026-12-24 09:21",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R21",
+   "lot": "MED-16/F1",
+   "q": 7,
+   "reason": "",
+   "bal": 7
+  },
+  {
+   "at": "2026-12-23 09:07",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R7",
+   "lot": "MED-02/C2",
+   "q": 12,
+   "reason": "",
+   "bal": 12
+  },
+  {
+   "at": "2026-12-21 09:09",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R9",
+   "lot": "MED-03/S2",
+   "q": 60,
+   "reason": "",
+   "bal": 60
+  },
+  {
+   "at": "2026-12-20 10:05",
+   "type": "กัก",
+   "who": "stock1",
+   "r": "",
+   "lot": "MED-01/Q",
+   "q": 0,
+   "reason": "รอผลตรวจคุณภาพ"
+  },
+  {
+   "at": "2026-12-18 09:20",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R20",
+   "lot": "MED-15/I2",
+   "q": 5,
+   "reason": "",
+   "bal": 5
+  },
+  {
+   "at": "2026-12-17 09:19",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R19",
+   "lot": "MED-14/G6",
+   "q": 80,
+   "reason": "",
+   "bal": 80
+  },
+  {
+   "at": "2026-12-16 09:05",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R5",
+   "lot": "MED-01/A",
+   "q": 3,
+   "reason": "",
+   "bal": 3
+  },
+  {
+   "at": "2026-12-15 09:18",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R18",
+   "lot": "MED-13/L8",
+   "q": 9,
+   "reason": "",
+   "bal": 9
+  },
+  {
+   "at": "2026-12-14 09:17",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R17",
+   "lot": "MED-12/K3",
+   "q": 25,
+   "reason": "",
+   "bal": 25
+  },
+  {
+   "at": "2026-12-13 09:16",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R16",
+   "lot": "MED-11/T1",
+   "q": 6,
+   "reason": "",
+   "bal": 6
+  },
+  {
+   "at": "2026-12-12 09:15",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R15",
+   "lot": "MED-10/B5",
+   "q": 18,
+   "reason": "",
+   "bal": 18
+  },
+  {
+   "at": "2026-12-11 09:14",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R14",
+   "lot": "MED-09/U1",
+   "q": 3,
+   "reason": "",
+   "bal": 3
+  },
+  {
+   "at": "2026-12-10 09:13",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R13",
+   "lot": "MED-08/M2",
+   "q": 40,
+   "reason": "",
+   "bal": 40
+  },
+  {
+   "at": "2026-12-08 09:12",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R12",
+   "lot": "MED-07/H7",
+   "q": 14,
+   "reason": "",
+   "bal": 14
+  },
+  {
+   "at": "2026-12-07 09:11",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R11",
+   "lot": "MED-06/N4",
+   "q": 10,
+   "reason": "",
+   "bal": 10
+  },
+  {
+   "at": "2026-12-06 09:04",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R4",
+   "lot": "MED-01/B",
+   "q": 4,
+   "reason": "",
+   "bal": 4
+  },
+  {
+   "at": "2026-12-04 09:10",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R10",
+   "lot": "MED-05/P9",
+   "q": 24,
+   "reason": "",
+   "bal": 24
+  },
+  {
+   "at": "2026-12-01 09:06",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R6",
+   "lot": "MED-02/C1",
+   "q": 20,
+   "reason": "",
+   "bal": 20
+  },
+  {
+   "at": "2026-11-28 09:08",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R8",
+   "lot": "MED-03/S1",
+   "q": 30,
+   "reason": "",
+   "bal": 30
+  },
+  {
+   "at": "2026-11-26 09:03",
+   "type": "รับเข้า",
+   "who": "stock2",
+   "r": "R3",
+   "lot": "MED-01/A",
+   "q": 5,
+   "reason": "",
+   "bal": 5
+  },
+  {
+   "at": "2026-11-16 09:02",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R2",
+   "lot": "MED-01/Q",
+   "q": 6,
+   "reason": "",
+   "bal": 6
+  },
+  {
+   "at": "2026-11-06 09:01",
+   "type": "รับเข้า",
+   "who": "stock1",
+   "r": "R1",
+   "lot": "MED-01/X",
+   "q": 8,
+   "reason": "",
+   "bal": 8
+  }
+ ],
+ "sales": [
+  {
+   "day": "2026-12-20",
+   "bills": 0,
+   "total": "0.00"
+  },
+  {
+   "day": "2026-12-21",
+   "bills": 0,
+   "total": "0.00"
+  },
+  {
+   "day": "2026-12-22",
+   "bills": 0,
+   "total": "0.00"
+  },
+  {
+   "day": "2026-12-23",
+   "bills": 0,
+   "total": "0.00"
+  },
+  {
+   "day": "2026-12-24",
+   "bills": 1,
+   "total": "150.00"
+  },
+  {
+   "day": "2026-12-25",
+   "bills": 1,
+   "total": "180.00"
+  },
+  {
+   "day": "2026-12-26",
+   "bills": 2,
+   "total": "409.00"
+  }
+ ],
+ "staff": [
+  {
+   "user": "admin",
+   "role": "Admin",
+   "on": true,
+   "last": "2026-12-26 14:18"
+  },
+  {
+   "user": "sales1",
+   "role": "Sales",
+   "on": true,
+   "last": "2026-12-26 14:02"
+  },
+  {
+   "user": "sales2",
+   "role": "Sales",
+   "on": true,
+   "last": "2026-12-26 13:25"
+  },
+  {
+   "user": "sales3",
+   "role": "Sales",
+   "on": false,
+   "last": "2026-12-17 17:00"
+  },
+  {
+   "user": "stock1",
+   "role": "Stock",
+   "on": true,
+   "last": "2026-12-26 14:10"
+  },
+  {
+   "user": "stock2",
+   "role": "Stock",
+   "on": true,
+   "last": "2026-12-25 16:10"
+  }
+ ],
+ "audit": [
+  {
+   "at": "2026-12-26 14:10",
+   "by": "stock1",
+   "what": "กักล็อต",
+   "ref": "MED-02/C1",
+   "note": "ผู้ผลิตเรียกคืนล็อต"
+  },
+  {
+   "at": "2026-12-26 13:25",
+   "by": "sales2",
+   "what": "ส่งมอบบิล",
+   "ref": "#36",
+   "note": ""
+  },
+  {
+   "at": "2026-12-26 11:02",
+   "by": "sales1",
+   "what": "ส่งมอบบิล",
+   "ref": "#35",
+   "note": ""
+  },
+  {
+   "at": "2026-12-26 08:50",
+   "by": "admin",
+   "what": "ระงับบัญชี",
+   "ref": "sales3",
+   "note": "ลาออก"
+  },
+  {
+   "at": "2026-12-25 17:20",
+   "by": "sales1",
+   "what": "ยกเลิกบิล",
+   "ref": "#33",
+   "note": "ลูกค้าเปลี่ยนใจ"
+  },
+  {
+   "at": "2026-12-25 16:10",
+   "by": "stock2",
+   "what": "ปรับยอด",
+   "ref": "R18 MED-13/L8 −1",
+   "note": "ขวดแตกระหว่างจัดเรียง"
+  },
+  {
+   "at": "2026-12-25 12:05",
+   "by": "sales2",
+   "what": "ส่งมอบบิล",
+   "ref": "#32",
+   "note": ""
+  },
+  {
+   "at": "2026-12-23 09:40",
+   "by": "admin",
+   "what": "เปลี่ยนบทบาท",
+   "ref": "stock2",
+   "note": "Sales เป็น Stock"
+  },
+  {
+   "at": "2026-12-22 11:00",
+   "by": "stock1",
+   "what": "เปลี่ยนราคา",
+   "ref": "MED-08",
+   "note": "95.00 เป็น 89.00"
+  },
+  {
+   "at": "2026-12-20 10:05",
+   "by": "stock1",
+   "what": "กักล็อต",
+   "ref": "MED-01/Q",
+   "note": "รอผลตรวจคุณภาพ"
+  }
+ ]
+};
+
+// --- Helpers & Live Prototype State ---
+const E = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U = (s) => E(s).replace(/(\d(?:[\d.,×x%]*\d)?)\s+(มก\.|มล\.|ก\.|ชิ้น|ก้าน|นิ้ว|กล่อง|ขวด|ซอง|หลอด|เครื่อง|ถุง|บาท|บิล|รายการ|คน|ครั้งรับ)/g, '$1&nbsp;$2');
+const M = (n) => Number(n || 0).toFixed(2);
+const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thDay = (d) => { const [y,m,dd] = d.split('-'); return `${+dd}&nbsp;${TH_MON[+m-1]}&nbsp;${y}`; };
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+const USERS = {
+  Admin: { user: 'admin', role: 'Admin' },
+  Sales: { user: 'sales1', role: 'Sales' },
+  Stock: { user: 'stock1', role: 'Stock' }
+};
+
+const NAV = [
+  { id: 'orders', label: 'บิลสั่งซื้อ', roles: ['Sales','Admin'] },
+  { id: 'products', label: 'สินค้า', roles: ['Stock','Admin'] },
+  { id: 'lots', label: 'ล็อต FIFO', roles: ['Stock','Admin'] },
+  { id: 'history', label: 'ประวัติ', roles: ['Stock','Admin'] },
+  { id: 'report', label: 'ยอดขายรายวัน', roles: ['Admin'] },
+  { id: 'staff', label: 'พนักงาน', roles: ['Admin'] },
+  { id: 'audit', label: 'บันทึกตรวจสอบ', roles: ['Admin'] }
+];
+
+const S = {
+  route: 'shop',
+  auth: { user: 'admin', role: 'Admin' },
+  db: clone(DATA),
+  // Storefront
+  shopQ: '',
+  cart: [],
+  custName: '',
+  custPhone: '',
+  cartErr: null,
+  mShopTab: 'shop', // 'shop' | 'cart' on mobile
+  // Orders
+  ordF: 'ALL',
+  ordQ: '',
+  selOrd: 40,
+  cancelDlg: null, // order no
+  cancelReason: '',
+  cancelErr: '',
+  // Products
+  prodQ: '',
+  prodF: 'all', // all | low | soon | expired | held
+  selProd: 'MED-01',
+  prodMode: 'edit', // edit | new
+  // Lots
+  lotSku: 'MED-01',
+  lotAll: true,
+  selLot: 'R4',
+  lotDlg: null, // { id, mode: 'adjust'|'hold'|'release', delta: '-1', reason: '' }
+  // History
+  histQ: 'MED-01/A',
+  histType: 'all',
+  // Report
+  repDay: '2026-12-26',
+  // Staff
+  selStaff: 'sales3',
+  // Audit
+  audQ: '',
+  audF: 'all',
+  selAud: 0,
+  // Login/Setup
+  loginUser: 'sales1',
+  loginErr: 'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+  setupUser: 'admin',
+  setupErr: '',
+  toast: ''
+};
+
+let toastT = null;
+function notify(msg) {
+  S.toast = msg;
+  render();
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { S.toast = ''; render(); }, 2800);
+}
+
+function getProd(sku) { return S.db.products.find((p) => p.sku === sku); }
+
+function getFifoInfo(sku) {
+  const list = S.db.receipts.filter((r) => r.sku === sku);
+  let q = 0;
+  return list.map((r) => {
+    if (r.state === 'expired') return { ...r, fifo: 'skip-exp', rank: 0, note: `ข้าม: หมดอายุ (${r.exp})` };
+    if (r.state === 'held') return { ...r, fifo: 'skip-hold', rank: 0, note: `ข้าม: ถูกกัก (${r.why || 'กักล็อต'})` };
+    if (r.left <= 0 || r.state === 'empty') return { ...r, fifo: 'empty', rank: 0, note: 'หมดแล้ว (0)' };
+    q += 1;
+    return { ...r, fifo: q === 1 ? 'next' : 'queue', rank: q, note: q === 1 ? 'ตัดถัดไป #1' : `ลำดับ #${q}` };
+  });
+}
+
+function alertCounts() {
+  const lowSkus = new Set(S.db.products.filter((p) => p.low).map((p) => p.sku));
+  const soon = S.db.receipts.filter((r) => r.state === 'soon');
+  const exp = S.db.receipts.filter((r) => r.state === 'expired');
+  const held = S.db.receipts.filter((r) => r.state === 'held');
+  return {
+    low: lowSkus.size,
+    soon: soon.length,
+    expired: exp.length,
+    held: held.length,
+    soonSkus: new Set(soon.map((r) => r.sku)),
+    expSkus: new Set(exp.map((r) => r.sku)),
+    heldSkus: new Set(held.map((r) => r.sku))
+  };
+}
+
+function cartSummary() {
+  let qty = 0, total = 0;
+  const rows = S.cart.map((c) => {
+    const p = getProd(c.sku);
+    const unitPrice = c.overridePrice != null ? c.overridePrice : Number(p.price);
+    const sum = unitPrice * c.qty;
+    qty += c.qty;
+    total += sum;
+    return { ...c, p, unitPrice, sum };
+  });
+  return { rows, qty, total };
+}
+
+function applyRoutePreset(route) {
+  S.db = clone(DATA);
+  S.cancelDlg = null;
+  S.cancelReason = '';
+  S.cancelErr = '';
+  S.lotDlg = null;
+  S.cartErr = null;
+  S.toast = '';
+
+  const valid = ['shop','cart','error','receipt','login','setup','orders','blocked','cancel','products','lots','adjust','history','report','staff','audit'];
+  S.route = valid.includes(route) ? route : 'shop';
+
+  if (S.route === 'shop') {
+    S.cart = [];
+    S.custName = '';
+    S.custPhone = '';
+    S.shopQ = '';
+    S.mShopTab = 'shop';
+  } else if (S.route === 'cart') {
+    S.cart = [{ sku:'MED-01', qty:3 }, { sku:'MED-07', qty:2 }, { sku:'MED-16', qty:1 }];
+    S.custName = '';
+    S.custPhone = '';
+    S.shopQ = '';
+    S.mShopTab = 'cart';
+  } else if (S.route === 'error') {
+    S.cart = [
+      { sku:'MED-01', qty:3, oldPrice:12.5, overridePrice:13.0, err:'ราคาเปลี่ยนจาก 12.50 เป็น 13.00 บาท' },
+      { sku:'MED-09', qty:4, err:'มีพร้อมขายแค่ 3 หลอด (ในตะกร้า 4)', maxSell:3 }
+    ];
+    S.custName = 'สมชาย ตัวอย่าง';
+    S.custPhone = '0800000007';
+    S.cartErr = 'ยืนยันสั่งซื้อไม่สำเร็จ กรุณาตรวจสอบรายการที่มีปัญหาด้านล่างแล้วกดยืนยันอีกครั้ง';
+    S.mShopTab = 'cart';
+  } else if (S.route === 'receipt') {
+    S.cart = [];
+  } else if (S.route === 'login') {
+    S.loginUser = 'sales1';
+    S.loginErr = 'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+  } else if (S.route === 'setup') {
+    S.setupUser = '';
+    S.setupErr = '';
+  } else if (S.route === 'orders') {
+    S.auth = clone(USERS.Admin);
+    S.ordF = 'ALL';
+    S.ordQ = '';
+    S.selOrd = 40;
+  } else if (S.route === 'blocked') {
+    S.auth = clone(USERS.Sales);
+    S.ordF = 'ALL';
+    S.ordQ = '';
+    S.selOrd = 39;
+  } else if (S.route === 'cancel') {
+    S.auth = clone(USERS.Sales);
+    S.ordF = 'ALL';
+    S.ordQ = '';
+    S.selOrd = 39;
+    S.cancelDlg = 39;
+    S.cancelReason = '';
+    S.cancelErr = '';
+  } else if (S.route === 'products') {
+    S.auth = clone(USERS.Stock);
+    S.prodQ = '';
+    S.prodF = 'all';
+    S.selProd = 'MED-01';
+    S.prodMode = 'edit';
+  } else if (S.route === 'lots') {
+    S.auth = clone(USERS.Stock);
+    S.lotSku = 'MED-01';
+    S.lotAll = true;
+    S.selLot = 'R4';
+  } else if (S.route === 'adjust') {
+    S.auth = clone(USERS.Stock);
+    S.lotSku = 'MED-01';
+    S.lotAll = true;
+    S.selLot = 'R5';
+    S.lotDlg = { id:'R5', mode:'adjust', delta:'-1', reason:'' };
+  } else if (S.route === 'history') {
+    S.auth = clone(USERS.Stock);
+    S.histQ = 'MED-01/A';
+    S.histType = 'all';
+  } else if (S.route === 'report') {
+    S.auth = clone(USERS.Admin);
+    S.repDay = '2026-12-26';
+  } else if (S.route === 'staff') {
+    S.auth = clone(USERS.Admin);
+    S.selStaff = 'sales3';
+  } else if (S.route === 'audit') {
+    S.auth = clone(USERS.Admin);
+    S.audQ = '';
+    S.audF = 'all';
+    S.selAud = 0;
+  }
+}
+
+function go(route) {
+  if (location.hash.slice(1) === route) {
+    applyRoutePreset(route);
+    render();
+  } else {
+    location.hash = '#' + route;
+  }
+}
+
+// --- Shared Header Templates ---
+function renderShopTop(inReceipt) {
+  return `
+  <header class="topbar">
+    <div class="top-l">
+      <a class="brand" href="#shop"><span class="mark" aria-hidden="true">+</span>ร้านขายยา</a>
+      <span class="sep top-hide-m"></span>
+      <span class="sm muted top-hide-m">สั่งจองออนไลน์ · ชำระเงินและรับที่ร้าน</span>
+    </div>
+    <div class="top-r">
+      ${inReceipt ? `<a class="btn btn-sm" href="#shop">สั่งซื้อเพิ่ม</a>` : ''}
+      <a class="btn btn-sm" href="#login">เข้าสู่ระบบพนักงาน</a>
+    </div>
+  </header>`;
+}
+
+function renderBackofficeChrome(activeTab) {
+  const role = S.auth.role;
+  const visibleTabs = NAV.filter((t) => t.roles.includes(role));
+  const placedCnt = S.db.orders.filter((o) => o.state === 'PLACED').length;
+  const counts = {
+    orders: placedCnt,
+    products: S.db.products.length,
+    lots: S.db.receipts.length,
+    staff: S.db.staff.length
+  };
+  return `
+  <header class="topbar">
+    <div class="top-l">
+      <a class="brand" href="#${visibleTabs[0].id}"><span class="mark" aria-hidden="true">+</span>ร้านขายยา</a>
+      <span class="sep top-hide-m"></span>
+      <span class="sm b top-hide-m">ระบบหลังบ้าน</span>
+      <a class="btn btn-sm btn-ghost top-link-m" href="#shop">กลับหน้าร้าน</a>
+    </div>
+    <div class="top-r">
+      <div class="user-chip" aria-label="ผู้ใช้งานและบทบาท">
+        <span class="b">${E(S.auth.user)}</span>
+        <span class="muted">· ${E(role)}</span>
+      </div>
+      <a class="btn btn-sm" href="#login">ออกจากระบบ</a>
+    </div>
+  </header>
+  <nav class="tabbar" aria-label="เมนูหลักหลังบ้าน">
+    <div class="tabs">
+      ${visibleTabs.map((t) => `
+        <a class="tab${activeTab===t.id?' act':''}" href="#${t.id}">
+          ${E(t.label)}${counts[t.id] != null ? `<span class="cnt">${counts[t.id]}</span>` : ''}
+        </a>`).join('')}
+    </div>
+  </nav>`;
+}
+
+// --- Storefront Views (#shop, #cart, #error) ---
+function renderShop() {
+  const onProds = S.db.products.filter((p) => p.on);
+  const q = S.shopQ.trim().toLowerCase();
+  const list = onProds.filter((p) => {
+    if (q && !(p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const cart = cartSummary();
+  const inCartMap = new Map(S.cart.map((c) => [c.sku, c]));
+
+  const cardsHtml = list.length ? list.map((p) => {
+    const ci = inCartMap.get(p.sku);
+    const oos = p.sell <= 0;
+    const priceShow = ci && ci.overridePrice != null ? ci.overridePrice : Number(p.price);
+    const statusBadge = oos
+      ? `<span class="tag t-err">สินค้าหมด</span>`
+      : p.low
+        ? `<span class="tag t-warn">เหลือน้อย · ${p.sell}&nbsp;${E(p.unit)}</span>`
+        : '';
+    return `
+    <article class="pcard${oos?' oos':''}${ci?' in-cart':''}">
+      <div class="p-head">
+        <div class="p-meta">
+          <span class="p-sku">${E(p.sku)}</span>
+          ${statusBadge}
+        </div>
+        <h2 class="p-name">${U(p.name)}</h2>
+      </div>
+      <div class="p-foot">
+        <div class="p-price">
+          <span class="p-amt">${M(priceShow)}</span>
+          <span class="p-unit">บาท / ${E(p.unit)}</span>
+        </div>
+        ${oos
+          ? `<button class="btn btn-sm" type="button" disabled>หมด</button>`
+          : ci
+            ? `<div class="stepper" aria-label="จำนวน ${E(p.name)}">
+                 <button type="button" data-act="cartDec" data-sku="${E(p.sku)}" aria-label="ลดจำนวน">−</button>
+                 <span>${ci.qty}</span>
+                 <button type="button" data-act="cartInc" data-sku="${E(p.sku)}"${ci.qty >= p.sell && !ci.maxSell ? ' disabled' : ''} aria-label="เพิ่มจำนวน">+</button>
+               </div>`
+            : `<button class="btn btn-sm btn-out" type="button" data-act="cartAdd" data-sku="${E(p.sku)}">+ เพิ่ม</button>`}
+      </div>
+    </article>`;
+  }).join('') : `<div class="panel panel-b muted" style="grid-column:1/-1;text-align:center">ไม่พบสินค้าที่ตรงกับ "${E(S.shopQ)}"</div>`;
+
+  const cartItemsHtml = cart.rows.length ? cart.rows.map((r) => `
+    <div class="c-item${r.err ? ' has-err' : ''}">
+      <div class="c-row1">
+        <div style="min-width:0">
+          <div class="b" style="line-height:1.45">${U(r.p.name)}</div>
+          <div class="xs muted">
+            <span class="mono">${E(r.sku)}</span> ·
+            ${r.oldPrice != null
+              ? `<span style="text-decoration:line-through">${M(r.oldPrice)}</span> <strong style="color:var(--err)">${M(r.unitPrice)}</strong>`
+              : `${M(r.unitPrice)}`}
+            บาท / ${E(r.p.unit)}
+          </div>
+        </div>
+        <div class="num b tnum" style="font-size:15px">${M(r.sum)}</div>
+      </div>
+      ${r.err ? `
+        <div class="c-err-msg">
+          <span>${U(r.err)}</span>
+          ${r.maxSell != null ? `<button type="button" class="btn btn-sm btn-err" data-act="fixQty" data-sku="${E(r.sku)}" data-qty="${r.maxSell}">ปรับเป็น ${r.maxSell}</button>` : ''}
+        </div>` : ''}
+      <div class="c-row2">
+        <div class="stepper">
+          <button type="button" data-act="cartDec" data-sku="${E(r.sku)}" aria-label="ลดจำนวน">−</button>
+          <span>${r.qty}</span>
+          <button type="button" data-act="cartInc" data-sku="${E(r.sku)}" aria-label="เพิ่มจำนวน">+</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-act="cartDel" data-sku="${E(r.sku)}">ลบ</button>
+      </div>
+    </div>`).join('') : `
+    <div class="c-empty">
+      <div class="b" style="color:var(--tx)">ตะกร้ายังว่าง</div>
+      <div class="sm">เลือกยาและเวชภัณฑ์จากรายการด้านซ้าย แล้วกรอกชื่อกับเบอร์โทรเพื่อจองสินค้า</div>
+      <div class="pickup-note" style="width:100%;margin-top:6px">ชำระเงินและรับของที่ร้าน</div>
+    </div>`;
+
+  return `
+  ${renderShopTop(false)}
+  <main class="shop-wrap m-view-${S.mShopTab}">
+    <div class="m-shop-tabs" role="tablist">
+      <button type="button" class="${S.mShopTab==='shop'?'act':''}" data-act="mShopTab" data-val="shop">รายการสินค้า (${onProds.length})</button>
+      <button type="button" class="${S.mShopTab==='cart'?'act':''}" data-act="mShopTab" data-val="cart">ตะกร้า (${cart.qty}) · ${M(cart.total)}</button>
+    </div>
+
+    <section class="shop-main" aria-label="รายการสินค้าหน้าร้าน">
+      <div class="shop-search-bar">
+        <input id="shopSearch" class="shop-search-inp" type="search" aria-label="ค้นหาชื่อสินค้าหรือ SKU" value="${E(S.shopQ)}" placeholder="ค้นหาชื่อยา หรือรหัส เช่น MED-01..." data-input="shopQ">
+        <span class="shop-count">${list.length}&nbsp;รายการ</span>
+      </div>
+      <div class="pgrid">${cardsHtml}</div>
+    </section>
+
+    <aside class="panel cart-rail" aria-label="ตะกร้าสั่งซื้อ">
+      <div class="panel-h">
+        <div>
+          <h2 style="font-size:15px">ตะกร้าสั่งจอง</h2>
+          <div class="xs muted">${cart.rows.length}&nbsp;รายการ · ${cart.qty}&nbsp;ชิ้น</div>
+        </div>
+        ${cart.rows.length ? `<button type="button" class="btn btn-sm btn-ghost" data-act="cartClear">ล้างตะกร้า</button>` : ''}
+      </div>
+      <div class="panel-b">
+        ${S.cartErr ? `<div class="note n-err" style="margin-bottom:12px"><strong>ไม่สามารถยืนยันคำสั่งซื้อได้</strong><div class="sm" style="margin-top:2px">${E(S.cartErr)}</div></div>` : ''}
+        <div>${cartItemsHtml}</div>
+        ${cart.rows.length ? `
+          <div class="c-sum">
+            <div>
+              <div class="b">ยอดรวมสุทธิ</div>
+              <div class="xs muted">รวม ${cart.qty}&nbsp;ชิ้น</div>
+            </div>
+            <div class="c-total">${M(cart.total)} <span class="sm" style="color:var(--tx2);font-weight:500">บาท</span></div>
+          </div>
+          <form class="c-form" data-form="checkout">
+            <div class="fld">
+              <label for="cName">ชื่อผู้สั่งซื้อ</label>
+              <input id="cName" class="inp" type="text" required value="${E(S.custName)}" placeholder="เช่น สมชาย ตัวอย่าง" data-input="custName">
+            </div>
+            <div class="fld">
+              <label for="cPhone">เบอร์โทรศัพท์</label>
+              <input id="cPhone" class="inp" type="tel" required value="${E(S.custPhone)}" placeholder="เช่น 0800000007" data-input="custPhone">
+            </div>
+            <button type="submit" class="btn btn-pri btn-blk" style="min-height:42px;font-size:15px">ยืนยันสั่งซื้อ · ${M(cart.total)}&nbsp;บาท</button>
+            <div class="pickup-note">ชำระเงินและรับของที่ร้าน</div>
+          </form>` : ''}
+      </div>
+    </aside>
+
+    <div class="m-cart-bar">
+      <div>
+        <div class="xs muted">ตะกร้า (${cart.qty}&nbsp;ชิ้น)</div>
+        <div class="b tnum" style="font-size:17px;color:var(--pri)">${M(cart.total)}&nbsp;บาท</div>
+      </div>
+      <button type="button" class="btn btn-pri" data-act="mShopTab" data-val="cart">${cart.rows.length ? `ไปสั่งซื้อ (${cart.qty})` : 'เปิดตะกร้า'}</button>
+    </div>
+  </main>`;
+}
+
+// --- Receipt View (#receipt) ---
+function renderReceipt() {
+  const bill41 = {
+    no: 41, at: '2026-12-26 14:20', name: 'สมชาย ตัวอย่าง', phone: '0800000007', total: '401.50',
+    lines: [
+      { sku:'MED-01', name:'พาราเซตามอล 500 มก.', unit:'กล่อง', qty:3, price:'12.50', sum:'37.50' },
+      { sku:'MED-07', name:'ยาดมสมุนไพร', unit:'หลอด', qty:2, price:'22.00', sum:'44.00' },
+      { sku:'MED-16', name:'ครีมบำรุงสำหรับผิวแพ้ง่าย สูตรไม่มีน้ำหอม 200 มล.', unit:'หลอด', qty:1, price:'320.00', sum:'320.00' }
+    ]
+  };
+  const prev40 = S.db.orders.find((o) => o.no === 40);
+  return `
+  ${renderShopTop(true)}
+  <main class="rcp-wrap">
+    <section class="panel">
+      <div class="panel-h">
+        <div>
+          <h1 style="font-size:18px">ใบยืนยันคำสั่งซื้อ <span class="mono" style="font-size:17px">#${bill41.no}</span></h1>
+          <div class="xs muted">สั่งเมื่อ ${E(bill41.at)}</div>
+        </div>
+        <span class="tag t-warn">รอรับที่ร้าน</span>
+      </div>
+      <div class="panel-b" style="display:flex;flex-direction:column;gap:14px">
+        <div class="note n-ok">
+          <strong>สั่งซื้อสำเร็จ</strong> — แจ้งเลขบิล <strong>#${bill41.no}</strong> หรือเบอร์โทรที่เคาน์เตอร์เพื่อชำระเงินและรับสินค้า
+        </div>
+        <div class="meta-grid">
+          <div><div class="meta-k">ผู้สั่งซื้อ</div><div class="meta-v">${E(bill41.name)}</div></div>
+          <div><div class="meta-k">เบอร์โทรศัพท์</div><div class="meta-v tnum">${E(bill41.phone)}</div></div>
+          <div><div class="meta-k">วันเวลาที่สั่ง</div><div class="meta-v tnum">${E(bill41.at)}</div></div>
+          <div><div class="meta-k">วิธีรับสินค้า</div><div class="meta-v">ชำระเงินและรับของที่ร้าน</div></div>
+        </div>
+        <table class="tbl tbl-m">
+          <thead>
+            <tr><th>สินค้า</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th></tr>
+          </thead>
+          <tbody>
+            ${bill41.lines.map((l) => `
+              <tr>
+                <td class="m-full m-nolabel"><div class="b">${U(l.name)}</div><div class="xs mono muted">${E(l.sku)}</div></td>
+                <td class="num" data-l="จำนวน">${l.qty}&nbsp;${E(l.unit)}</td>
+                <td class="num" data-l="ราคา/หน่วย">${E(l.price)}</td>
+                <td class="num b" data-l="รวม">${E(l.sum)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="c-sum" style="margin-top:0">
+          <div class="b">ยอดที่ต้องชำระที่ร้าน</div>
+          <div class="c-total">${E(bill41.total)} <span class="sm muted" style="font-weight:500">บาท</span></div>
+        </div>
+      </div>
+      <div class="panel-f">
+        <span class="tag t-mut">ตะกร้าว่างแล้ว (0&nbsp;รายการ)</span>
+        <a class="btn btn-pri" href="#shop">กลับหน้าร้านเพื่อสั่งซื้อเพิ่ม</a>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-h">
+        <div>
+          <h2 style="font-size:15px">บิลก่อนหน้าของคุณ</h2>
+          <div class="xs muted">เบอร์โทร ${E(bill41.phone)}</div>
+        </div>
+        <span class="tag t-mut">1&nbsp;บิล</span>
+      </div>
+      <div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
+        <div class="panel" style="padding:12px">
+          <div class="c-row1" style="margin-bottom:6px">
+            <div>
+              <span class="mono b" style="font-size:14px">#${prev40.no}</span>
+              <span class="xs muted" style="margin-left:6px">${E(prev40.at)}</span>
+            </div>
+            <span class="tag t-warn">รอรับที่ร้าน</span>
+          </div>
+          ${prev40.lines.map((l) => `
+            <div class="kv sm" style="padding:3px 0">
+              <span style="min-width:0">${U(l.name)} ×${l.qty}&nbsp;${E(l.unit)}</span>
+              <span class="num tnum">${E(l.sum)}</span>
+            </div>`).join('')}
+          <div class="kv" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)">
+            <span class="k">ยอดรวมบิล #${prev40.no}</span>
+            <span class="v tnum" style="color:var(--pri);font-size:16px">${E(prev40.total)}&nbsp;บาท</span>
+          </div>
+        </div>
+        <div class="xs muted">แสดงเฉพาะบิลของหมายเลขโทรศัพท์ ${E(bill41.phone)}</div>
+      </div>
+    </aside>
+  </main>`;
+}
+
+// --- Auth Views (#login, #setup) ---
+function renderLogin() {
+  return `
+  <header class="topbar">
+    <div class="top-l">
+      <a class="brand" href="#shop"><span class="mark" aria-hidden="true">+</span>ร้านขายยา</a>
+      <span class="sep top-hide-m"></span>
+      <span class="sm muted top-hide-m">เข้าสู่ระบบพนักงาน</span>
+    </div>
+    <div class="top-r"><a class="btn btn-sm" href="#shop">กลับหน้าร้าน</a></div>
+  </header>
+  <main class="auth-wrap">
+    <section class="panel auth-card">
+      <div>
+        <h1 style="font-size:18px">เข้าสู่ระบบพนักงาน</h1>
+        <div class="xs muted" style="margin-top:2px">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่ระบบหลังบ้าน</div>
+      </div>
+      <form class="auth-stack" data-form="login">
+        ${S.loginErr ? `<div class="note n-err" role="alert">${E(S.loginErr)}</div>` : ''}
+        <div class="fld">
+          <label for="lUser">ชื่อผู้ใช้</label>
+          <input id="lUser" class="inp${S.loginErr?' inp-err':''}" type="text" required value="${E(S.loginUser)}" placeholder="กรอกชื่อผู้ใช้">
+        </div>
+        <div class="fld">
+          <label for="lPass">รหัสผ่าน</label>
+          <input id="lPass" class="inp${S.loginErr?' inp-err':''}" type="password" required value="••••••••" placeholder="กรอกรหัสผ่าน">
+        </div>
+        <button type="submit" class="btn btn-pri btn-blk" style="min-height:40px">เข้าสู่ระบบ</button>
+      </form>
+    </section>
+  </main>`;
+}
+
+function renderSetup() {
+  return `
+  <header class="topbar">
+    <div class="top-l">
+      <a class="brand" href="#shop"><span class="mark" aria-hidden="true">+</span>ร้านขายยา</a>
+      <span class="sep top-hide-m"></span>
+      <span class="sm muted top-hide-m">ตั้งค่าระบบครั้งแรก</span>
+    </div>
+    <div class="top-r"><a class="btn btn-sm" href="#shop">กลับหน้าร้าน</a></div>
+  </header>
+  <main class="auth-wrap">
+    <section class="panel auth-card">
+      <div>
+        <h1 style="font-size:18px">สร้างบัญชี Admin คนแรก</h1>
+        <div class="xs muted" style="margin-top:2px">ตั้งค่าผู้ดูแลระบบสำหรับการใช้งานครั้งแรก</div>
+      </div>
+      <form class="auth-stack" data-form="setup">
+        ${S.setupErr ? `<div class="note n-err" role="alert">${E(S.setupErr)}</div>` : ''}
+        <div class="fld">
+          <label for="sUser">ชื่อผู้ใช้ Admin</label>
+          <input id="sUser" class="inp" type="text" required value="${E(S.setupUser)}" placeholder="เช่น admin">
+        </div>
+        <div class="fld">
+          <label for="sPass">รหัสผ่าน</label>
+          <input id="sPass" class="inp" type="password" required minlength="8" placeholder="อย่างน้อย 8 ตัวอักษร">
+          <span class="hint">ต้องมีอย่างน้อย 8 ตัวอักษร</span>
+        </div>
+        <div class="fld">
+          <label for="sPass2">ยืนยันรหัสผ่าน</label>
+          <input id="sPass2" class="inp" type="password" required minlength="8" placeholder="กรอกรหัสผ่านอีกครั้ง">
+        </div>
+        <button type="submit" class="btn btn-pri btn-blk" style="min-height:40px">สร้างบัญชี Admin และเข้าสู่ระบบ</button>
+      </form>
+    </section>
+  </main>`;
+}
+
+// --- Backoffice: Orders (#orders, #blocked, #cancel) ---
+function ordTag(o) {
+  if (o.state === 'PLACED') return o.blocked
+    ? `<span class="tag t-err">ส่งมอบไม่ได้ · กัก</span>`
+    : `<span class="tag t-warn">รอรับที่ร้าน</span>`;
+  if (o.state === 'COMPLETED') return `<span class="tag t-ok">ส่งมอบแล้ว</span>`;
+  return `<span class="tag t-mut">ยกเลิกแล้ว</span>`;
+}
+
+function renderOrders() {
+  const all = S.db.orders;
+  const cnt = {
+    ALL: all.length,
+    PLACED: all.filter((o) => o.state === 'PLACED').length,
+    COMPLETED: all.filter((o) => o.state === 'COMPLETED').length,
+    CANCELLED: all.filter((o) => o.state === 'CANCELLED').length
+  };
+  const q = S.ordQ.trim().toLowerCase().replace(/^#/, '');
+  const list = all.filter((o) => {
+    if (S.ordF !== 'ALL' && o.state !== S.ordF) return false;
+    if (q && !(String(o.no).includes(q) || o.name.toLowerCase().includes(q) || o.phone.includes(q))) return false;
+    return true;
+  });
+  const sel = all.find((o) => o.no === S.selOrd) || list[0] || all[0];
+  const isAdmin = S.auth.role === 'Admin';
+  const cancelOrd = S.cancelDlg != null ? all.find((o) => o.no === S.cancelDlg) : null;
+
+  return `
+  ${renderBackofficeChrome('orders')}
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="กรองสถานะบิล">
+      <button type="button" class="chip${S.ordF==='ALL'?' act':''}" data-act="ordF" data-val="ALL">ทั้งหมด ${cnt.ALL}</button>
+      <button type="button" class="chip${S.ordF==='PLACED'?' act':''}" data-act="ordF" data-val="PLACED">รอรับที่ร้าน ${cnt.PLACED}</button>
+      <button type="button" class="chip${S.ordF==='COMPLETED'?' act':''}" data-act="ordF" data-val="COMPLETED">ส่งมอบแล้ว ${cnt.COMPLETED}</button>
+      <button type="button" class="chip${S.ordF==='CANCELLED'?' act':''}" data-act="ordF" data-val="CANCELLED">ยกเลิกแล้ว ${cnt.CANCELLED}</button>
+    </div>
+    <div class="search-box">
+      <input id="ordSearch" class="inp" type="search" aria-label="ค้นเลขบิลหรือลูกค้า" value="${E(S.ordQ)}" placeholder="ค้นเลขบิล เช่น #40 หรือชื่อลูกค้า..." data-input="ordQ">
+    </div>
+  </div>
+
+  <main class="wb m-insp-top">
+    <section class="panel" aria-label="รายการบิลสั่งซื้อ">
+      <div class="panel-h">
+        <h1 style="font-size:15px">รายการบิลสั่งซื้อ (${list.length})</h1>
+        <span class="xs muted">คลิกแถวเพื่อดูล็อตที่จัดให้และดำเนินการ</span>
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>เลขบิล</th>
+            <th>เวลาสั่ง</th>
+            <th>ลูกค้า</th>
+            <th>รายการ</th>
+            <th class="num">ยอดรวม</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((o) => `
+            <tr class="click${sel && sel.no===o.no ? ' sel' : ''}" data-act="selOrd" data-val="${o.no}">
+              <td class="mono b" data-l="เลขบิล">#${o.no}</td>
+              <td class="tnum sm muted" data-l="เวลาสั่ง">${E(o.at)}</td>
+              <td data-l="ลูกค้า"><div><div class="b">${E(o.name)}</div><div class="xs muted tnum">${E(o.phone)}</div></div></td>
+              <td class="sm" data-l="รายการ">${o.lines.map((l) => `${E(l.sku)} ×${l.qty}`).join(', ')}</td>
+              <td class="num b" data-l="ยอดรวม">${E(o.total)}</td>
+              <td data-l="สถานะ">${ordTag(o)}</td>
+            </tr>`).join('') : `<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">ไม่พบบิลที่ตรงกับเงื่อนไข</td></tr>`}
+        </tbody>
+      </table>
+    </section>
+
+    ${sel ? `
+    <aside class="panel insp" aria-label="รายละเอียดบิลที่เลือก">
+      <div class="panel-h">
+        <div>
+          <h2 style="font-size:16px">บิล <span class="mono">#${sel.no}</span></h2>
+          <div class="xs muted tnum">${E(sel.at)}</div>
+        </div>
+        ${ordTag(sel)}
+      </div>
+      <div class="panel-b">
+        ${sel.blocked ? `
+          <div class="note n-err" style="margin-bottom:12px">
+            <strong>ไม่สามารถส่งมอบบิลนี้ได้</strong>
+            <div class="sm" style="margin-top:2px">${E(sel.blocked)}</div>
+          </div>` : ''}
+
+        <div class="sec-t">ข้อมูลลูกค้า</div>
+        <div class="kv-list">
+          <div class="kv"><span class="k">ชื่อลูกค้า</span><span class="v">${E(sel.name)}</span></div>
+          <div class="kv"><span class="k">เบอร์โทรศัพท์</span><span class="v tnum">${E(sel.phone)}</span></div>
+        </div>
+
+        <div class="sec-t">รายการสินค้า (${sel.lines.length})</div>
+        <table class="tbl tbl-sm">
+          <thead><tr><th>สินค้า</th><th class="num">จำนวน</th><th class="num">รวม</th></tr></thead>
+          <tbody>
+            ${sel.lines.map((l) => `
+              <tr>
+                <td><div class="b">${U(l.name)}</div><div class="xs muted"><span class="mono">${E(l.sku)}</span> · ${E(l.price)}/${E(l.unit)}</div></td>
+                <td class="num">${l.qty}&nbsp;${E(l.unit)}</td>
+                <td class="num b">${E(l.sum)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="kv" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)">
+          <span class="b">ยอดรวมบิล</span>
+          <span class="b tnum" style="font-size:18px;color:var(--pri)">${E(sel.total)}&nbsp;บาท</span>
+        </div>
+        ${isAdmin ? `
+          <div class="kv-list sm" style="margin-top:6px;padding:7px 9px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r)">
+            <div class="kv"><span class="k">ต้นทุนรวม <span class="tag t-mut" style="margin-left:4px">เฉพาะ Admin</span></span><span class="v tnum">${E(sel.cost)}&nbsp;บาท</span></div>
+            <div class="kv"><span class="k">กำไรขั้นต้น</span><span class="v tnum" style="color:var(--ok)">+${M(Number(sel.total)-Number(sel.cost))}&nbsp;บาท</span></div>
+          </div>` : ''}
+
+        <div class="sec-t">ล็อตที่จัดให้ตาม FIFO</div>
+        <table class="tbl tbl-sm">
+          <thead>
+            <tr><th>ครั้งรับ</th><th>ล็อต</th><th class="num">จำนวน</th>${isAdmin ? '<th class="num">ต้นทุน/หน่วย</th>' : ''}</tr>
+          </thead>
+          <tbody>
+            ${sel.cuts.map((c) => {
+              const rec = S.db.receipts.find((r) => r.id === c.r);
+              const held = rec && rec.state === 'held';
+              return `
+              <tr class="${held ? 'row-dim' : ''}">
+                <td class="mono b">${E(c.r)}</td>
+                <td class="mono">${E(c.lot)}${held ? ` <span class="tag t-err" style="margin-left:4px">ถูกกัก</span>` : ''}</td>
+                <td class="num b">×${c.qty}</td>
+                ${isAdmin ? `<td class="num">${E(c.cost)}</td>` : ''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+
+        ${sel.end ? `
+          <div class="sec-t">ประวัติปิดบิล</div>
+          <div class="kv-list sm">
+            <div class="kv"><span class="k">เวลา</span><span class="v tnum">${E(sel.end.at)}</span></div>
+            <div class="kv"><span class="k">ผู้ดำเนินการ</span><span class="v">${E(sel.end.by)}</span></div>
+            ${sel.end.reason ? `<div class="kv"><span class="k">เหตุผล</span><span class="v">${E(sel.end.reason)}</span></div>` : ''}
+          </div>` : ''}
+      </div>
+
+      ${sel.state === 'PLACED' ? `
+      <div class="panel-f" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div class="act-row">
+          <button type="button" class="btn btn-pri" style="flex:1" data-act="deliverOrd" data-val="${sel.no}"${sel.blocked ? ' disabled' : ''}>รับเงินและส่งมอบ</button>
+          <button type="button" class="btn ${sel.blocked ? 'btn-err-s' : 'btn-err'}" data-act="openCancel" data-val="${sel.no}">ยกเลิกบิล</button>
+        </div>
+        ${sel.blocked ? `<div class="xs" style="color:var(--err)">ปุ่มส่งมอบถูกปิดเนื่องจากมีล็อตถูกกัก ให้ยกเลิกบิลแล้วสั่งใหม่</div>` : ''}
+      </div>` : ''}
+    </aside>` : ''}
+  </main>
+
+  ${cancelOrd ? `
+  <div class="dlg-bg" data-act="closeDlgBg">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgCancelTitle">
+      <div class="dlg-h">
+        <h2 id="dlgCancelTitle" style="font-size:16px">ยกเลิกบิล <span class="mono">#${cancelOrd.no}</span></h2>
+        <button type="button" class="btn btn-sm btn-ghost" data-act="closeDlg" aria-label="ปิดหน้าต่าง">ปิด (Esc)</button>
+      </div>
+      <form data-form="cancelOrd">
+        <div class="dlg-b">
+          ${cancelOrd.blocked ? `<div class="note n-err">${E(cancelOrd.blocked)}</div>` : ''}
+          <div class="kv-list sm" style="padding:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r)">
+            <div class="kv"><span class="k">ลูกค้า</span><span class="v">${E(cancelOrd.name)} (${E(cancelOrd.phone)})</span></div>
+            <div class="kv"><span class="k">ยอดรวม</span><span class="v tnum">${E(cancelOrd.total)} บาท</span></div>
+            <div class="kv"><span class="k">ล็อตที่จะคืนยอด</span><span class="v mono">${cancelOrd.cuts.map((c) => `${c.r} ${c.lot} ×${c.qty}`).join(', ')}</span></div>
+          </div>
+          <div class="fld">
+            <label for="cancelReason">เหตุผลการยกเลิก *</label>
+            <textarea id="cancelReason" class="inp${S.cancelErr?' inp-err':''}" required placeholder="ระบุเหตุผลการยกเลิก เช่น ล็อต MED-02/C1 ถูกกัก ยกเลิกเพื่อสั่งใหม่" data-input="cancelReason">${E(S.cancelReason)}</textarea>
+            ${S.cancelErr ? `<span class="ferr">${E(S.cancelErr)}</span>` : `<span class="hint">ต้องระบุเหตุผลทุกครั้ง ระบบจะบันทึกไว้ในประวัติและคืนยอดเข้าครั้งรับเดิม</span>`}
+          </div>
+        </div>
+        <div class="dlg-f">
+          <button type="button" class="btn" data-act="closeDlg">ปิด</button>
+          <button type="submit" class="btn btn-err-s">ยืนยันยกเลิกบิล #${cancelOrd.no}</button>
+        </div>
+      </form>
+    </div>
+  </div>` : ''}`;
+}
+
+// --- Backoffice: Products (#products) ---
+function renderProducts() {
+  const ac = alertCounts();
+  const q = S.prodQ.trim().toLowerCase();
+  const list = S.db.products.filter((p) => {
+    if (S.prodF === 'low' && !p.low) return false;
+    if (S.prodF === 'soon' && !ac.soonSkus.has(p.sku)) return false;
+    if (S.prodF === 'expired' && !ac.expSkus.has(p.sku)) return false;
+    if (S.prodF === 'held' && !ac.heldSkus.has(p.sku)) return false;
+    if (q && !(p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const sel = S.prodMode === 'edit' ? (getProd(S.selProd) || S.db.products[0]) : null;
+  const selLots = sel ? S.db.receipts.filter((r) => r.sku === sel.sku) : [];
+
+  return `
+  ${renderBackofficeChrome('products')}
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="กรองตามการแจ้งเตือนสต็อก">
+      <button type="button" class="chip${S.prodF==='all'?' act':''}" data-act="prodF" data-val="all">ทั้งหมด ${S.db.products.length}</button>
+      <button type="button" class="chip c-warn${S.prodF==='low'?' act':''}" data-act="prodF" data-val="low">ใกล้หมด ${ac.low}</button>
+      <button type="button" class="chip c-warn${S.prodF==='soon'?' act':''}" data-act="prodF" data-val="soon">ใกล้หมดอายุ ${ac.soon}</button>
+      <button type="button" class="chip c-err${S.prodF==='expired'?' act':''}" data-act="prodF" data-val="expired">หมดอายุ ${ac.expired}</button>
+      <button type="button" class="chip c-err${S.prodF==='held'?' act':''}" data-act="prodF" data-val="held">ถูกกัก ${ac.held}</button>
+    </div>
+    <div class="tb-group">
+      <div class="search-box" style="min-width:190px">
+        <input id="prodSearch" class="inp" type="search" aria-label="ค้นหาสินค้า" value="${E(S.prodQ)}" placeholder="ค้นหา SKU หรือชื่อสินค้า..." data-input="prodQ">
+      </div>
+      <button type="button" class="btn btn-pri" data-act="newProd">+ เพิ่มสินค้า</button>
+    </div>
+  </div>
+
+  <main class="wb m-insp-top">
+    <section class="panel" aria-label="ตารางสินค้าทั้งหมด">
+      <div class="panel-h">
+        <h1 style="font-size:15px">สินค้าทั้งหมด (${list.length} / ${S.db.products.length})</h1>
+        <span class="xs muted">คลิกแถวเพื่อแก้ไขข้อมูลหรือเปิด/ปิดขาย</span>
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>ชื่อสินค้า</th>
+            <th>หน่วย</th>
+            <th class="num">ราคา</th>
+            <th class="num">จุดเตือน</th>
+            <th class="num">ยอดจริง</th>
+            <th class="num">พร้อมขาย</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((p) => {
+            const tags = [];
+            if (!p.on) tags.push('<span class="tag t-mut">ปิดขาย</span>');
+            else if (p.sell === 0) tags.push('<span class="tag t-err">หมด</span>');
+            else if (p.low) tags.push('<span class="tag t-warn">ใกล้หมด</span>');
+            else tags.push('<span class="tag t-ok">เปิดขาย</span>');
+            if (ac.expSkus.has(p.sku)) tags.push('<span class="tag t-err">มีหมดอายุ</span>');
+            if (ac.heldSkus.has(p.sku)) tags.push('<span class="tag t-err">มีถูกกัก</span>');
+            if (ac.soonSkus.has(p.sku)) tags.push('<span class="tag t-warn">ใกล้หมดอายุ</span>');
+            return `
+            <tr class="click${sel && sel.sku===p.sku ? ' sel' : ''}${!p.on ? ' row-dim' : ''}" data-act="selProd" data-val="${E(p.sku)}">
+              <td class="mono b nowrap" data-l="SKU">${E(p.sku)}</td>
+              <td class="m-full" data-l="ชื่อสินค้า"><span class="b">${U(p.name)}</span></td>
+              <td data-l="หน่วย">${E(p.unit)}</td>
+              <td class="num" data-l="ราคา">${E(p.price)}</td>
+              <td class="num muted" data-l="จุดเตือน">${p.min}</td>
+              <td class="num" data-l="ยอดจริง">${p.real}</td>
+              <td class="num b" style="${p.low && p.on ? 'color:var(--warn)' : ''}${p.sell===0 && p.on ? 'color:var(--err)' : ''}" data-l="พร้อมขาย">${p.sell}</td>
+              <td class="m-full" data-l="สถานะ"><div style="display:flex;gap:4px;flex-wrap:wrap">${tags.join('')}</div></td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">ไม่พบสินค้าที่ตรงกับตัวกรอง</td></tr>`}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel insp" aria-label="ฟอร์มเพิ่มหรือแก้ไขสินค้า">
+      <div class="panel-h">
+        <div>
+          <h2 style="font-size:15px">${sel ? `แก้ไขสินค้า · ${E(sel.sku)}` : 'เพิ่มสินค้าใหม่'}</h2>
+          <div class="xs muted">${sel ? E(sel.name) : 'กรอกข้อมูลสินค้าเพื่อเพิ่มเข้าระบบ'}</div>
+        </div>
+        ${sel ? `<span class="tag ${sel.on ? 't-ok' : 't-mut'}">${sel.on ? 'เปิดขาย' : 'ปิดขาย'}</span>` : ''}
+      </div>
+      <form class="panel-b" style="display:flex;flex-direction:column;gap:11px" data-form="saveProd">
+        <div class="fgrid">
+          <div class="fld">
+            <label for="pSku">รหัส SKU</label>
+            <input id="pSku" class="inp mono" type="text" required value="${sel ? E(sel.sku) : ''}" ${sel ? 'readonly' : 'placeholder="เช่น MED-17"'}>
+          </div>
+          <div class="fld">
+            <label for="pUnit">หน่วยนับ</label>
+            <input id="pUnit" class="inp" type="text" required value="${sel ? E(sel.unit) : ''}" placeholder="เช่น กล่อง, ขวด">
+          </div>
+        </div>
+        <div class="fld">
+          <label for="pName">ชื่อสินค้า</label>
+          <input id="pName" class="inp" type="text" required value="${sel ? E(sel.name) : ''}" placeholder="ระบุชื่อยาและขนาดบรรจุ">
+        </div>
+        <div class="fgrid">
+          <div class="fld">
+            <label for="pPrice">ราคาขาย (บาท)</label>
+            <input id="pPrice" class="inp num" type="number" step="0.01" min="0" required value="${sel ? E(sel.price) : ''}" placeholder="0.00">
+          </div>
+          <div class="fld">
+            <label for="pMin">จุดเตือนใกล้หมด</label>
+            <input id="pMin" class="inp num" type="number" step="1" min="0" required value="${sel ? sel.min : '5'}">
+          </div>
+        </div>
+        <div class="fld">
+          <label>สถานะการขายหน้าร้าน</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r)">
+            <span class="sm">${!sel || sel.on ? 'แสดงและเปิดสั่งซื้อที่หน้าร้าน' : 'ซ่อนจากหน้าร้าน (ปิดขาย)'}</span>
+            <input id="pOn" type="checkbox" ${!sel || sel.on ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--pri)">
+          </div>
+        </div>
+        <div class="act-row">
+          <button type="submit" class="btn btn-pri" style="flex:1">${sel ? 'บันทึกการแก้ไข' : 'เพิ่มสินค้า'}</button>
+          ${sel ? `<button type="button" class="btn" data-act="toggleProdOn" data-val="${E(sel.sku)}">${sel.on ? 'ปิดขาย' : 'เปิดขาย'}</button>` : ''}
+        </div>
+        ${sel ? `
+          <div class="sec-t">สรุปสต็อกของ ${E(sel.sku)}</div>
+          <div class="kv-list sm">
+            <div class="kv"><span class="k">ยอดจริงในคลัง</span><span class="v tnum">${sel.real} ${E(sel.unit)}</span></div>
+            <div class="kv"><span class="k">พร้อมขาย (หักหมดอายุ/ถูกกัก)</span><span class="v tnum" style="color:${sel.low?'var(--warn)':'var(--ok)'}">${sel.sell} ${E(sel.unit)}</span></div>
+            <div class="kv"><span class="k">จำนวนครั้งรับเข้า</span><span class="v tnum">${selLots.length} ครั้งรับ</span></div>
+          </div>
+          <a class="btn btn-sm btn-out btn-blk" href="#lots" data-act="jumpLots" data-val="${E(sel.sku)}">ดูคิวตัดสต็อก FIFO ของ ${E(sel.sku)}</a>` : ''}
+      </form>
+    </aside>
+  </main>`;
+}
+
+// --- Backoffice: Lots & FIFO (#lots, #adjust) ---
+function lotStateTag(r) {
+  if (r.state === 'expired') return `<span class="tag t-err">หมดอายุ</span>`;
+  if (r.state === 'held') return `<span class="tag t-err">ถูกกัก</span>`;
+  if (r.state === 'soon') return `<span class="tag t-warn">ใกล้หมดอายุ</span>`;
+  if (r.state === 'empty' || r.left <= 0) return `<span class="tag t-mut">หมดแล้ว</span>`;
+  return `<span class="tag t-ok">พร้อมขาย</span>`;
+}
+
+function renderLots() {
+  const selP = getProd(S.lotSku) || S.db.products[0];
+  const fifo = getFifoInfo(selP.sku);
+  const fifoMap = new Map(fifo.map((f) => [f.id, f]));
+  const activeQueue = fifo.filter((f) => f.rank > 0);
+  const skippedLots = fifo.filter((f) => f.rank === 0);
+  const nextLot = activeQueue[0];
+  const secondLot = activeQueue[1];
+
+  const rows = S.lotAll
+    ? [...S.db.receipts.filter((r) => r.sku === selP.sku), ...S.db.receipts.filter((r) => r.sku !== selP.sku)]
+    : S.db.receipts.filter((r) => r.sku === selP.sku);
+
+  const selLotRec = S.db.receipts.find((r) => r.id === S.selLot) || rows[0];
+  const selLotProd = selLotRec ? getProd(selLotRec.sku) : null;
+  const dlgRec = S.lotDlg ? S.db.receipts.find((r) => r.id === S.lotDlg.id) : null;
+  const dlgProd = dlgRec ? getProd(dlgRec.sku) : null;
+
+  const skipSummary = skippedLots.map((f) => {
+    const why = f.fifo === 'skip-exp'
+      ? `หมดอายุ ${E(f.exp)}`
+      : f.fifo === 'skip-hold'
+        ? `ถูกกัก: ${E(f.why || 'รอตรวจสอบ')}`
+        : 'หมดแล้ว';
+    return `<b>${E(f.id)}</b> ล็อต ${E(f.lot)} (${why})`;
+  }).join(' · ');
+
+  return `
+  ${renderBackofficeChrome('lots')}
+  <div class="toolbar">
+    <div class="tb-group">
+      <label class="sm b top-hide-m" for="lotSkuSel">ดูคิว FIFO สินค้า:</label>
+      <select id="lotSkuSel" class="inp lot-sku-sel" style="width:auto;min-width:220px" data-change="lotSku">
+        ${S.db.products.map((p) => `<option value="${E(p.sku)}"${p.sku===selP.sku?' selected':''}>${E(p.sku)} · ${E(p.name)}</option>`).join('')}
+      </select>
+      <div class="seg" role="group" aria-label="ขอบเขตตารางครั้งรับเข้า">
+        <button type="button" class="${S.lotAll?'act':''}" data-act="lotAll" data-val="1">ทั้งหมด ${S.db.receipts.length}</button>
+        <button type="button" class="${!S.lotAll?'act':''}" data-act="lotAll" data-val="0">เฉพาะ ${E(selP.sku)} (${fifo.length})</button>
+      </div>
+    </div>
+    <span class="sm muted tb-note">ตัดตามลำดับเวลารับเข้า (FIFO) · ข้ามล็อตหมดอายุและถูกกักอัตโนมัติ</span>
+  </div>
+
+  <section class="fifo-box" aria-label="คิวลำดับการตัดสต็อก FIFO">
+    <div class="fifo-h">
+      <div>
+        <h1 style="font-size:15px">คิวตัดสต็อก FIFO · <span class="mono">${E(selP.sku)}</span> ${U(selP.name)}</h1>
+        <div class="sm" style="margin-top:1px">
+          ${nextLot
+            ? `ตัดถัดไปจาก <strong>${E(nextLot.id)} (ล็อต ${E(nextLot.lot)}) เหลือ ${nextLot.left}&nbsp;${E(selP.unit)}</strong>${secondLot ? ` → ถัดไป <strong>${E(secondLot.id)} (ล็อต ${E(secondLot.lot)}) เหลือ ${secondLot.left}&nbsp;${E(selP.unit)}</strong>` : ''}`
+            : `<strong style="color:var(--err)">ไม่มีล็อตที่พร้อมขายในคิว</strong>`}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="tag t-ok">พร้อมขาย ${selP.sell}&nbsp;${E(selP.unit)}</span>
+        <span class="tag t-mut">ยอดจริง ${selP.real}&nbsp;${E(selP.unit)}</span>
+      </div>
+    </div>
+    ${activeQueue.length ? `
+    <div class="fifo-track">
+      ${activeQueue.map((f) => `
+        <div class="fstep f-${f.fifo}" data-act="selLot" data-val="${E(f.id)}" tabindex="0">
+          <div class="fstep-top">
+            <span class="mono b">${E(f.id)} · ล็อต ${E(f.lot)}</span>
+            <span class="tag ${f.rank===1 ? 't-ok' : 't-mut'}">${f.rank===1 ? 'ตัดถัดไป #1' : `ลำดับ #${f.rank}`}</span>
+          </div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:2px">
+            <div class="fstep-qty">เหลือ ${f.left} <span class="xs muted" style="font-weight:500">/ รับ ${f.got}&nbsp;${E(selP.unit)}</span></div>
+            <span class="xs tnum" style="${f.state==='soon'?'color:var(--warn);font-weight:600':'color:var(--tx2)'}">${f.state==='soon'?'ใกล้หมดอายุ ':'หมดอายุ '}${E(f.exp)}</span>
+          </div>
+        </div>`).join('')}
+    </div>` : `<div class="sm muted">ไม่มีครั้งรับเข้าที่พร้อมตัดขาย</div>`}
+    ${skippedLots.length ? `<div class="fifo-skip">ข้ามไม่นำมาตัด: ${skipSummary}</div>` : ''}
+  </section>
+
+  <main class="wb wb-wide">
+    <section class="panel" aria-label="รายการครั้งรับเข้าทั้งหมด">
+      <div class="panel-h">
+        <h2 style="font-size:14.5px">ครั้งรับเข้า (${rows.length}&nbsp;รายการ)</h2>
+        <span class="xs muted">คลิกแถวเพื่อปรับยอดหรือกักล็อตที่แผงขวา</span>
+      </div>
+      <table class="tbl tbl-lots tbl-m">
+        <thead>
+          <tr>
+            <th>รหัส</th>
+            <th>ล็อต</th>
+            <th>เวลารับ</th>
+            <th>หมดอายุ</th>
+            <th class="num">รับ</th>
+            <th class="num">คงเหลือ</th>
+            <th class="num">ต้นทุน</th>
+            <th>ผู้รับ</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r) => {
+            const f = fifoMap.get(r.id);
+            const isNext = f && f.fifo === 'next';
+            const isSel = selLotRec && selLotRec.id === r.id;
+            const rankBadge = r.sku === selP.sku && f && f.rank > 0
+              ? ` <span class="tag ${f.rank===1?'t-ok':'t-mut'}" style="padding:0 5px;font-size:11px">#${f.rank}</span>`
+              : '';
+            return `
+            <tr class="click${isSel ? ' sel' : (isNext ? ' row-next' : (r.state==='empty'?' row-dim':''))}" data-act="selLot" data-val="${E(r.id)}">
+              <td class="mono b" data-l="รหัส">${E(r.id)}</td>
+              <td class="mono b" data-l="ล็อต">${E(r.sku)}/${E(r.lot)}${rankBadge}</td>
+              <td class="tnum xs muted" data-l="เวลารับ">${E(r.at)}</td>
+              <td class="tnum xs" style="${r.state==='expired'?'color:var(--err);font-weight:600':r.state==='soon'?'color:var(--warn);font-weight:600':''}" data-l="หมดอายุ">${E(r.exp)}</td>
+              <td class="num muted" data-l="รับ">${r.got}</td>
+              <td class="num b" data-l="คงเหลือ">${r.left}</td>
+              <td class="num" data-l="ต้นทุน">${E(r.cost)}</td>
+              <td class="xs muted" data-l="ผู้รับ">${E(r.by)}</td>
+              <td data-l="สถานะ">${lotStateTag(r)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="insp insp-stack" aria-label="จัดการครั้งรับเข้าที่เลือกและรับเข้าสต็อกใหม่">
+      ${selLotRec ? `
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2 style="font-size:14.5px">ครั้งรับ <span class="mono">${E(selLotRec.id)}</span> · <span class="mono">${E(selLotRec.sku)}/${E(selLotRec.lot)}</span></h2>
+            <div class="xs muted">${selLotProd ? U(selLotProd.name) : ''}</div>
+          </div>
+          ${lotStateTag(selLotRec)}
+        </div>
+        <div class="panel-b" style="padding:11px 14px;display:flex;flex-direction:column;gap:8px">
+          ${selLotRec.why ? `<div class="note n-err" style="padding:7px 10px;font-size:12.5px"><strong>เหตุผลที่กัก:</strong> ${E(selLotRec.why)}</div>` : ''}
+          <div class="kv-list sm">
+            <div class="kv"><span class="k">คงเหลือ / รับเข้า</span><span class="v tnum">${selLotRec.left} / ${selLotRec.got}${selLotProd ? `&nbsp;${E(selLotProd.unit)}` : ''}</span></div>
+            <div class="kv"><span class="k">วันหมดอายุ</span><span class="v tnum" style="${selLotRec.state==='expired'?'color:var(--err)':selLotRec.state==='soon'?'color:var(--warn)':''}">${E(selLotRec.exp)}</span></div>
+            <div class="kv"><span class="k">ต้นทุน · ผู้รับ</span><span class="v tnum">${E(selLotRec.cost)}&nbsp;บาท · ${E(selLotRec.by)}</span></div>
+            <div class="kv"><span class="k">เวลารับเข้า</span><span class="v tnum">${E(selLotRec.at)}</span></div>
+          </div>
+          <div class="act-row" style="margin-top:2px">
+            <button type="button" class="btn btn-sm" style="flex:1" data-act="openLotDlg" data-id="${E(selLotRec.id)}" data-mode="adjust">ปรับยอด</button>
+            <button type="button" class="btn btn-sm ${selLotRec.state==='held'?'btn-out':'btn-err'}" style="flex:1" data-act="openLotDlg" data-id="${E(selLotRec.id)}" data-mode="${selLotRec.state==='held'?'release':'hold'}">${selLotRec.state==='held'?'ปลดกัก':'กักล็อต'}</button>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2 style="font-size:14.5px">รับเข้าสต็อกใหม่</h2>
+            <div class="xs muted">เพิ่มครั้งรับเข้าใหม่ต่อท้ายคิว FIFO</div>
+          </div>
+        </div>
+        <form class="panel-b" style="padding:11px 14px;display:flex;flex-direction:column;gap:9px" data-form="receiveLot">
+          <div class="fld">
+            <label for="rSku">สินค้า (SKU)</label>
+            <select id="rSku" class="inp">
+              ${S.db.products.map((p) => `<option value="${E(p.sku)}"${p.sku===selP.sku?' selected':''}>${E(p.sku)} · ${E(p.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="fgrid">
+            <div class="fld">
+              <label for="rLot">เลขล็อต</label>
+              <input id="rLot" class="inp mono" type="text" required placeholder="เช่น C3">
+            </div>
+            <div class="fld">
+              <label for="rExp">วันหมดอายุ</label>
+              <input id="rExp" class="inp" type="date" required value="2028-06-30">
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="fld">
+              <label for="rQty">จำนวนที่รับ</label>
+              <input id="rQty" class="inp num" type="number" min="1" step="1" required placeholder="0">
+            </div>
+            <div class="fld">
+              <label for="rCost">ต้นทุน/หน่วย (บาท)</label>
+              <input id="rCost" class="inp num" type="number" min="0" step="0.01" required placeholder="0.00">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-pri btn-blk">บันทึกรับเข้าสต็อก</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  ${dlgRec ? renderLotDialog(dlgRec, dlgProd) : ''}`;
+}
+
+function renderLotDialog(r, p) {
+  const mode = S.lotDlg.mode;
+  const deltaNum = parseInt(S.lotDlg.delta, 10);
+  const validDelta = !isNaN(deltaNum) && deltaNum !== 0;
+  const nextBal = validDelta ? r.left + deltaNum : r.left;
+  const titles = { adjust:'ปรับยอดคงเหลือ', hold:'กักล็อตสินค้า', release:'ปลดกักล็อตสินค้า' };
+  return `
+  <div class="dlg-bg" data-act="closeDlgBg">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgLotTitle">
+      <div class="dlg-h">
+        <div>
+          <h2 id="dlgLotTitle" style="font-size:16px">${titles[mode]} · <span class="mono">${E(r.id)}</span></h2>
+          <div class="xs muted"><span class="mono">${E(r.sku)}/${E(r.lot)}</span> · ${p ? E(p.name) : ''}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" data-act="closeDlg">ปิด (Esc)</button>
+      </div>
+      <form data-form="lotAction">
+        <div class="dlg-b">
+          <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr 1fr" role="tablist" aria-label="เลือกการดำเนินการล็อต">
+            <button type="button" class="${mode==='adjust'?'act':''}" data-act="lotDlgMode" data-val="adjust">ปรับยอด</button>
+            <button type="button" class="${mode==='hold'?'act':''}" data-act="lotDlgMode" data-val="hold">กักล็อต</button>
+            <button type="button" class="${mode==='release'?'act':''}" data-act="lotDlgMode" data-val="release">ปลดกัก</button>
+          </div>
+
+          <div class="kv-list sm" style="padding:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r)">
+            <div class="kv"><span class="k">ครั้งรับ / ล็อต</span><span class="v mono">${E(r.id)} · ${E(r.sku)}/${E(r.lot)}</span></div>
+            <div class="kv"><span class="k">คงเหลือปัจจุบัน</span><span class="v tnum">${r.left} ${p ? E(p.unit) : ''}</span></div>
+            <div class="kv"><span class="k">วันหมดอายุ / สถานะ</span><span class="v tnum">${E(r.exp)} · ${r.state==='held'?'ถูกกัก':r.state==='expired'?'หมดอายุ':'ปกติ'}</span></div>
+          </div>
+
+          ${mode === 'adjust' ? `
+            <div class="fld">
+              <label for="adjDelta">จำนวนปรับ (+ เพิ่ม หรือ − ลด) *</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button type="button" class="btn btn-sm" style="min-width:44px" data-act="adjStep" data-val="-1">−1</button>
+                <input id="adjDelta" class="inp tnum" style="text-align:center;font-weight:700" type="number" step="1" required value="${E(S.lotDlg.delta)}" placeholder="เช่น -1 หรือ +2" data-input="lotDelta">
+                <button type="button" class="btn btn-sm" style="min-width:44px" data-act="adjStep" data-val="1">+1</button>
+              </div>
+              <span class="hint">ยอดคงเหลือหลังปรับ: <strong class="tnum" style="color:${nextBal < 0 ? 'var(--err)' : 'var(--pri)'}">${nextBal} ${p ? E(p.unit) : ''}</strong></span>
+            </div>` : mode === 'hold' ? `
+            <div class="note n-err">การกักล็อต <strong>${E(r.sku)}/${E(r.lot)}</strong> จะระงับการตัดขายจากล็อตนี้ทันที และบิลที่รอรับซึ่งใช้ล็อตนี้จะไม่สามารถส่งมอบได้</div>` : `
+            <div class="note n-ok">การปลดกักจะคืนล็อต <strong>${E(r.sku)}/${E(r.lot)}</strong> กลับเข้าคิวตัดสต็อก FIFO ตามลำดับเวลารับเข้าเดิม</div>`}
+
+          <div class="fld">
+            <label for="adjReason">เหตุผล *</label>
+            <textarea id="adjReason" class="inp" required placeholder="${mode==='adjust'?'เช่น นับสต็อกจริงพบชำรุด 1 กล่อง':mode==='hold'?'เช่น รอผลตรวจคุณภาพ / เรียกคืนล็อต':'เช่น ผลตรวจคุณภาพผ่านแล้ว'}" data-input="lotReason">${E(S.lotDlg.reason)}</textarea>
+            <span class="hint">ใช้กล่องและกติกาบันทึกเหตุผลชุดเดียวกันสำหรับการปรับยอด กัก และปลดกัก</span>
+          </div>
+        </div>
+        <div class="dlg-f">
+          <button type="button" class="btn" data-act="closeDlg">ยกเลิก</button>
+          <button type="submit" class="btn ${mode==='hold'?'btn-err-s':'btn-pri'}">
+            ${mode==='adjust'?'บันทึกการปรับยอด':mode==='hold'?'ยืนยันกักล็อต':'ยืนยันปลดกัก'}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+}
+
+// --- Backoffice: History (#history) ---
+function moveTag(type) {
+  if (type === 'รับเข้า') return `<span class="tag t-ok">รับเข้า</span>`;
+  if (type === 'ขาย') return `<span class="tag t-mut">ขาย</span>`;
+  if (type === 'ยกเลิกบิล') return `<span class="tag t-mut">ยกเลิกบิล</span>`;
+  if (type === 'ปรับยอด') return `<span class="tag t-warn">ปรับยอด</span>`;
+  if (type === 'กัก') return `<span class="tag t-err">กัก</span>`;
+  return `<span class="tag t-mut">${E(type)}</span>`;
+}
+
+function renderHistory() {
+  const q = S.histQ.trim().toLowerCase();
+  const types = ['all','รับเข้า','ขาย','ปรับยอด','ยกเลิกบิล','กัก'];
+  const list = S.db.moves.filter((m) => {
+    if (S.histType !== 'all' && m.type !== S.histType) return false;
+    if (q && !(m.lot.toLowerCase().includes(q) || m.who.toLowerCase().includes(q) || m.r.toLowerCase().includes(q) || m.reason.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const billsFound = [...new Set(list.filter((m) => m.who.startsWith('#')).map((m) => m.who))];
+  const netQ = list.reduce((a, m) => a + m.q, 0);
+
+  return `
+  ${renderBackofficeChrome('history')}
+  <div class="toolbar">
+    <div class="tb-group">
+      <div class="search-box" style="max-width:300px">
+        <input id="histSearch" class="inp mono" type="search" aria-label="ค้นหาล็อต ครั้งรับ หรือเลขบิล" value="${E(S.histQ)}" placeholder="ค้นหาล็อต เช่น MED-01/A หรือ #40..." data-input="histQ">
+      </div>
+      ${S.histQ ? `<button type="button" class="btn btn-sm" data-act="clearHistQ">ล้างคำค้น</button>` : ''}
+      <div class="chips">
+        ${types.map((t) => `<button type="button" class="chip${S.histType===t?' act':''}" data-act="histType" data-val="${t}">${t==='all'?'ทั้งหมด':t}</button>`).join('')}
+      </div>
+    </div>
+    <span class="xs muted tb-note">ไม่แสดงชื่อหรือเบอร์โทรลูกค้าในประวัติสต็อก</span>
+  </div>
+
+  <main class="wb wb-wide">
+    <section class="panel" aria-label="ตารางประวัติการเคลื่อนไหวสต็อก">
+      <div class="panel-h">
+        <div>
+          <h1 style="font-size:15px">ประวัติเคลื่อนไหวสต็อก (${list.length}&nbsp;รายการ)</h1>
+          ${S.histQ ? `<div class="xs muted">กำลังกรองด้วยคำค้น <strong class="mono" style="color:var(--tx)">${E(S.histQ)}</strong></div>` : ''}
+        </div>
+        ${billsFound.length ? `<span class="tag t-ok">พบการตัดไปบิล ${billsFound.join(', ')}</span>` : ''}
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>เวลา</th>
+            <th>ประเภท</th>
+            <th>ผู้ทำ / เลขบิล</th>
+            <th>ครั้งรับ</th>
+            <th>ล็อต</th>
+            <th class="num">จำนวน ±</th>
+            <th class="num">ยอดหลังรายการ</th>
+            <th>เหตุผล</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((m) => `
+            <tr>
+              <td class="tnum xs muted" data-l="เวลา">${E(m.at)}</td>
+              <td data-l="ประเภท">${moveTag(m.type)}</td>
+              <td class="mono b" data-l="ผู้ทำ/เลขบิล">${E(m.who)}</td>
+              <td class="mono" data-l="ครั้งรับ">${m.r ? E(m.r) : '—'}</td>
+              <td class="mono b" data-l="ล็อต">${E(m.lot)}</td>
+              <td class="num b" style="color:${m.q > 0 ? 'var(--ok)' : m.q < 0 ? 'var(--err)' : 'var(--tx2)'}" data-l="จำนวน ±">${m.q > 0 ? '+' + m.q : m.q === 0 ? '0' : m.q}</td>
+              <td class="num" data-l="ยอดหลังรายการ">${m.bal != null ? m.bal : '—'}</td>
+              <td class="sm muted m-full" data-l="เหตุผล">${m.reason ? E(m.reason) : '—'}</td>
+            </tr>`).join('') : `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">ไม่พบประวัติที่ตรงกับ "${E(S.histQ)}"</td></tr>`}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel insp" aria-label="สรุปผลการติดตามล็อต">
+      <div class="panel-h">
+        <h2 style="font-size:15px">สรุปการติดตามล็อต</h2>
+      </div>
+      <div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
+        <div class="kv-list">
+          <div class="kv"><span class="k">คำค้นปัจจุบัน</span><span class="v mono">${S.histQ ? E(S.histQ) : 'ทั้งหมด'}</span></div>
+          <div class="kv"><span class="k">จำนวนรายการที่พบ</span><span class="v tnum">${list.length} รายการ</span></div>
+          <div class="kv"><span class="k">เคลื่อนไหวสุทธิ</span><span class="v tnum">${netQ > 0 ? '+' + netQ : netQ}</span></div>
+          <div class="kv"><span class="k">บิลที่เกี่ยวข้อง</span><span class="v mono">${billsFound.length ? billsFound.join(', ') : '—'}</span></div>
+        </div>
+        ${billsFound.length ? `
+          <div class="note">
+            ล็อตที่ค้นหาถูกตัดไปในบิล <strong>${billsFound.join(', ')}</strong> สามารถแจ้งฝ่ายขายให้ตรวจสอบเลขบิลดังกล่าวได้ (ไม่แสดงข้อมูลส่วนบุคคลลูกค้าในหน้าคลัง)
+          </div>` : ''}
+        <div class="sec-t">คำค้นด่วน</div>
+        <div class="chips">
+          <button type="button" class="chip mono" data-act="setHistQ" data-val="MED-01/A">MED-01/A</button>
+          <button type="button" class="chip mono" data-act="setHistQ" data-val="MED-02/C1">MED-02/C1</button>
+          <button type="button" class="chip mono" data-act="setHistQ" data-val="R18">R18</button>
+          <button type="button" class="chip" data-act="setHistQ" data-val="">ทั้งหมด (${S.db.moves.length})</button>
+        </div>
+      </div>
+    </aside>
+  </main>`;
+}
+
+// --- Backoffice: Daily Sales Report (#report) ---
+function renderReport() {
+  const rec = S.db.sales.find((s) => s.day === S.repDay) || { day: S.repDay, bills: 0, total: '0.00' };
+  const bills = S.db.orders.filter((o) => o.state === 'COMPLETED' && o.end && o.end.at.startsWith(S.repDay));
+  const totalCost = bills.reduce((a, o) => a + Number(o.cost), 0);
+  const totalRev = Number(rec.total);
+  const maxDay = Math.max(...S.db.sales.map((s) => Number(s.total)), 1);
+
+  return `
+  ${renderBackofficeChrome('report')}
+  <div class="toolbar">
+    <div class="tb-group">
+      <label class="sm b top-hide-m" for="repDate">เลือกวันที่รายงาน:</label>
+      <input id="repDate" class="inp" style="width:auto" type="date" value="${E(S.repDay)}" data-change="repDay">
+      <div class="chips">
+        ${S.db.sales.slice(-3).reverse().map((s) => `
+          <button type="button" class="chip${s.day===S.repDay?' act':''}" data-act="repDay" data-val="${E(s.day)}">${thDay(s.day)} (${s.bills})</button>`).join('')}
+      </div>
+    </div>
+    <span class="xs muted tb-note">นับเฉพาะบิลที่สถานะ "ส่งมอบแล้ว" ตามวันที่ส่งมอบ</span>
+  </div>
+
+  <section class="kpi-strip" aria-label="สรุปยอดขายประจำวัน">
+    <div class="kpi">
+      <div class="k">วันที่เลือก</div>
+      <div class="v" style="font-size:18px">${thDay(S.repDay)}</div>
+    </div>
+    <div class="kpi">
+      <div class="k">จำนวนบิลที่ส่งมอบ</div>
+      <div class="v">${rec.bills} <span class="sm muted" style="font-weight:500">บิล</span></div>
+    </div>
+    <div class="kpi k-pri">
+      <div class="k">ยอดขายรวม</div>
+      <div class="v">${E(rec.total)} <span class="sm muted" style="font-weight:500">บาท</span></div>
+    </div>
+    <div class="kpi">
+      <div class="k">ต้นทุน / กำไรขั้นต้น</div>
+      <div class="v" style="font-size:18px">${M(totalCost)} <span class="sm muted" style="font-weight:500">/ +${M(totalRev - totalCost)}</span></div>
+    </div>
+  </section>
+
+  <main class="wb wb-wide">
+    <section class="panel" aria-label="รายการบิลที่ส่งมอบในวันที่เลือก">
+      <div class="panel-h">
+        <h1 style="font-size:15px">บิลที่ส่งมอบวันที่ ${thDay(S.repDay)} (${bills.length} บิล)</h1>
+        <span class="b tnum" style="color:var(--pri)">รวม ${E(rec.total)} บาท</span>
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>เลขบิล</th>
+            <th>เวลาส่งมอบ</th>
+            <th>ผู้ส่งมอบ</th>
+            <th>ลูกค้า</th>
+            <th>รายการสินค้า</th>
+            <th class="num">ต้นทุน</th>
+            <th class="num">ยอดขาย</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bills.length ? bills.map((o) => `
+            <tr>
+              <td class="mono b" data-l="เลขบิล">#${o.no}</td>
+              <td class="tnum xs muted" data-l="เวลาส่งมอบ">${E(o.end.at)}</td>
+              <td class="sm" data-l="ผู้ส่งมอบ">${E(o.end.by)}</td>
+              <td data-l="ลูกค้า"><div><div class="b">${E(o.name)}</div><div class="xs muted tnum">${E(o.phone)}</div></div></td>
+              <td class="sm m-full" data-l="รายการ">${o.lines.map((l) => `${U(l.name)} ×${l.qty}`).join(', ')}</td>
+              <td class="num muted" data-l="ต้นทุน">${E(o.cost)}</td>
+              <td class="num b" data-l="ยอดขาย">${E(o.total)}</td>
+            </tr>`).join('') : `<tr><td colspan="7" class="muted" style="text-align:center;padding:28px">ไม่มีบิลที่ส่งมอบในวันที่ ${thDay(S.repDay)}</td></tr>`}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel insp" aria-label="สรุปย้อนหลัง 7 วัน">
+      <div class="panel-h">
+        <h2 style="font-size:15px">ยอดขายย้อนหลัง 7 วัน</h2>
+      </div>
+      <table class="tbl tbl-sm">
+        <thead><tr><th>วันที่</th><th class="num">บิล</th><th class="num">ยอดรวม</th></tr></thead>
+        <tbody>
+          ${[...S.db.sales].reverse().map((s) => {
+            const pct = Math.round((Number(s.total) / maxDay) * 100);
+            return `
+            <tr class="click${s.day===S.repDay?' sel':''}" data-act="repDay" data-val="${E(s.day)}">
+              <td>
+                <div class="b sm">${thDay(s.day)}</div>
+                <div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div>
+              </td>
+              <td class="num">${s.bills}</td>
+              <td class="num b">${E(s.total)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </aside>
+  </main>`;
+}
+
+// --- Backoffice: Staff (#staff) ---
+function roleTag(r) {
+  return `<span class="tag t-mut">${E(r)}</span>`;
+}
+
+function renderStaff() {
+  const activeCnt = S.db.staff.filter((u) => u.on).length;
+  return `
+  ${renderBackofficeChrome('staff')}
+  <div class="toolbar">
+    <div class="chips">
+      <span class="tag t-mut">บัญชีทั้งหมด ${S.db.staff.length}&nbsp;คน</span>
+      <span class="tag t-ok">ใช้งาน ${activeCnt}</span>
+      <span class="tag t-err">ระงับ ${S.db.staff.length - activeCnt}</span>
+    </div>
+    <span class="xs muted tb-note">ผู้ดูแลระบบสามารถเพิ่มบัญชี เปลี่ยนบทบาท และระงับ/เปิดใช้งานได้ทันที</span>
+  </div>
+
+  <main class="wb wb-wide">
+    <section class="panel" aria-label="รายชื่อบัญชีพนักงาน">
+      <div class="panel-h">
+        <h1 style="font-size:15px">บัญชีพนักงาน (${S.db.staff.length} คน)</h1>
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>ชื่อผู้ใช้</th>
+            <th>บทบาท</th>
+            <th>สถานะ</th>
+            <th>ใช้งานล่าสุด</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${S.db.staff.map((u) => {
+            const isSelf = u.user === S.auth.user;
+            return `
+            <tr class="${!u.on ? 'row-dim' : ''}${S.selStaff===u.user ? ' sel' : ''}">
+              <td class="mono b" data-l="ชื่อผู้ใช้">${E(u.user)}${isSelf ? ` <span class="tag t-mut">คุณ</span>` : ''}</td>
+              <td data-l="บทบาท">${roleTag(u.role)}</td>
+              <td data-l="สถานะ">${u.on ? `<span class="tag t-ok">ใช้งาน</span>` : `<span class="tag t-err">ระงับ</span>`}</td>
+              <td class="tnum xs muted" data-l="ใช้งานล่าสุด">${E(u.last)}</td>
+              <td class="m-full" data-l="จัดการ">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <select id="role-${E(u.user)}" class="inp inp-sm" aria-label="เปลี่ยนบทบาท ${E(u.user)}" data-change="staffRole" data-user="${E(u.user)}"${isSelf ? ' disabled' : ''}>
+                    <option value="Admin"${u.role==='Admin'?' selected':''}>Admin</option>
+                    <option value="Sales"${u.role==='Sales'?' selected':''}>Sales</option>
+                    <option value="Stock"${u.role==='Stock'?' selected':''}>Stock</option>
+                  </select>
+                  <button type="button" class="btn btn-sm ${u.on ? 'btn-err' : 'btn-out'}" data-act="toggleStaff" data-val="${E(u.user)}"${isSelf ? ' disabled' : ''}>
+                    ${u.on ? 'ระงับบัญชี' : 'เปิดใช้งาน'}
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel insp" aria-label="เพิ่มบัญชีพนักงานใหม่">
+      <div class="panel-h">
+        <div>
+          <h2 style="font-size:15px">เพิ่มบัญชีพนักงาน</h2>
+          <div class="xs muted">กำหนดชื่อผู้ใช้ รหัสผ่าน และบทบาท</div>
+        </div>
+      </div>
+      <form class="panel-b" style="display:flex;flex-direction:column;gap:11px" data-form="addStaff">
+        <div class="fld">
+          <label for="stUser">ชื่อผู้ใช้</label>
+          <input id="stUser" class="inp mono" type="text" required placeholder="เช่น sales4">
+        </div>
+        <div class="fld">
+          <label for="stPass">รหัสผ่านเริ่มต้น</label>
+          <input id="stPass" class="inp" type="password" required minlength="8" placeholder="อย่างน้อย 8 ตัวอักษร">
+        </div>
+        <div class="fld">
+          <label for="stRole">บทบาท</label>
+          <select id="stRole" class="inp">
+            <option value="Sales">Sales — จัดการบิลและส่งมอบ</option>
+            <option value="Stock">Stock — สินค้า ล็อต FIFO ประวัติ</option>
+            <option value="Admin">Admin — ทุกเมนูและรายงาน</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-pri btn-blk">สร้างบัญชีพนักงาน</button>
+      </form>
+    </aside>
+  </main>`;
+}
+
+// --- Backoffice: Audit Log (#audit) ---
+function auditTag(w) {
+  if (w.includes('กัก') || w.includes('ระงับ')) return `<span class="tag t-err">${E(w)}</span>`;
+  if (w.includes('ส่งมอบ')) return `<span class="tag t-ok">${E(w)}</span>`;
+  if (w.includes('ปรับ') || w.includes('เปลี่ยน')) return `<span class="tag t-warn">${E(w)}</span>`;
+  return `<span class="tag t-mut">${E(w)}</span>`;
+}
+
+function renderAudit() {
+  const q = S.audQ.trim().toLowerCase();
+  const list = S.db.audit.filter((a) => {
+    if (S.audF === 'bill' && !a.what.includes('บิล')) return false;
+    if (S.audF === 'stock' && !(a.what.includes('ล็อต') || a.what.includes('ปรับยอด') || a.what.includes('ราคา'))) return false;
+    if (S.audF === 'staff' && !(a.what.includes('บัญชี') || a.what.includes('บทบาท'))) return false;
+    if (q && !(a.by.toLowerCase().includes(q) || a.what.toLowerCase().includes(q) || a.ref.toLowerCase().includes(q) || a.note.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const sel = list[S.selAud] || list[0] || null;
+
+  return `
+  ${renderBackofficeChrome('audit')}
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="กรองประเภทบันทึกตรวจสอบ">
+      <button type="button" class="chip${S.audF==='all'?' act':''}" data-act="audF" data-val="all">ทั้งหมด ${S.db.audit.length}</button>
+      <button type="button" class="chip${S.audF==='bill'?' act':''}" data-act="audF" data-val="bill">บิล</button>
+      <button type="button" class="chip${S.audF==='stock'?' act':''}" data-act="audF" data-val="stock">สต็อกและราคา</button>
+      <button type="button" class="chip${S.audF==='staff'?' act':''}" data-act="audF" data-val="staff">บัญชีพนักงาน</button>
+    </div>
+    <div class="search-box">
+      <input id="audSearch" class="inp" type="search" aria-label="ค้นหาบันทึกตรวจสอบ" value="${E(S.audQ)}" placeholder="ค้นหาผู้ทำ การกระทำ หรือรายการ..." data-input="audQ">
+    </div>
+  </div>
+
+  <main class="wb wb-wide">
+    <section class="panel" aria-label="ตารางบันทึกตรวจสอบ">
+      <div class="panel-h">
+        <h1 style="font-size:15px">บันทึกตรวจสอบ (${list.length} รายการ)</h1>
+        <span class="xs muted">เรียงจากเหตุการณ์ล่าสุด · อ่านอย่างเดียว</span>
+      </div>
+      <table class="tbl tbl-m">
+        <thead>
+          <tr>
+            <th>เวลา</th>
+            <th>ผู้ทำ</th>
+            <th>การกระทำ</th>
+            <th>สิ่งที่ถูกทำ</th>
+            <th>รายละเอียด</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((a, i) => `
+            <tr class="click${sel === a ? ' sel' : ''}" data-act="selAud" data-val="${i}">
+              <td class="tnum xs muted" data-l="เวลา">${E(a.at)}</td>
+              <td class="mono b" data-l="ผู้ทำ">${E(a.by)}</td>
+              <td data-l="การกระทำ">${auditTag(a.what)}</td>
+              <td class="mono b" data-l="สิ่งที่ถูกทำ">${E(a.ref)}</td>
+              <td class="sm m-full" data-l="รายละเอียด">${a.note ? E(a.note) : '<span class="muted">—</span>'}</td>
+            </tr>`).join('') : `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">ไม่พบบันทึกที่ตรงกับคำค้น</td></tr>`}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel insp" aria-label="รายละเอียดบันทึกที่เลือก">
+      <div class="panel-h"><h2 style="font-size:15px">รายละเอียดเหตุการณ์</h2></div>
+      <div class="panel-b">
+        ${sel ? `
+          <div class="kv-list">
+            <div class="kv"><span class="k">วันเวลา</span><span class="v tnum">${E(sel.at)}</span></div>
+            <div class="kv"><span class="k">ผู้ดำเนินการ</span><span class="v mono">${E(sel.by)}</span></div>
+            <div class="kv"><span class="k">การกระทำ</span><span class="v">${auditTag(sel.what)}</span></div>
+            <div class="kv"><span class="k">อ้างอิง</span><span class="v mono">${E(sel.ref)}</span></div>
+          </div>
+          <div class="sec-t">หมายเหตุ / รายละเอียด</div>
+          <p class="sm">${sel.note ? E(sel.note) : '<span class="muted">ไม่มีหมายเหตุเพิ่มเติม</span>'}</p>` : `<p class="sm muted">เลือกแถวจากตารางเพื่อดูรายละเอียด</p>`}
+      </div>
+    </aside>
+  </main>`;
+}
+
+// --- Master Render ---
+function render() {
+  const r = S.route;
+  let html = '';
+  if (r === 'shop' || r === 'cart' || r === 'error') html = renderShop();
+  else if (r === 'receipt') html = renderReceipt();
+  else if (r === 'login') html = renderLogin();
+  else if (r === 'setup') html = renderSetup();
+  else if (r === 'orders' || r === 'blocked' || r === 'cancel') html = renderOrders();
+  else if (r === 'products') html = renderProducts();
+  else if (r === 'lots' || r === 'adjust') html = renderLots();
+  else if (r === 'history') html = renderHistory();
+  else if (r === 'report') html = renderReport();
+  else if (r === 'staff') html = renderStaff();
+  else if (r === 'audit') html = renderAudit();
+
+  if (S.toast) html += `<div class="toast" role="status">${E(S.toast)}</div>`;
+  document.getElementById('app').innerHTML = html;
+}
+
+// --- Event Delegation ---
+const app = document.getElementById('app');
+
+app.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'closeDlgBg') {
+    if (e.target === t) { S.cancelDlg = null; S.lotDlg = null; render(); }
+    return;
+  }
+  if (act === 'closeDlg') { S.cancelDlg = null; S.lotDlg = null; render(); return; }
+  if (act === 'mShopTab') { S.mShopTab = t.dataset.val; render(); return; }
+  if (act === 'cartAdd') {
+    const sku = t.dataset.sku, p = getProd(sku);
+    if (!p || p.sell <= 0) return;
+    const item = S.cart.find((c) => c.sku === sku);
+    if (item) { if (item.qty < p.sell) item.qty++; }
+    else S.cart.push({ sku, qty: 1 });
+    render(); return;
+  }
+  if (act === 'cartInc') {
+    const sku = t.dataset.sku, p = getProd(sku), item = S.cart.find((c) => c.sku === sku);
+    if (item && p && item.qty < p.sell) { item.qty++; delete item.err; delete item.maxSell; }
+    render(); return;
+  }
+  if (act === 'cartDec') {
+    const sku = t.dataset.sku, idx = S.cart.findIndex((c) => c.sku === sku);
+    if (idx >= 0) {
+      S.cart[idx].qty--;
+      if (S.cart[idx].qty <= 0) S.cart.splice(idx, 1);
+      else if (S.cart[idx].maxSell && S.cart[idx].qty <= S.cart[idx].maxSell) {
+        delete S.cart[idx].err; delete S.cart[idx].maxSell;
+      }
+    }
+    render(); return;
+  }
+  if (act === 'fixQty') {
+    const item = S.cart.find((c) => c.sku === t.dataset.sku);
+    if (item) { item.qty = Number(t.dataset.qty); delete item.err; delete item.maxSell; }
+    if (!S.cart.some((c) => c.err)) S.cartErr = null;
+    render(); return;
+  }
+  if (act === 'cartDel') { S.cart = S.cart.filter((c) => c.sku !== t.dataset.sku); render(); return; }
+  if (act === 'cartClear') { S.cart = []; S.cartErr = null; render(); return; }
+
+  // Orders
+  if (act === 'ordF') { S.ordF = t.dataset.val; render(); return; }
+  if (act === 'selOrd') { S.selOrd = Number(t.dataset.val); render(); return; }
+  if (act === 'deliverOrd') {
+    const o = S.db.orders.find((x) => x.no === Number(t.dataset.val));
+    if (o && !o.blocked) {
+      o.state = 'COMPLETED';
+      o.end = { at: S.db.now, by: S.auth.user, reason: '' };
+      notify(`ส่งมอบบิล #${o.no} เรียบร้อยแล้ว`);
+    }
+    return;
+  }
+  if (act === 'openCancel') { S.cancelDlg = Number(t.dataset.val); S.cancelReason = ''; S.cancelErr = ''; render(); return; }
+
+  // Products
+  if (act === 'prodF') { S.prodF = t.dataset.val; render(); return; }
+  if (act === 'selProd') { S.selProd = t.dataset.val; S.prodMode = 'edit'; render(); return; }
+  if (act === 'newProd') { S.prodMode = 'new'; render(); return; }
+  if (act === 'toggleProdOn') {
+    const p = getProd(t.dataset.val);
+    if (p) { p.on = !p.on; notify(`${p.sku} ${p.on ? 'เปิดขายแล้ว' : 'ปิดขายแล้ว'}`); }
+    return;
+  }
+  if (act === 'jumpLots') { e.preventDefault(); S.lotSku = t.dataset.val; location.hash = '#lots'; return; }
+
+  // Lots
+  if (act === 'lotAll') { S.lotAll = t.dataset.val === '1'; render(); return; }
+  if (act === 'selLot') { S.selLot = t.dataset.val; render(); return; }
+  if (act === 'openLotDlg') {
+    S.selLot = t.dataset.id;
+    S.lotDlg = { id: t.dataset.id, mode: t.dataset.mode, delta: '-1', reason: '' };
+    render(); return;
+  }
+  if (act === 'lotDlgMode') { if (S.lotDlg) { S.lotDlg.mode = t.dataset.val; render(); } return; }
+  if (act === 'adjStep') {
+    if (S.lotDlg) {
+      const cur = parseInt(S.lotDlg.delta || '0', 10) || 0;
+      S.lotDlg.delta = String(cur + Number(t.dataset.val));
+      render();
+    }
+    return;
+  }
+
+  // History
+  if (act === 'histType') { S.histType = t.dataset.val; render(); return; }
+  if (act === 'clearHistQ') { S.histQ = ''; render(); return; }
+  if (act === 'setHistQ') { S.histQ = t.dataset.val; render(); return; }
+
+  // Report
+  if (act === 'repDay') { S.repDay = t.dataset.val; render(); return; }
+
+  // Staff
+  if (act === 'toggleStaff') {
+    const u = S.db.staff.find((x) => x.user === t.dataset.val);
+    if (u && u.user !== S.auth.user) {
+      u.on = !u.on;
+      notify(`บัญชี ${u.user} ${u.on ? 'เปิดใช้งานแล้ว' : 'ถูกระงับแล้ว'}`);
+    }
+    return;
+  }
+
+  // Audit
+  if (act === 'audF') { S.audF = t.dataset.val; S.selAud = 0; render(); return; }
+  if (act === 'selAud') { S.selAud = Number(t.dataset.val); render(); return; }
+});
+
+app.addEventListener('input', (e) => {
+  const k = e.target.dataset.input;
+  if (!k) return;
+  if (k === 'lotDelta' && S.lotDlg) { S.lotDlg.delta = e.target.value; render(); const el = document.getElementById('adjDelta'); if (el) el.focus(); return; }
+  if (k === 'lotReason' && S.lotDlg) { S.lotDlg.reason = e.target.value; return; }
+  if (k === 'cancelReason') { S.cancelReason = e.target.value; S.cancelErr = ''; return; }
+  if (k === 'custName' || k === 'custPhone') { S[k] = e.target.value; return; }
+  S[k] = e.target.value;
+  const id = e.target.id, pos = e.target.selectionStart;
+  render();
+  const el = document.getElementById(id);
+  if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+});
+
+app.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.change === 'lotSku') { S.lotSku = t.value; const first = S.db.receipts.find((r) => r.sku === t.value); if (first) S.selLot = first.id; render(); return; }
+  if (t.dataset.change === 'repDay') { S.repDay = t.value; render(); return; }
+  if (t.dataset.change === 'staffRole') {
+    const u = S.db.staff.find((x) => x.user === t.dataset.user);
+    if (u) { u.role = t.value; notify(`เปลี่ยนบทบาท ${u.user} เป็น ${u.role}`); }
+    return;
+  }
+});
+
+app.addEventListener('submit', (e) => {
+  const f = e.target.dataset.form;
+  if (!f) return;
+  e.preventDefault();
+  if (f === 'checkout') {
+    if (S.cart.some((c) => c.maxSell && c.qty > c.maxSell)) {
+      S.cartErr = 'กรุณาปรับจำนวนสินค้าที่เกินสต็อกพร้อมขายก่อนยืนยัน';
+      render(); return;
+    }
+    go('receipt'); return;
+  }
+  if (f === 'login') {
+    const u = (document.getElementById('lUser')?.value || '').trim();
+    const found = S.db.staff.find((x) => x.user === u && x.on);
+    if (!found) { S.loginUser = u; S.loginErr = 'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'; render(); return; }
+    S.auth = { user: found.user, role: found.role };
+    const first = NAV.find((n) => n.roles.includes(found.role));
+    go(first ? first.id : 'orders'); return;
+  }
+  if (f === 'setup') {
+    const u = (document.getElementById('sUser')?.value || '').trim();
+    const p1 = document.getElementById('sPass')?.value || '';
+    const p2 = document.getElementById('sPass2')?.value || '';
+    if (p1.length < 8) { S.setupUser = u; S.setupErr = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'; render(); return; }
+    if (p1 !== p2) { S.setupUser = u; S.setupErr = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; render(); return; }
+    S.auth = { user: u || 'admin', role: 'Admin' };
+    go('orders'); return;
+  }
+  if (f === 'cancelOrd') {
+    const reason = S.cancelReason.trim();
+    if (!reason) { S.cancelErr = 'กรุณาระบุเหตุผลการยกเลิก'; render(); return; }
+    const o = S.db.orders.find((x) => x.no === S.cancelDlg);
+    if (o) {
+      o.state = 'CANCELLED';
+      delete o.blocked;
+      o.end = { at: S.db.now, by: S.auth.user, reason };
+    }
+    S.cancelDlg = null;
+    notify(`ยกเลิกบิล #${o.no} และคืนยอดสต็อกเรียบร้อย`);
+    return;
+  }
+  if (f === 'saveProd') {
+    const sku = document.getElementById('pSku').value.trim().toUpperCase();
+    const name = document.getElementById('pName').value.trim();
+    const unit = document.getElementById('pUnit').value.trim();
+    const price = M(document.getElementById('pPrice').value);
+    const min = Number(document.getElementById('pMin').value) || 0;
+    const on = document.getElementById('pOn').checked;
+    if (S.prodMode === 'edit') {
+      const p = getProd(sku);
+      if (p) { p.name = name; p.unit = unit; p.price = price; p.min = min; p.on = on; p.low = p.sell <= p.min; }
+      notify(`บันทึกข้อมูล ${sku} แล้ว`);
+    } else {
+      S.db.products.push({ sku, name, unit, price, min, on, real: 0, sell: 0, low: true });
+      S.selProd = sku; S.prodMode = 'edit';
+      notify(`เพิ่มสินค้า ${sku} เรียบร้อย`);
+    }
+    return;
+  }
+  if (f === 'receiveLot') {
+    const sku = document.getElementById('rSku').value;
+    const lot = document.getElementById('rLot').value.trim();
+    const exp = document.getElementById('rExp').value;
+    const got = Number(document.getElementById('rQty').value) || 0;
+    const cost = M(document.getElementById('rCost').value);
+    const id = 'R' + (S.db.receipts.length + 1);
+    S.db.receipts.push({ id, sku, lot, at: S.db.now, exp, got, left: got, cost, by: S.auth.user, state: 'ok' });
+    const p = getProd(sku);
+    if (p) { p.real += got; p.sell += got; p.low = p.sell <= p.min; }
+    S.lotSku = sku;
+    notify(`รับเข้า ${id} (${sku}/${lot}) จำนวน ${got} แล้ว`);
+    return;
+  }
+  if (f === 'lotAction' && S.lotDlg) {
+    const r = S.db.receipts.find((x) => x.id === S.lotDlg.id);
+    const reason = S.lotDlg.reason.trim();
+    if (!r || !reason) return;
+    if (S.lotDlg.mode === 'adjust') {
+      const d = parseInt(S.lotDlg.delta, 10) || 0;
+      if (r.left + d < 0) { notify('ยอดคงเหลือไม่สามารถติดลบได้'); return; }
+      r.left += d;
+      if (r.left === 0) r.state = 'empty';
+      notify(`ปรับยอด ${r.id} (${d > 0 ? '+' + d : d}) เรียบร้อย`);
+    } else if (S.lotDlg.mode === 'hold') {
+      r.state = 'held'; r.why = reason;
+      notify(`กักล็อต ${r.sku}/${r.lot} แล้ว`);
+    } else {
+      r.state = r.left > 0 ? 'ok' : 'empty'; delete r.why;
+      notify(`ปลดกักล็อต ${r.sku}/${r.lot} แล้ว`);
+    }
+    S.lotDlg = null;
+    render();
+    return;
+  }
+  if (f === 'addStaff') {
+    const user = document.getElementById('stUser').value.trim();
+    const role = document.getElementById('stRole').value;
+    if (!user) return;
+    S.db.staff.push({ user, role, on: true, last: S.db.now });
+    notify(`เพิ่มบัญชี ${user} (${role}) เรียบร้อย`);
+    return;
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (S.cancelDlg != null || S.lotDlg != null)) {
+    S.cancelDlg = null;
+    S.lotDlg = null;
+    render();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  applyRoutePreset(location.hash.slice(1));
+  render();
+});
+
+applyRoutePreset(location.hash.slice(1));
+render();
+</script>
+</body>
+</html>

@@ -3,3 +3,7 @@ build/
 .codex-runs/
 .agy-runs/
 e2e/.run/
+design/*/shots/
+design/*/shots.done
+design/round1/
+design/live/
