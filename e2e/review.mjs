@@ -50,7 +50,7 @@ class Sess {
   read(html) {
     this.html = html;
     this.text = plain(html);
-    this.rows = html.slice(html.indexOf('<table>')).split(/<tr\b/).slice(1).map((r) => plain('<tr' + r));
+    this.rows = html.slice(html.indexOf('<table')).split(/<tr\b/).slice(1).map((r) => plain('<tr' + r));
     this.forms = html.split('<form').slice(1).map((f) => ({
       action: attr(f, 'action').replace(/>.*/, ''),
       controls: [...f.matchAll(/<(button|input)((?:\s+[^\s=>]+(?:=(?:'[^']*'|"[^"]*"|[^\s>]*))?)*)\s*>((?:(?!<\/?button|<table|<input)[\s\S])*)/g)].map(([, tag, a, rest]) => ({ tag, name: attr(a, 'name'), value: attr(a, 'value') ?? '', type: attr(a, 'type') ?? 'text', text: tag === 'button' ? plain(rest) : '' })),
@@ -72,10 +72,10 @@ class Sess {
     out.push(...left.map((v) => ['.', v]), ...Object.entries(q));
     return { action: form.action, body: new URLSearchParams(out).toString() };
   }
-  press(label, fields, qty, { key, ...o } = {}) { const r = this.body(label, fields, qty); return this.send('POST', '/' + (key === undefined ? r.action : '?' + key), { body: r.body, ...o }); }
+  press(label, fields, qty, { key, ...o } = {}) { const r = this.body(label, fields, qty); return this.send('POST', '/' + (key ?? r.action), { body: r.body, ...o }); }
   async run(label, fields, qty, o) { await this.open(); return this.press(label, fields, qty, o); }
-  async look(text, label = 'ค้นหา/คิดยอด') { return this.read((await this.run(label, [text])).html); }
-  async cart(qty) { return this.read((await this.run('ค้นหา/คิดยอด', [], qty)).html); }
+  async look(text, label = 'ค้น/คิดยอด') { return this.read((await this.run(label, [text])).html); }
+  async cart(qty) { return this.read((await this.run('ค้น/คิดยอด', [], qty)).html); }
   async buy(qty, name = 'ลูกค้าทดสอบ', tel = '0800000000') { await this.cart(qty); return this.press('สั่งซื้อ', [name, tel], qty); }
   async login(user, pw = env.passwords[user]) { const r = await this.run('เข้าระบบ', [user, pw]); if (!r.ok) throw new Error('เข้าระบบไม่ได้: ' + user); return this.open(); }
 }
@@ -102,6 +102,7 @@ const seed = async () => {
   return r;
 };
 const free = async () => { await stock.open(); const m = stock.rows.find((r) => r.includes(' MED-01 ') && /(มี \d+|หมด) \/ -?\d+/.test(r))?.match(/(?:มี (\d+)|หมด) \/ (-?\d+)/); return m ? [+(m[1] ?? 0), +m[2]] : null; };
+const short = (r, sku) => new RegExp(`<e>มี \\d+ <td>  <td> ${sku} `).test(r.html);
 const sold = (ev) => ev.filter((e) => e.o === 'R');
 
 try {
@@ -150,8 +151,8 @@ try {
     await product('LOW-1', 'ของน้อย', 'ชิ้น', '3.00', 1); await receive('LOW-1/A', day(90), '1.00', 1);
     const n = (await events()).length, g = new Sess(), a = await g.buy({ 'MED-01': 13 }), again = await g.open(), keep = again.forms[1].controls.find((c) => c.name === 'MED-01')?.value;
     const h = new Sess(), b = await h.buy({ 'MED-01': 2, 'LOW-1': 2 });
-    ck('A13', 'สั่ง 13 จาก 12 ถูกปฏิเสธ ตะกร้ายังอยู่ ระบุ SKU', !a.ok && keep === '13' && /เกิน MED-01/.test(a.text), [a.status, keep]);
-    ck('A14', 'สองรายการแต่ขาดหนึ่ง ไม่เขียนอะไรเลย', !b.ok && /เกิน LOW-1/.test(b.text) && !/เกิน MED-01/.test(b.text) && (await events()).length === n, b.text.slice(0, 200));
+    ck('A13', 'สั่ง 13 จาก 12 ถูกปฏิเสธ ตะกร้ายังอยู่ ระบุ SKU', !a.ok && keep === '13' && short(a, 'MED-01'), [a.status, keep]);
+    ck('A14', 'สองรายการแต่ขาดหนึ่ง ไม่เขียนอะไรเลย', !b.ok && short(b, 'LOW-1') && !short(b, 'MED-01') && (await events()).length === n, b.text.slice(0, 200));
   });
 
   await group('A15', async () => {
@@ -173,7 +174,7 @@ try {
       await seed();
       const gs = await Promise.all(Array.from({ length: 20 }, async () => { const g = new Sess(); await g.cart({ 'MED-01': 1 }); return g; }));
       const rs = await Promise.all(gs.map((g, j) => g.press('สั่งซื้อ', ['ลูกค้า' + j, '08' + j], { 'MED-01': 1 }))), ev = await events(), h = onHand(ev), f = await free();
-      if (rs.filter((r) => r.ok).length !== 12 || rs.filter((r) => /เกิน MED-01/.test(r.text) && !r.ok).length !== 8 || sold(ev).length !== 12 || String(f) !== '0,14' || Object.values(h).some((x) => x < 0)) bad.push([i, rs.map((r) => r.status).join(), f]);
+      if (rs.filter((r) => r.ok).length !== 12 || rs.filter((r) => short(r, 'MED-01') && !r.ok).length !== 8 || sold(ev).length !== 12 || String(f) !== '0,14' || Object.values(h).some((x) => x < 0)) bad.push([i, rs.map((r) => r.status).join(), f]);
     }
     ck('A16', '20 คนแย่ง 12 ชิ้น สำเร็จ 12 ไม่พอ 8 ไม่ติดลบ (10 รอบ)', !bad.length, bad);
   });
@@ -241,7 +242,7 @@ try {
     const g = new Sess(); await g.cart({ 'SW-A': 1, 'SW-B': 1 });
     await product('SW-A', 'สินค้า SW-A', 'ชิ้น', '20.00', 1); await product('SW-B', 'สินค้า SW-B', 'ชิ้น', '10.00', 1);
     const r = await g.press('สั่งซื้อ', ['ก', '08'], { 'SW-A': 1, 'SW-B': 1 });
-    ck('A29', 'ราคาต่อหน่วยเปลี่ยนแต่ยอดรวมบังเอิญเท่าเดิม ต้องรอยืนยันใหม่', !r.ok, 'สร้างบิลทันที: ' + sold(await events())[0]?.items);
+    ck('A29', 'ราคาต่อหน่วยเปลี่ยนแต่ยอดรวมบังเอิญเท่าเดิม ต้องรอยืนยันใหม่และบอกชื่อทั้งสองรายการ', !r.ok && short(r, 'SW-A') && short(r, 'SW-B'), 'สร้างบิลทันที: ' + sold(await events())[0]?.items);
   });
 
   await group('A30', async () => {
@@ -330,13 +331,13 @@ try {
   await group('B14', async () => {
     await seed();
     const n = (await events()).length, bad = [], ends = ['\n', '\r', '\r\n', '\u0085', '\u2028', '\u2029'];
-    for (const nl of ends) for (const [who, label, f] of [[stock, 'ปรับยอด', ['#5' + nl + 'x' + nl + 'y', 'เหตุผล', '', '', '1']], [admin, 'Sale', ['tmp-n' + nl + 'nCStockSale>Admin', 'temporary-1']]]) {
+    for (const nl of ends) for (const [who, label, f] of [[stock, 'ปรับยอด', ['#5' + nl + 'x' + nl + 'y', 'เหตุผล', '', '', '1']], [admin, 'Sale', ['tmp-n' + nl + 'nCktocle>Admin', 'temporary-1']]]) {
       const before = (await events()).length; await who.run(label, f); const added = (await events()).slice(before);
       if (added.some((e) => /[\r\n\u0085\u2028\u2029]/.test(e.a[0]) || moves(e).some((m) => m.q > 1))) bad.push([label, JSON.stringify(nl), added.map((e) => e.a)]);
     }
     const g = new Sess(); await g.cart({ 'MED-01': 1 });
     const f = g.body('สั่งซื้อ', ['ก', '08'], { 'MED-01': 1 }), before = (await events()).length;
-    const raw = await g.send('POST', '/' + f.action, { body: f.body + '&x=\nL\n2020-01-01 00:00:00\nadmin\n 5 1000\n\nnCStockSale>Admin\nhacker\n\n\n\n\n' });
+    const raw = await g.send('POST', '/' + f.action, { body: f.body + '&x=\nL\n2020-01-01 00:00:00\nadmin\n 5 1000\n\nnCktocle>Admin\nhacker\n\n\n\n\n' });
     ck('B14', 'ขึ้นบรรทัดใหม่ในช่องกรอกหรือในตัวคำขอดิบ ปลอมเหตุการณ์ไม่ได้', !bad.length && !raw.ok && (await events()).length === before, [bad, raw.status]);
   });
 
@@ -345,7 +346,7 @@ try {
     const own = await sales.buy({ 'MED-01': 1 }), line = (await q(`return db.a.find().toArray()[${own.no}].o`)).split('\n')[0];
     const victim = (await new Sess().buy({ 'MED-01': 1 }, 'เหยื่อ', '0811')).no, g = new Sess(); await g.cart({ 'MED-01': 1 });
     await sales.look('#' + victim); const act = sales.forms[1].action.replace(/\d+/, (x) => +x + 1);
-    const probe = sales.body('ส่งมอบ COMPLETED', ['#' + victim]), prefix = line.slice(0, line.indexOf('?') < 0 ? 0 : line.indexOf('?')) + act;
+    const probe = sales.body('ส่งมอบ COMPLETED', ['#' + victim]), prefix = line.split(' ')[0].replace(/\d+$/, act) + (line.includes(' ') ? ' ' : '');
     const evil = g.body('สั่งซื้อ', ['ลูกค้า'], { 'MED-01': 1 }).body.replace(/&\.=(?=&|$)/g, '') + '&zz=' + prefix + probe.body, r = await g.send('POST', '/' + g.forms[1].action, { body: evil });
     await sales.look('#' + victim); const press = await sales.press('ส่งมอบ COMPLETED', ['#' + victim]), saved = (await events()).some((e) => e.o === 'l');
     ck('B15', 'บิลที่ Guest ประกอบเองกลืนคำสั่งส่งมอบของพนักงานไม่ได้', saved, `คำสั่งพนักงานตอบ ${press.status} ไป /#${press.no} (บิลของ Guest #${r.no}) แต่ไม่มีเหตุการณ์ส่งมอบใน DB บิล #${victim} ยัง PLACED`);
@@ -395,7 +396,7 @@ try {
       const conf = await g.rows('PLACED'), empty = await g.total(), url = await g.eval(() => location.hash);
       ck('C03', 'มือถือ: แก้จำนวน รีเฟรชแล้วตะกร้ายังอยู่ ลบ สั่งซื้อ เห็นใบยืนยัน ตะกร้าว่าง', kept === 2 && tot === '25.00' && conf.length === 1 && /30\.00 .*มานะ 0822222222 .*2 PARA-500/.test(conf[0]) && empty === '0.00', [kept, tot, conf, empty]);
       const s = await c.page(base + '/', { width: 1024, height: 768 }); await s.login('sales1', env.passwords.sales1);
-      await s.type(F, url, 0); await s.click((await s.labels()).find((x) => /ค้นหา/.test(x))); const seen = await s.rows(url);
+      await s.type(F, url, 0); await s.click((await s.labels()).find((x) => /ค้น/.test(x))); const seen = await s.rows(url);
       await s.type(F, url, 0); await s.click((await s.labels()).find((x) => /ส่งมอบ/.test(x))); const after = await s.rows(url, 'COMPLETED');
       ck('C04', 'ฝ่ายขาย 1024px: ค้นเลขบิล เห็นล็อต กดส่งมอบ สถานะเปลี่ยน', seen.length === 1 && /PARA-500\/L2612/.test(seen[0]) && after.length >= 1, [seen, after]);
       await g.close(); await s.close();

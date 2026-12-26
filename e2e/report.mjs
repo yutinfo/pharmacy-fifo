@@ -45,8 +45,25 @@ o += `
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 `;
 for (const x of rounds) o += `| [${x.label}](e2e/evidence/${x.label}/results.json) | ${th(x.started).slice(5, 16)} | ${x.mode === 'fast' ? 'เร็ว' : 'build จริง'} | ${x.bytes} | ${x.pass} | ${x.fail} | ${x.blocked} | ${x.results.reduce((a, y) => a + y.checks.length, 0)} | ${x.seconds.toFixed(1)} | ${x.results.filter((y) => y.status !== 'PASS').map((y) => y.id).join(' ') || '–'} |\n`;
+const reviews = fs.readdirSync(dir).filter((d) => d.startsWith('review-')).sort().map((d) => ({ d, last: fs.readFileSync(path.join(dir, d, 'run.log'), 'utf8').trim().split('\n').at(-1) }));
 o += `
-รวม ${rounds.length} รอบที่มีไฟล์ผล ใช้ ${(rounds.reduce((a, x) => a + x.seconds, 0) / 60).toFixed(1)} นาที ${all.filter((x) => !x.results).map((x) => `\`${x.label}\``).join(', ')} ไม่มีไฟล์ผลเพราะล้มตอนเตรียมเครื่อง
+รวม ${rounds.length} รอบที่มีไฟล์ผล ใช้ ${(rounds.reduce((a, x) => a + x.seconds, 0) / 60).toFixed(1)} นาที
+
+รอบที่ไม่มีไฟล์ผล:
+
+- \`r00-harness-smoke\` ล้มตอนเตรียมเครื่อง
+- \`g36-styled-4793\` (4,861 ไบต์) รันสองครั้ง ครั้งแรก 07:28 BLOCKED 21/21 เพราะชุดทดสอบยังใช้ป้ายปุ่มเดิม ครั้งที่สอง 07:29 PASS 5 FAIL 16 (422 จุดตรวจ 93.7 วินาที) หัวหน้าทีมลบโฟลเดอร์ผลของสองครั้งนี้ก่อนรันซ้ำ ซึ่งผิดกติกาที่ต้องเก็บรอบที่พัง กู้ได้เฉพาะ [run.log ของครั้งที่สอง](e2e/evidence/g36-styled-4793/run.log)
+
+## ผู้ตรวจอิสระ
+
+ผู้ตรวจที่ไม่ได้เขียนโค้ดและไม่ได้อ่านเคสของทีม เขียนสคริปต์ 48 ข้อของตัวเองจากโจทย์ ([e2e/review.mjs](e2e/review.mjs)) เน้นการตัดสต็อก สิทธิ์ และหน้าจอ
+
+| รุ่น (ไบต์) | ผล | log |
+|---:|---|---|
+${reviews.map(({ d, last }) => `| ${Number(d.split('-').at(-1)).toLocaleString('en')} | ${last} | [${d}](e2e/evidence/${d}/run.log) |`).join('\n')}
+
+- A29, B15, B16, B17 คือบั๊กที่ชุด T01–T18 เดิมผ่านครบแต่ไม่เจอ แก้แล้วและเพิ่มจุดตรวจใน T06, T07, T08
+- C02 คือที่จอ 1024px ตารางของ Stock และ Admin ต้องเลื่อนขวาในกรอบ ยังคงไว้และแจ้งใน README เพราะแบบที่บีบให้พอดีทำให้วันที่และเลขล็อตตัดเป็นสามบรรทัด
 
 ## จุดที่ไม่ผ่านในแต่ละรอบ
 
