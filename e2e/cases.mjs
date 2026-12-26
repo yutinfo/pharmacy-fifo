@@ -55,7 +55,7 @@ async function balanced(c, label = 'ยอดทุกครั้งรับ =
 
 const checkout = (p, name = 'สมหญิง ใจดี', phone = '0898765432') => p.form('place', [name, phone]);
 const goods = async (p, sku = SKU) => (await p.rows(sku)).filter((r) => /^\d/.test(r));
-const item = (qty, free, price, sum, sku = SKU, name = NAME) => `${qty} ${stockWord(free)} ${sku} ${name} กล่อง ${price} ${sum}`;
+const item = (qty, free, price, sum, sku = SKU, name = NAME) => `${qty} ${stockWord(free)} ${sku} ${name} กล่อง ${price} =${sum}`;
 const last = (p) => { const { method, status } = p.docs.at(-1); return [method, status]; };
 
 export const cases = {

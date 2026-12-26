@@ -1,5 +1,5 @@
 export const FIRST = 4;
-export const ROLES = { A: 'nCStockSale>Admin', S: 'nC>Sale', K: 'nC>Stock', X: 'n  **>ระงับ' };
+export const ROLES = { A: 'nCktocle>Admin', S: 'nC>Sale', K: 'nC>Stock', X: 'n  **>ระงับ' };
 export const OP = { place: 'R', deliver: 'l', cancel: 'e', product: 't', receive: 'c', adjust: 'k', hold: 'o', staff: 'n' };
 export const LABEL = { place: 'R>สั่งซื้อ ', look: 'K>ค้นหา/คิดยอด', login: 'F>เข้าระบบ', logout: 'C>ออก', receive: 'c>รับเข้า', adjust: 'k>ปรับยอด', deliver: 'l>ส่งมอบ COMPLETED', cancel: 'e>ยกเลิก CANCELLED', staff: 'nC>Sale', product: 't>เปิดขาย', hold: 'o>กัก' };
 export const HOLD = { on: 'o>กัก', off: 'o>ปลดกัก' };
@@ -48,7 +48,7 @@ export const decode = ({ _id: id, o }, _id) => {
 export const encode = ({ id, h, costs, m, w, t, items, label, a }) => ({ _id: id, o: [id + h, items, t, w, m, costs, label, ...a].join('\n') + '\n'.repeat(5) });
 
 const event = (_id, t, label, a, m = '') => ({ _id, id: 'seed' + _id, h: '', costs: '', m, w: 'stock1', t: t.replace('T', ' ').slice(0, 19), items: '', label, o: label[0], a });
-export const product = (id, t, sku, name, price = 1250, min = 5, open = true) => event(id, t, open ? OPEN.yes : OPEN.no, [sku, name, 'กล่อง', baht(price), String(min)]);
+export const product = (id, t, sku, name, price = 1250, min = 5, open = true, unit = 'กล่อง') => event(id, t, open ? OPEN.yes : OPEN.no, [sku, name, unit, baht(price), String(min)]);
 export const receipt = (id, t, lot, exp, qty, cost) => event(id, t, LABEL.receive, [lot, '', exp, baht(cost), String(qty)], ` ${id} ${qty}`);
 export const hold = (id, t, lot, on, why) => event(id, t, on ? HOLD.on : HOLD.off, [lot, why]);
 
@@ -66,7 +66,7 @@ export const statedTotal = (e) => satang(e.label.match(/ ([\d.]+)$/)[1]);
 export const secret = (e) => e.h;
 
 const plain = (s) => s.replace(/<input[^>]*>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim();
-export const message = (html) => html.split(/<tr[^>]*>/).filter((x) => x.startsWith('<td><e>')).map(plain).join(' ');
+export const message = (html) => html.split(/<tr[^>]*>/).filter((x) => /^\s*<td>\s*<e>/.test(x)).map(plain).join(' ');
 export const parse = (html) => {
   if (!/action=\?\d+>/.test(html)) throw new Error('ไม่พบฟอร์มในหน้าเว็บ: ' + html.slice(0, 200));
   const has = (l) => html.includes(`value='${l}'`), part = html.split('<tr').slice(1);

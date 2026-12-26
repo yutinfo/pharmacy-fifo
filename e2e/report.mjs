@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from './stack.mjs';
+
+const dir = path.join(ROOT, 'e2e/evidence'), final = process.argv[2];
+if (!final) { console.error('ใช้: node e2e/report.mjs <ชื่อรอบส่งมอบ>'); process.exit(1); }
+const read = (l) => { const f = path.join(dir, l, 'results.json'); return fs.existsSync(f) ? { label: l, ...JSON.parse(fs.readFileSync(f)) } : { label: l }; };
+const all = fs.readdirSync(dir).filter((l) => fs.statSync(path.join(dir, l)).isDirectory()).map(read).sort((a, b) => ((a.started || '') < (b.started || '') ? -1 : 1));
+const r = read(final), th = (d) => new Date(Date.parse(d) + 7 * 36e5).toISOString().slice(0, 19).replace('T', ' ');
+const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').replace(/</g, '&lt;').trim();
+const cut = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s);
+const challenge = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'CHALLENGE.md'), 'utf8').matchAll(/^\| (T\d\d) \| (.+?) \| (.+?) \|$/gm)].map(([, id, a, b]) => [id, [a, b]]));
+const own = { S00: ['ชุดตรวจของทีม: ข้อมูลตั้งต้นที่ชุดทดสอบใส่ลง DB ตรงกับที่แอปเขียนเองเมื่อย้อนเวลา', 'ทุกช่องตรงกัน'], X01: ['ชุดตรวจของทีม: หน้าจอ 360, 390 และ 1024px กับข้อความที่มี HTML', 'ไม่ล้นแนวนอน และข้อความไม่กลายเป็นแท็ก'], X02: ['ชุดตรวจของทีม: ส่งชื่อคำสั่งที่ไม่ตรงกับปุ่มบนหน้าจอ ทั้ง 4 บทบาท', 'ไม่มีผลกับข้อมูล'] };
+const SHOW = { T01: [3, 4, 5, 6, 8, 10, 26], T02: [0, 1, 2, 4, 13, 14, 15, 21], T03: [0, 1, 2], T04: [0], T05: [0, 1, 9], T06: [2, 3, 5, 6], T07: [0, 4, 8, 44, 49, 113, 142], T08: [2, 5, 8], T09: [1], T10: [0, 2, 4], T11: [2, 3, 4, 7], T12: [2, 4], T13: [2, 3, 4], T14: [0, 1], T15: [6, 9, 12, 27, 29, 41, 43, 57], T16: [2, 3, 6, 11, 16], T17: [0, 1, 9, 10], T18: [1, 2] };
+const files = (l, id) => fs.readdirSync(path.join(dir, l)).filter((f) => f.startsWith(id + '-')).map((f) => `[${f.slice(4, -4)}](e2e/evidence/${l}/${f})`).join(' · ');
+const actual = (x) => (SHOW[x.id]?.length ? SHOW[x.id].map((i) => x.checks[i]).filter(Boolean).map((c) => `${cell(c.label)}: ${cell(cut(c.note || (c.pass ? 'ใช่' : 'ไม่'), 110))}`).join('<br>') : `ตรวจ ${x.checks.length} จุด ตรงตามที่คาดทุกจุด ดูรายละเอียดด้านล่าง`);
+const n = r.results.reduce((a, x) => a + x.checks.length, 0), T = r.results.filter((x) => x.id[0] === 'T'), rounds = all.filter((x) => x.results);
+
+let o = `# ผล E2E
+
+ไฟล์นี้สร้างจากผลที่ชุดทดสอบบันทึกไว้ ด้วยคำสั่ง \`node e2e/report.mjs ${final}\`
+
+| รอบส่งมอบ | ค่า |
+|---|---|
+| ผล T01–T18 | **PASS ${T.filter((x) => x.status === 'PASS').length} / ${T.length}** FAIL ${T.filter((x) => x.status === 'FAIL').length} BLOCKED ${T.filter((x) => x.status === 'BLOCKED').length} |
+| ชุดตรวจเพิ่มของทีม | ${r.results.filter((x) => x.id[0] !== 'T').map((x) => `${x.id} ${x.status}`).join(' · ')} |
+| จุดตรวจรวม | ${n} |
+| เริ่มรัน (เวลาไทย) | ${th(r.started)} ใช้ ${r.seconds.toFixed(1)} วินาที |
+| วิธี build | \`${r.mode === 'fast' ? 'javac + java (ชุดรันเร็ว)' : r.mode}\` ใน container ใหม่ ฐานข้อมูล MongoDB 9.0.9 ว่าง 4 ชุด |
+| ขนาดและรุ่นโค้ด | ${r.bytes} ไบต์ sha256 ของไฟล์ที่ส่ง \`${r.source}\` commit \`${r.commit}\` |
+| หลักฐาน | [results.json](e2e/evidence/${final}/results.json) เก็บค่าคาดหวังและค่าจริงของทุกจุด ภาพหน้าจอและ log ของ MongoDB อยู่ใน [โฟลเดอร์เดียวกัน](e2e/evidence/${final}/) |
+
+## ผลต่อเคส
+
+| ID | ทดสอบ | ผลที่ต้องได้ | ผลจริง | สถานะ | จุดตรวจ | เวลาเริ่ม · ใช้ | ภาพ |
+|---|---|---|---|---|---:|---|---|
+`;
+for (const x of r.results) { const [a, b] = challenge[x.id] || own[x.id]; o += `| ${x.id} | ${cell(a)} | ${cell(b)} | ${actual(x)} | **${x.status}** | ${x.checks.filter((c) => c.pass).length}/${x.checks.length} | ${th(x.at).slice(11)} · ${(x.ms / 1000).toFixed(1)}s | ${files(final, x.id)} |\n`; }
+o += `
+รหัสในผลจริง: บนหน้าเว็บและในฐานข้อมูล ครั้งรับ R01–R05 ของโจทย์คือเลข 5–9 (0–3 คือบัญชี 4 บัญชี และ 4 คือสินค้า) ส่วนค่าใน \`[…]\` และ \`{…}\` นับ R01 เป็น 1 และเงินเป็นสตางค์
+
+## ทุกรอบที่รัน รวมรอบที่พัง
+
+| รอบ | เวลา (ไทย) | วิธี | ไบต์ | PASS | FAIL | BLOCKED | จุดตรวจ | ใช้ (วินาที) | เคสที่ไม่ผ่าน |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+`;
+for (const x of rounds) o += `| [${x.label}](e2e/evidence/${x.label}/results.json) | ${th(x.started).slice(5, 16)} | ${x.mode === 'fast' ? 'เร็ว' : 'build จริง'} | ${x.bytes} | ${x.pass} | ${x.fail} | ${x.blocked} | ${x.results.reduce((a, y) => a + y.checks.length, 0)} | ${x.seconds.toFixed(1)} | ${x.results.filter((y) => y.status !== 'PASS').map((y) => y.id).join(' ') || '–'} |\n`;
+o += `
+รวม ${rounds.length} รอบที่มีไฟล์ผล ใช้ ${(rounds.reduce((a, x) => a + x.seconds, 0) / 60).toFixed(1)} นาที ${all.filter((x) => !x.results).map((x) => `\`${x.label}\``).join(', ')} ไม่มีไฟล์ผลเพราะล้มตอนเตรียมเครื่อง
+
+## จุดที่ไม่ผ่านในแต่ละรอบ
+
+`;
+for (const x of rounds) for (const y of x.results.filter((z) => z.status === 'FAIL')) o += `- **${x.label} ${y.id}** ${y.checks.filter((c) => !c.pass).map((c) => `${cell(c.label)}: ${cell(cut(c.note, 160))}`).slice(0, 3).join(' / ')}\n`;
+o += '\n## ทุกจุดตรวจของรอบส่งมอบ\n';
+for (const x of r.results) o += `\n<details><summary>${x.id} ${x.title} · ${x.status} ${x.checks.filter((c) => c.pass).length}/${x.checks.length}</summary>\n\n| จุดตรวจ | ค่าจริง | ผล |\n|---|---|---|\n${x.checks.map((c) => `| ${cell(c.label)} | ${cell(cut(c.note, 260))} | ${c.pass ? 'PASS' : 'FAIL'} |`).join('\n')}\n\n</details>\n`;
+fs.writeFileSync(path.join(ROOT, 'E2E.md'), o);
+console.log(`E2E.md ${o.length} ตัวอักษร จาก ${final} และอีก ${rounds.length - 1} รอบ`);

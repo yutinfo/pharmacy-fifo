@@ -1,0 +1,25 @@
+{
+  "products": [
+    { "day": -60, "sku": "MED-01", "name": "พาราเซตามอล 500 มก.", "unit": "กล่อง", "price": "12.50", "alert": 5 },
+    { "day": -60, "sku": "MED-02", "name": "วิตามินซี 1000 มก.", "unit": "ขวด", "price": "180.00", "alert": 10 },
+    { "day": -60, "sku": "MED-03", "name": "ผงเกลือแร่", "unit": "ซอง", "price": "6.00", "alert": 10 },
+    { "day": -60, "sku": "MED-04", "name": "เจลล้างมือ 50 มล.", "unit": "หลอด", "price": "39.00", "alert": 2 }
+  ],
+  "receipts": [
+    { "day": -50, "lot": "MED-01/X", "expires": 0, "qty": 8, "cost": "5.00" },
+    { "day": -40, "lot": "MED-01/Q", "expires": 90, "qty": 6, "cost": "5.50" },
+    { "day": -30, "lot": "MED-01/A", "expires": 180, "qty": 5, "cost": "6.00" },
+    { "day": -20, "lot": "MED-01/B", "expires": 10, "qty": 4, "cost": "7.00" },
+    { "day": -10, "lot": "MED-01/A", "expires": 180, "qty": 3, "cost": "8.00" },
+    { "day": -7, "lot": "MED-02/C1", "expires": 300, "qty": 20, "cost": "110.00" },
+    { "day": -5, "lot": "MED-03/S1", "expires": 25, "qty": 8, "cost": "3.50" }
+  ],
+  "holds": [
+    { "day": -4, "lot": "MED-01/Q", "reason": "รอผลตรวจคุณภาพ" }
+  ],
+  "orders": [
+    { "name": "สมหญิง ตัวอย่าง", "phone": "0800000001", "items": { "MED-03": 3 } },
+    { "name": "สมชาย ตัวอย่าง", "phone": "0800000002", "items": { "MED-02": 1, "MED-03": 2 }, "then": "deliver" },
+    { "name": "มานี ตัวอย่าง", "phone": "0800000003", "items": { "MED-02": 2 }, "then": "cancel", "reason": "ลูกค้าเปลี่ยนใจ" }
+  ]
+}

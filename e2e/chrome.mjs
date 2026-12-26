@@ -122,7 +122,7 @@ class Page {
 
   text() { return this.eval(() => window.__text(document.body)); }
 
-  failed() { return this.eval((f) => { const t = [...document.querySelectorAll('tr')].filter((r) => r.offsetParent && r.cells[0].firstChild?.tagName === 'E').map(window.__text); return t[0]?.startsWith(f) ? t.join(' ') : t.length ? 'ข้อความผิดพลาดที่ไม่รู้จัก: ' + t.join(' ') : null; }, FAIL); }
+  failed() { return this.eval((f) => { const t = [...document.querySelectorAll('tr')].filter((r) => r.offsetParent && r.cells[0].firstElementChild?.tagName === 'E').map(window.__text); return t[0]?.startsWith(f) ? t.join(' ') : t.length ? 'ข้อความผิดพลาดที่ไม่รู้จัก: ' + t.join(' ') : null; }, FAIL); }
 
   labels() { return this.eval(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.value)); }
 
