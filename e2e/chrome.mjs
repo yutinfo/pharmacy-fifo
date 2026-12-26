@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { FAIL, LABEL, SEARCH, request } from './app.mjs';
 
-const FIELD = `(o,i)=>[...[...document.querySelectorAll("input[type=submit]")].find(b=>b.value.startsWith(o))?.form.querySelectorAll("input[name='.']:not([type=submit])")??[]][i]`;
+const FIELD = `(o,i)=>[...[...document.querySelectorAll("button")].find(b=>b.value.startsWith(o))?.form.querySelectorAll("input[name='.']")??[]][i]`;
 
-const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(n.tagName=='P')s+=' ';else if(n.tagName=='INPUT'&&(n.type=='number'||n.type=='submit'))s+=' '+n.value+' '}return s.replace(/${LABEL.place}=/g,'${LABEL.place} =').replace(/\\s+/g,' ').trim()}`;
+const HELPERS = `window.__text=(r)=>{let s='';const w=document.createTreeWalker(r,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3)s+=n.data;else if(/^(TR|TD|BR|BUTTON)$/.test(n.tagName))s+=' ';else if(n.tagName=='INPUT'&&n.type=='number')s+=' '+n.value+' '}return s.replace(/\\s+/g,' ').trim()}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -117,24 +117,24 @@ class Page {
   }
 
   rows(...words) {
-    return this.eval((w) => [...document.querySelectorAll('p')].filter((r) => r.offsetParent).map(window.__text).filter((t) => w.every((x) => ` ${t.replace(/[,;]/g, ' ')} `.replace(/ +/g, ' ').includes(` ${x} `))), words);
+    return this.eval((w) => [...document.querySelectorAll('tr')].filter((r) => r.offsetParent).map(window.__text).filter((t) => w.every((x) => ` ${t.replace(/[,;]/g, ' ')} `.replace(/ +/g, ' ').includes(` ${x} `))), words);
   }
 
   text() { return this.eval(() => window.__text(document.body)); }
 
-  failed() { return this.eval((f) => [...document.querySelectorAll('form')].flatMap((x) => [...x.childNodes]).filter((n) => n.nodeType === 3 && n.data.trim().startsWith(f)).map((n) => n.data.trim())[0] ?? null, FAIL); }
+  failed() { return this.eval((f) => { const t = [...document.querySelectorAll('tr')].filter((r) => r.offsetParent && r.cells[0].firstChild?.tagName === 'E').map(window.__text); return t[0]?.startsWith(f) ? t.join(' ') : t.length ? 'ข้อความผิดพลาดที่ไม่รู้จัก: ' + t.join(' ') : null; }, FAIL); }
 
-  labels() { return this.eval(() => [...document.querySelectorAll('input[type=submit]')].filter((b) => b.offsetParent).map((b) => b.value)); }
+  labels() { return this.eval(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.value)); }
 
-  buttons(label) { return this.eval((t) => [...document.querySelectorAll('input[type=submit]')].filter((b) => b.offsetParent && !b.disabled && b.value === t).length, label); }
+  buttons(label) { return this.eval((t) => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.disabled && b.value === t).length, label); }
 
   async click(label, times = 1) {
     const at = await this.eval((t) => {
-      const b = [...document.querySelectorAll('input[type=submit]')].find((b) => b.offsetParent && b.value === t);
+      const b = [...document.querySelectorAll('button')].find((b) => b.offsetParent && b.value === t);
       if (!b) return null;
       b.scrollIntoView({ block: 'center', inline: 'center' });
       const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-      return { x, y, covered: document.elementFromPoint(x, y) !== b, disabled: b.disabled };
+      return { x, y, covered: !b.contains(document.elementFromPoint(x, y)), disabled: b.disabled };
     }, label);
     if (!at) throw new Error(`ไม่พบปุ่ม "${label}"`);
     if (at.covered) throw new Error(`ปุ่ม "${label}" ถูกบัง`);
@@ -163,7 +163,7 @@ class Page {
   }
 
   async search(value) {
-    if ((await this.eval(`(...a)=>(${FIELD})(...a)?.placeholder`, LABEL.look, 0)) !== SEARCH) throw new Error('ไม่พบช่องค้นหา');
+    if ((await this.eval(`(...a)=>(${FIELD})(...a)?.placeholder`, LABEL.look, 0))?.startsWith(SEARCH) !== true) throw new Error('ไม่พบช่องค้นหา');
     if (value) await this.type(FIELD, value, LABEL.look, 0);
     await this.click(LABEL.look);
   }
@@ -178,7 +178,7 @@ class Page {
     await this.load(() => this.key('Enter', 13));
   }
 
-  total() { return this.eval((l) => [...document.querySelectorAll('input[type=submit]')].map((b) => b.value).find((v) => v.startsWith(l))?.slice(l.length) ?? null, LABEL.place + '='); }
+  total() { return this.eval((l) => [...document.querySelectorAll('button')].map((b) => b.value).find((v) => v.startsWith(l))?.slice(l.length) ?? null, LABEL.place); }
 
   async arrow(sku, times, key = 'ArrowUp') {
     await this.eval((s) => [...document.querySelectorAll('input[type=number]')].find((i) => i.name === s).focus(), sku);
@@ -188,7 +188,7 @@ class Page {
 
   async form(op, args, times) {
     const { a, ...r } = request(op, args);
-    const o = op === 'place' ? await this.eval((l) => [...document.querySelectorAll('input[type=submit]')].map((b) => b.value).find((v) => v.startsWith(l)), LABEL.place + '=') : r.o;
+    const o = op === 'place' ? await this.eval((l) => [...document.querySelectorAll('button')].map((b) => b.value).find((v) => v.startsWith(l)), LABEL.place) : r.o;
     for (const [i, v] of a.entries()) if (v !== '') await this.type(FIELD, v, o, i);
     await this.click(o, times);
   }
