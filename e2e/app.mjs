@@ -1,11 +1,11 @@
 export const FIRST = 4;
 export const ROLES = { A: 'nCktocle>Admin', S: 'nC>Sale', K: 'nC>Stock', X: 'n  **>ระงับ' };
 export const OP = { place: 'R', deliver: 'l', cancel: 'e', product: 't', receive: 'c', adjust: 'k', hold: 'o', staff: 'n' };
-export const LABEL = { place: 'R>สั่งซื้อ ', look: 'K>ค้นหา/คิดยอด', login: 'F>เข้าระบบ', logout: 'C>ออก', receive: 'c>รับเข้า', adjust: 'k>ปรับยอด', deliver: 'l>ส่งมอบ COMPLETED', cancel: 'e>ยกเลิก CANCELLED', staff: 'nC>Sale', product: 't>เปิดขาย', hold: 'o>กัก' };
+export const LABEL = { place: 'R>สั่งซื้อ ', look: 'K>ค้น/คิดยอด', login: 'F>เข้าระบบ', logout: 'C>ออก', receive: 'c>รับเข้า', adjust: 'k>ปรับยอด', deliver: 'l>ส่งมอบ COMPLETED', cancel: 'e>ยกเลิก CANCELLED', staff: 'nC>Sale', product: 't>เปิดขาย', hold: 'o>กัก' };
 export const HOLD = { on: 'o>กัก', off: 'o>ปลดกัก' };
 export const OPEN = { yes: 't>เปิดขาย', no: 't>ปิดขาย' };
 export const FLAG = { held: 'กัก', expired: 'EXP', soon: 'ใกล้EXP', low: 'ต่ำ', out: 'หมด' };
-export const FAIL = 'โปรดตรวจ', OVER = 'เกิน';
+export const FAIL = 'โปรดตรวจ', OVER = 'มี';
 export const SEARCH = 'ชื่อ/SKU';
 export const shown = (label) => label.slice(label.indexOf('>') + 1).trim();
 export const SEEN = { ...Object.fromEntries(Object.entries(LABEL).map(([k, v]) => [k, shown(v)])), place: 'PLACED', deliver: 'COMPLETED', cancel: 'CANCELLED' };
@@ -68,7 +68,7 @@ export const secret = (e) => e.h;
 const plain = (s) => s.replace(/<input[^>]*>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim();
 export const message = (html) => html.split(/<tr[^>]*>/).filter((x) => /^\s*<td>\s*<e>/.test(x)).map(plain).join(' ');
 export const parse = (html) => {
-  if (!/action=\?\d+>/.test(html)) throw new Error('ไม่พบฟอร์มในหน้าเว็บ: ' + html.slice(0, 200));
+  if (!/action=\d+>/.test(html)) throw new Error('ไม่พบฟอร์มในหน้าเว็บ: ' + html.slice(0, 200));
   const has = (l) => html.includes(`value='${l}'`), part = html.split('<tr').slice(1);
   const r = has(ROLES.S) ? 'A' : has(LABEL.receive) ? 'K' : has(LABEL.deliver) ? 'S' : 'G';
   const e = part.filter((x) => x.startsWith(' id=')).map((x) => {
@@ -81,6 +81,7 @@ export const parse = (html) => {
   const goods = part.filter((x) => x.includes('type=number')).map((x) => ({ sku: x.match(/ name=([\w-]+)/)[1], text: plain(x.slice(x.indexOf('>') + 1)) }));
   return { r, e, goods, raw: html };
 };
+export const pageKey = (html) => html.match(/action=(\d+)>/)[1];
 export const cartOf = (html) => [...html.matchAll(/<input(?=[^>]* type=number)(?=[^>]* name=([\w-]+))(?=[^>]* value=(\d+))[^>]*>/g)].map((m) => [m[1], +m[2]]).filter((x) => x[1]);
 export const status = (st, id) => st.e.find((e) => e._id === id)?.status;
 const good = (st, sku) => st.goods.find((g) => g.sku === sku);

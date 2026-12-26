@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { FAIL, FIRST, FLAG, HOLD, LABEL, OP, OPEN, OVER, REAL_LEAK, REPORT, ROLES, SEEN, args, available, balances, bill, cartOf, claim, customer, encodeForm, hold, line, lines, moves, opOf, product, real, receipt, report, request, secret, shown, statedCost, statedTotal, status, stockWord } from './app.mjs';
+import { args, available, balances, bill, cartOf, claim, customer, encodeForm, FAIL, FIRST, FLAG, HOLD, hold, LABEL, line, lines, moves, OP, OPEN, opOf, OVER, pageKey, product, real, REAL_LEAK, receipt, REPORT, report, request, ROLES, secret, SEEN, shown, statedCost, statedTotal, status, stockWord } from './app.mjs';
 import { sleep } from './stack.mjs';
 
 const SKU = 'MED-01', P = FIRST, R = (n) => FIRST + n, NAME = 'พาราเซตามอล 500 มก.';
@@ -231,7 +231,7 @@ export const cases = {
       await p.setQuantity(SKU, 13);
       c.eq('ใส่ตะกร้าเกินของที่มี: เตือนพร้อมชื่อสินค้าทันที จำนวนที่ใส่ยังอยู่', [(await p.failed())?.includes(SKU), await p.cart()], [true, [13]]);
       await checkout(p);
-      c.eq('หน้าจอแจ้งรายการที่ต้องแก้เป็นชื่อสินค้า ไม่ใช่รหัสภายใน', await p.failed(), `${FAIL} ${OVER} ${SKU} ${NAME} กล่อง 12.50`);
+      c.eq('หน้าจอแจ้งรายการที่ต้องแก้เป็นชื่อสินค้า ไม่ใช่รหัสภายใน', await p.failed(), `${FAIL} ${OVER} 12 ${SKU} ${NAME} กล่อง 12.50`);
       c.eq('ตะกร้ายังอยู่', await p.cart(), [13]);
       c.eq('ยังไม่มี order', orders(await c.s.db.events()).length, 0);
       await p.setQuantity(SKU, 12);
@@ -262,7 +262,7 @@ export const cases = {
       const n = (await c.s.db.events()).length;
       c.ok('ก่อนยืนยัน หน้าลูกค้ายังเป็นราคาเดิม', (await goods(g))[0].includes(' 12.50 ') && (await g.total()) === '87.50', (await goods(g)).join(' | '));
       await checkout(g);
-      c.ok('แจ้งว่ายืนยันไม่ผ่าน และบรรทัดของสินค้านั้นแสดงราคาใหม่ 13.00', (await g.failed())?.startsWith(FAIL) && (await goods(g))[0].includes(' 13.00 ') && !(await goods(g))[0].includes('12.50'), `${await g.failed()} | ${await goods(g)}`);
+      c.ok('แจ้งว่ายืนยันไม่ผ่าน ระบุสินค้าที่ราคาเปลี่ยน และบรรทัดของสินค้านั้นแสดงราคาใหม่ 13.00', (await g.failed()) === `${FAIL} ${OVER} 11 ${SKU} ${NAME} กล่อง 13.00` && (await goods(g))[0].includes(' 13.00 ') && !(await goods(g))[0].includes('12.50'), `${await g.failed()} | ${await goods(g)}`);
       c.eq('ยังไม่ตัดของ', (await c.s.db.events()).length, n);
       c.ok('แสดงราคาและยอดใหม่ 91.00 ตะกร้ายังอยู่', (await g.total()) === '91.00' && (await g.cart())[0] === 7, (await goods(g)).join(' | '));
       await g.shot(c.file('price-changed.jpg'));
@@ -274,6 +274,18 @@ export const cases = {
       c.ok('หน้าจอบิลเก่ายัง 12.50', (await a.rows('#' + old._id, 'กล่อง 12.50', bill(1250))).length === 1, (await a.rows('#' + old._id)).join(' | '));
       c.ok('audit มีผู้เปลี่ยนราคา', pe.at(-1).w === 'stock1' && (await a.rows('#' + pe.at(-1)._id, 'stock1', '13.00')).length === 1);
       await Promise.all([g.close(), k.close(), a.close()]);
+      await c.reset([...standard(c.D), ...second(c.D)]);
+      const j = c.s.jar(), other = c.s.jar(), both = [line(SKU, 1), line('MED-02', 1, 2000)], page = async (x) => pageKey((await c.s.state(x)).raw), price = (sku, name, p) => c.s.api(c.stock, 'product', [sku, name, 'กล่อง', p, '5', OPEN.yes]);
+      await c.s.cart(j, [[SKU, 1], ['MED-02', 1]]);
+      await c.s.cart(other, [[SKU, 1]]);
+      const kj = await page(j), ko = await page(other);
+      c.ok('แก้สินค้าอื่นที่ไม่อยู่ในตะกร้า', (await price('MED-02', 'ชื่อใหม่', '12.50')).ok);
+      c.ok('ลูกค้าที่ไม่ได้ซื้อสินค้านั้นยืนยันจากหน้าเดิมได้', (await buy(c, other, one(1), ko)).ok);
+      c.ok('สลับราคาอีกตัว', (await price(SKU, NAME, '20.00')).ok);
+      const swap = await refused(c, 'สลับราคาสองสินค้าจนยอดรวมยัง 32.50 เท่าเดิม: ต้องให้ยืนยันใหม่และบอกทั้งสองรายการพร้อมราคาใหม่', () => buy(c, j, both, kj), `${SKU} ${NAME} กล่อง 20.00`, 'MED-02 ชื่อใหม่ กล่อง 12.50');
+      c.eq('ตะกร้ายังอยู่ครบสองรายการ', cartOf(swap.html).length, 2);
+      const fresh = await buy(c, j, [line(SKU, 1, 2000), line('MED-02', 1, 1250)], await page(j));
+      c.ok('ยืนยันจากหน้าใหม่สำเร็จ', fresh.ok, `HTTP ${fresh.status} ${fresh.text}`);
     },
   },
 
@@ -299,7 +311,7 @@ export const cases = {
       for (const [i, x] of [[3, '0.00'], [3, '00.00'], [3, '-5.00'], [3, '1.505'], [3, '1'], [3, '๑.๐๐'], [4, '0'], [4, '-1'], [4, 'x'], [4, '๕'], [0, 'มี ช่องว่าง'], [0, '<b>'], [0, "a'b"], [1, ''], [2, ''], [5, 't>ฟรี']]) await refused(c, `สินค้าช่อง ${i}=${JSON.stringify(x)}`, () => c.s.api(c.stock, 'product', put(PR, i, x)));
       await refused(c, 'สินค้าไม่ส่งจุดเตือน', () => raw(c.stock, encodeForm({ o: OPEN.yes, a: PR.slice(0, 4) })));
       for (const [i, x] of [[2, '0'], [2, '-1'], [2, '2.5'], [2, 'x'], [2, '99999999999'], [3, '0.00'], [3, '-1.00'], [3, 'x'], [1, c.D], [1, plus(c.D, -1)], [1, '2027-02-30'], [1, 'zzzz'], [0, 'NOPE/A'], [0, 'MED-01'], [0, 'MED-01/'], [0, 'MED-01/A B'], [3, undefined]]) await refused(c, `รับเข้าช่อง ${i}=${JSON.stringify(x)}`, () => c.s.api(c.stock, 'receive', put(RC, i, x)));
-      for (const [label, o, x] of [['รับเข้าไม่มีล็อตแต่กรอกช่องเหตุ', LABEL.receive, ['MED-01', 'เหตุผล', plus(c.D, 90), '1.00', '1']], ['รับเข้าไม่มีล็อตแต่ใส่ล็อตผิดช่อง', LABEL.receive, ['MED-01', 'MED-01/A', plus(c.D, 90), '1.00', '1']], ['รับเข้าสลับช่องวันกับเหตุ', LABEL.receive, ['MED-01/N', plus(c.D, 90), '', '1.00', '1']], ['รับเข้าไม่มีวันหมดอายุ', LABEL.receive, ['MED-01/N', '', '', '1.00', '1']], ['สินค้า SKU มี /', OPEN.yes, ['MED-09/A', 'ก', 'ข', '1.00', '5']]]) await refused(c, label, () => raw(c.stock, encodeForm({ o, a: x })));
+      for (const [label, o, x] of [['รับเข้าไม่มีล็อตแต่กรอกช่องเหตุ', LABEL.receive, ['MED-01', 'เหตุผล', plus(c.D, 90), '1.00', '1']], ['รับเข้าไม่มีล็อตแต่ใส่ล็อตผิดช่อง', LABEL.receive, ['MED-01', 'MED-01/A', plus(c.D, 90), '1.00', '1']], ['รับเข้าสลับช่องวันกับเหตุ', LABEL.receive, ['MED-01/N', plus(c.D, 90), '', '1.00', '1']], ['รับเข้าไม่มีวันหมดอายุ', LABEL.receive, ['MED-01/N', '', '', '1.00', '1']], ['สินค้า SKU มี /', OPEN.yes, ['MED-09/A', 'ก', 'ข', '1.00', '5']], ['กดเปิดขายด้วยข้อมูลรับเข้า', OPEN.yes, ['MED-01/N', '', plus(c.D, 90), '6.25', '40']], ['กดปิดขายด้วยข้อมูลรับเข้า', OPEN.no, ['MED-01/N', '', plus(c.D, 90), '6.25', '40']], ['กดรับเข้าด้วยข้อมูลสินค้า', LABEL.receive, ['MED-01', NAME, 'กล่อง', '12.50', '5']], ['รับเข้าไม่มีล็อต วันที่ต่อกันได้พอดี', LABEL.receive, ['MED-01', '-01', '2099-04', '5.00', '10']]]) await refused(c, label, () => raw(c.stock, encodeForm({ o, a: x })));
       c.eq('ยอดสุดท้ายไม่เปลี่ยนจากคำขอผิด และยังไม่มีบิล', [available(await c.s.state(c.stock)), orders(await c.s.db.events()).length], [12, 0]);
       const more = await raw(g, place(['ก', '08', '12.50'], [[SKU, '1']], [['price', '0.01'], ['name', 'ของแถม'], [SKU + '.price', '0.01'], ['L', '1 MED-01, ของแถม, กล่อง, 0.01; ']])), o = orders(await c.s.db.events())[0];
       c.eq('ช่องราคาและชื่อที่เติมมาเองไม่มีผล บิลใช้ชื่อและราคาของ server', [more.ok, lines(o), statedTotal(o)], [true, [{ sku: SKU, name: NAME, unit: 'กล่อง', price: 1250, qty: 1 }], 1250]);
@@ -307,11 +319,8 @@ export const cases = {
       c.ok('จำนวน "007" ถูกปฏิเสธ หรือนับเป็น 7 พอดีทั้งยอดเงินและการตัด', r7.ok ? total(o7) === 8750 && cuts(o7).reduce((a, x) => a + x[2], 0) === 7 : o7 === undefined, `HTTP ${r7.status} ${o7 ? JSON.stringify([total(o7), cuts(o7)]) : 'ไม่มีบิล'}`);
       const r2 = await raw(c.s.jar(), place(['ก', '08', '12.50'], [[SKU, '1'], [SKU, '2']])), o2 = orders(await c.s.db.events())[r7.ok ? 2 : 1];
       c.ok('SKU ซ้ำสองช่องที่อ้างยอดของช่องแรก: ถูกปฏิเสธ หรือบิลกับการตัดตรงกับยอดที่อ้าง', r2.ok ? total(o2) === 1250 && cuts(o2).reduce((a, x) => a + x[2], 0) === 1 : o2 === undefined, `HTTP ${r2.status} ${o2 ? JSON.stringify([total(o2), cuts(o2)]) : 'ไม่มีบิล'}`);
-      for (const [label, key] of [['ไม่มี key', null], ['key ว่าง', '']]) {
-        const j = c.s.jar(), send = (q) => raw(j, place(['ก', '08', claim(one(q))], [[SKU, String(q)]]), { key }), n = orders(await c.s.db.events()).length, x = [await send(1), await send(1)];
-        c.eq(`${label}: ส่งซ้ำได้บิลเดิมใบเดียว`, [x.map((r) => r.ok), uniq(x.map((r) => r.text)).length, orders(await c.s.db.events()).length - n], [[true, true], 1, 1]);
-        await refused(c, `${label}: เปลี่ยนจำนวนถูกปฏิเสธ`, () => send(2));
-      }
+      await refused(c, 'ไม่มี key', () => raw(c.s.jar(), place(['ก', '08', '12.50']), { key: null }), SKU);
+      for (const [label, a] of [['ชื่อ 101 ตัว', ['ก'.repeat(101), '08', '12.50']], ['เบอร์ 101 ตัว', ['ก', '0'.repeat(101), '12.50']]]) await refused(c, label, () => raw(c.s.jar(), place(a)));
       for (const q of ['-1', '1.5', '1234567', 'x', '๗']) {
         const j = c.s.jar();
         await refused(c, `ปรับตะกร้าเป็น ${JSON.stringify(q)}`, () => c.s.cart(j, [[SKU, q]]), SKU);
@@ -384,6 +393,15 @@ export const cases = {
       const RC = ['MED-01/N', plus(c.D, 60), '4', '1.00'], twice = await Promise.all(range(5).map(() => c.s.api({ ...c.stock }, 'receive', RC, { key: 'rc' })));
       c.eq('กดรับเข้าซ้ำพร้อมกัน 5 ครั้งด้วย key เดียว: เกิดครั้งรับเดียว', [uniq(twice.map((r) => r.text)).length, twice.every((r) => r.ok), (await c.s.db.events()).filter((e) => e.a[0] === 'MED-01/N').length], [1, true, 1]);
       await balanced(c);
+      await c.reset(standard(c.D));
+      const long = await c.s.api(c.s.jar(), 'place', ['ก'.repeat(100), '0'.repeat(100), ...one(1)]);
+      c.ok('ชื่อและเบอร์ยาว 100 ตัวพอดียังสั่งได้', long.ok, `HTTP ${long.status}`);
+      for (const [i, sep] of ['', '+', '%20', ' '].entries()) {
+        const id = (await buy(c, c.s.jar(), one(1))).text, key = String(700 + i), body = encodeForm(request('deliver', ['#' + id]));
+        const evil = await c.s.api(c.s.jar(), null, [], { form: encodeForm({ o: LABEL.place + '12.50', a: ['ลูกค้า'], items: [[SKU, '1']] }) + '&zz=sales1' + c.s.url + '/' + key + sep + body });
+        const r = await c.s.api(c.sales, null, [], { form: body, key });
+        c.eq(`Guest แปะ key กับคำสั่งส่งมอบของ Sales ไว้ท้ายคำสั่งซื้อ (คั่นด้วย ${JSON.stringify(sep)}, HTTP ${evil.status}): Sales กดส่งมอบแล้วบิลปิดจริง`, [r.ok, r.text !== evil.text, status(await c.s.state(c.sales), +id)], [true, true, 'COMPLETED']);
+      }
     },
   },
 

@@ -61,6 +61,9 @@ export async function cleanup(env) {
   fs.rmSync(env.run, { recursive: true, force: true });
 }
 
+const numbers = new Map();
+const number = (key) => /^\d+$/.test(key) ? key : numbers.get(key) ?? numbers.set(key, String(9e8 + numbers.size)).get(key);
+
 export class Stack {
   constructor(env, name) {
     this.env = env;
@@ -130,9 +133,9 @@ export class Stack {
     const headers = jar.cookie ? { cookie: jar.cookie } : {}, get = method === 'GET';
     if (!get) headers['content-type'] = 'application/x-www-form-urlencoded';
     if (!get && origin) headers.origin = origin;
-    const r = await fetch(this.url + '/' + (get || key === null ? '' : '?' + encodeURIComponent(key)), { method, headers, body: get ? undefined : form ?? encodeForm({ ...request(op, a), extra }), redirect: 'manual', signal });
+    const r = await fetch(this.url + '/' + (get || !key ? '' : number(key)), { method, headers, body: get ? undefined : form ?? encodeForm({ ...request(op, a), extra }), redirect: 'manual', signal });
     for (const c of r.headers.getSetCookie()) jar.cookie = c.split(';')[0];
-    const html = await r.text(), id = r.headers.get('location')?.match(/^\/#(\d+)$/)?.[1];
+    const html = await r.text(), id = r.headers.get('location')?.match(/^#(\d+)$/)?.[1];
     return { status: r.status, ok: r.status === 302 && id !== undefined, text: id ?? message(html), html, t: bangkok(r.headers.get('date')) };
   }
 
