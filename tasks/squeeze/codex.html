@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang=th><meta charset=utf-8><meta name=viewport content=width=device-width><title>ร้านขายยา</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit;text-decoration:none;border:0 solid var(--l)}
-body{font:14px/1.5 Noto Sans Thai,system-ui;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#f6f7f7;color:#111;--p:#0f6b5f;--l:#dcdfe2;--g:#f1f2f3;--s:#4a5056;--t:#eaf4f2}
+body{font:14px/1.5 Noto Sans Thai,system-ui;overflow-wrap:anywhere;text-wrap:pretty;font-variant-numeric:tabular-nums;background:#f6f7f7;color:#111;--p:#0f6b5f;--l:#dcdfe2;--g:#f1f2f3;--s:#4a5056;--t:#eaf4f2}
 [hidden]{display:none!important}
 b,h2,h3,th,dd,em,label,i,.m,.r,.p,.x,.g{font-weight:600}
 small,label,th,h3,i{font-size:12.5px}
@@ -160,26 +160,25 @@ E=x=>x.replace(/[&<"]/g,c=>`&#${c.charCodeAt()};`)
 S=x=>+(x+'').replace('.','')
 M=x=>(S(x)/100).toLocaleString('en',{minimumFractionDigits:2})
 j=(x,f)=>x.map(f).join('')
-H=(x,n)=>x[n-1]?[x.slice(0,n),...H(x.slice(n),n)]:[]
 sp=x=>x.split(' ')
-X=x=>H(sp(x[4]).slice(1),4)
-q=x=>H(x.slice(11),5)
+X=(x,c)=>{let a=c?x.slice(11):sp(x[4]).slice(1),n=c?5:4,b=[];while(a[n-1])b.push(a.splice(0,n));return b}
 D=(n,x=d)=>new Date(+new Date(x)+n*864e5).toISOString().slice(0,10)
 Y=x=>x[2].slice(0,16)
 k=x=>x=='Sale'?'Sales':x.replace('Stockle','')
 $b=x=>'<b>'+x+'</b>'
-$s=x=>'<small>'+x+'</small>'
+H=x=>'<small>'+x+'</small>'
 $c=x=>'<code>'+x+'</code>'
+dv=(c,x)=>`<div class=${c}>${x}</div>`
 g=x=>`<i class=${x[1]}>${x.slice(2)}</i>`
-z=x=>({l:'loส่งมอบแล้ว',e:'e_ยกเลิกแล้ว'})[x[1][0]]||(x[1][1]?'Peส่งมอบไม่ได้':'Pwรอรับที่ร้าน')
+z=([,x])=>({l:'loส่งมอบแล้ว',e:'e_ยกเลิกแล้ว'})[x[0]]||(x[1]?'Peส่งมอบไม่ได้':'Pwรอรับที่ร้าน')
 aj=x=>x[8]<=d?'xeหมดอายุ':x[8]<=D(30)?'swใกล้หมดอายุ':''
 ak=x=>`<span class=${aj(x)[1]}>${x[8]}</span>`
 y=x=>[x.n<1?'z_หมดแล้ว':aj(x)||!x.h&&'koพร้อมขาย',x.h&&'heถูกกัก'].filter(x=>x)
 B=s=>L.filter(x=>x[7].startsWith(s+'/'))
 o=x=>[x[6]=='t0'?' _ปิดขาย':x.n<1?'Leหมด':+x.n<=x[11]?'Lwใกล้หมด':' oเปิดขาย',...new Set(B(x[7]).flatMap(x=>x.n>0?y(x).filter(x=>x[0]!='k'):[]))].map(x=>x.replace(/^[xh]e/,'$&มี'))
-e=x=>{let c=x[6][0],y=R.find(y=>y[0]-x[0]<0&&y[6][0]==c&&y[7]==x[7]),n=c=='t'?10:8,w=c=='t'?M:k
-return c=='t'||c=='n'?[(c=='t'?['Soเพิ่มสินค้า','Soเปิดขาย','S_ปิดขาย','Swเปลี่ยนราคา','S_แก้ไขสินค้า']:['Noเพิ่มบัญชี','Noเปิดใช้งาน','Neระงับบัญชี','Nwเปลี่ยนบทบาท','N_เปลี่ยนรหัสผ่าน'])[y?x[6]!=y[6]?x[6][1]>0?1:2:x[n]!=y[n]?3:4:0],y&&x[n]!=y[n]?w(y[n])+' เป็น '+w(x[n]):c=='t'?x[8]:w(x[n])]:[{c:'Soรับเข้า',k:'Swปรับยอด',o1:'Seกักล็อต',o0:'Soปลดกัก',R:'B_ขาย',e:'B_ยกเลิกบิล',l:'Boส่งมอบบิล'}[x[6]],{k:x[9],e:x[8],o:x[8],c:'+'+x[10],R:M(x[9]||0)}[c]||'']}
-f=(...x)=>`<dl>${j(x,(x,i)=>`<d${i%2?'d':'t'}>`+x)}</dl>`
+e=x=>{let c=x[6][0],y=R.find(y=>y[0]-x[0]<0&&y[6][0]==c&&y[7]==x[7]),n=c=='t'?10:8,w=c=='t'?M:k,d=y&&x[n]!=y[n]
+return c=='t'||c=='n'?[(c=='t'?['Soเพิ่มสินค้า','Soเปิดขาย','S_ปิดขาย','Swเปลี่ยนราคา','S_แก้ไขสินค้า']:['Noเพิ่มบัญชี','Noเปิดใช้งาน','Neระงับบัญชี','Nwเปลี่ยนบทบาท','N_เปลี่ยนรหัสผ่าน'])[y?x[6]!=y[6]?2-x[6][1]:4-d:0],d?w(y[n])+' เป็น '+w(x[n]):c=='t'?x[8]:w(x[n])]:[{c:'Soรับเข้า',k:'Swปรับยอด',o1:'Seกักล็อต',o0:'Soปลดกัก',R:'B_ขาย',e:'B_ยกเลิกบิล',l:'Boส่งมอบบิล'}[x[6]],{k:x[9],e:x[8],o:x[8],c:'+'+x[10],R:M(x[9]||0)}[c]||'']}
+f=(...x)=>`<dl>${j(x,(x,i)=>'<d'+'td'[i%2]+'>'+x)}</dl>`
 T=(h,b)=>(h=h.split('|'),`<table><thead><tr>${j(h,x=>`<th class=${x[0]}>`+x.slice(1))}<tbody>${j(b,([c,...x])=>`<tr f=" ${c}">`+j(x,(x,i)=>`<td class=${h[i][0]} t="${h[i].slice(1)}">`+(x&&x+' ')))}</table>`)
 ir=' name=a required maxlength=100 '
 in0='type=number min='
@@ -188,15 +187,16 @@ I=(l,o='',v='')=>`<label>${l}<input${ir}${o} value="${v}"></label>`
 op=(x,v,t)=>`<option value=${x} ${x==v?'selected':''}>${t}`
 ip=x=>I('ชื่อผู้ใช้',x?'pattern=\\w+':'')
 h=v=>`<input type=hidden name=a value="${v}">`
-F=(i,h,b,s,c=i[0],k='p',o='')=>`<form id=${i} name=${c} action="#${h}">${b}${o&&'<footer>'+o}<button id=${i}b class=${k}>${s}</button></form>`
-O=(h,b,t='',c,f='')=>`<details ${c?'':'open'}><summary><h2>${h}</h2>${t}</summary><div class=c>${b}</div>${f&&`<footer>${f}</footer>`}</details>`
+F=(i,b,s,h=p+'=*',c=i[0],k='p',o='')=>`<form id=${i} name=${c} action="#${h}">${b}${o&&'<footer>'+o}<button id=${i}b class=${k}>${s}</button></form>`
+O=(h,b,t='',c,f='')=>`<details ${c?'':'open'}><summary><h2>${h}</h2>${t}</summary>${dv("c",b)}${f&&`<footer>${f}</footer>`}</details>`
 bt=(h,x,c,o='')=>`<a class=${c?'"a '+c+'"':'a'} href=${h}${o}>${x}</a>`
 l=(i,x,h=p)=>`<a href="#${h}=${i}" id=r${i} ${i==a?'aria-current=true':''}>${x}</a>`
-t=(l,n)=>`<div class=v>${$b(l)}<span class=o><em>${M(n)}</em> บาท</span></div>`
+t=(l,n)=>dv("v",`${$b(l)}<span class=o><em>${M(n)}</em> บาท</span>`)
 aa=(h,x)=>`<a href=#${h} ${h==p?'aria-current=page':''}>${x}</a>`
-ab=(x,k)=>q(x).map(y=>`${y[k]}\xa0×${y[4]}`).join(', ')
-ac=(x,w)=>T('yสินค้า|nจำนวน|'+(w?'nราคา/หน่วย|':'')+'rรวม',q(x).map(([i,n,u,c,q])=>['',`${$b(n)}${$s(`${$c(i)}${w?'':` · ${M(c)}/${u}`}`)}`,q+' '+u,...w?[M(c)]:[],M(S(c)*q)]))
-ad=(i,k,f,c)=>`<span class=s><button id=+${c}-${i} value=${k-1} aria-label="ลด ${i}">−</button><input id==${c}=${i} ${in0}0 value=${k} aria-label="จำนวน ${i}"><button id=+${c}+${i} value=${k+1} aria-label="เพิ่ม ${i}" ${k<f?'':'disabled'}>+</button></span>`
+ab=(x,k)=>X(x,1).map(y=>`${y[k]}\xa0×${y[4]}`).join(', ')
+ac=(x,w)=>T('yสินค้า|nจำนวน|'+(w?'nราคา/หน่วย|':'')+'rรวม',X(x,1).map(([i,n,u,c,q])=>['',`${$b(n)}${H(`${$c(i)}${w?'':` · ${M(c)}/${u}`}`)}`,q+' '+u,...w?[M(c)]:[],M(S(c)*q)]))
+al=x=>` aria-label="${x}"`
+ad=(i,k,f,c)=>`<span class=s><button id=+${c}-${i} value=${k-1}${al('ลด '+i)}>−</button><input id==${c}=${i} ${in0}0 value=${k}${al('จำนวน '+i)}><button id=+${c}+${i} value=${k+1}${al('เพิ่ม '+i)} ${k<f?'':'disabled'}>+</button></span>`
 ae=x=>`<input type=search name=q id=qq value="${v}" placeholder="ค้นหา${x}…" aria-label=ค้นหา>`
 af=(b,f)=>b.find(x=>x[0]==a||v&&(x+'').includes(v))||!v&&w&&f
 G=(c,b,o,s,x='',e='',f='',h=W[p].slice(2))=>`<form class=t id="t${p+v}">${e}${o?j(('._ทั้งหมด|'+o).split('|'),(x,i)=>`<label class=${x[1]}><input type=radio name=c value="${i?x[0]:''}" ${i?'':'checked'}>${x.slice(2)} ${b.filter(y=>!i||y[0].includes(x[0])).length}</label>`)+(s&&ae(s)):''}</form><main>${f}<section><header><h2>${h} (<output id=oo></output>)</h2></header>${T(c,b)}<p id=zz class=_>ไม่พบรายการ${s&&' กด Enter เพื่อค้นทั้งหมด'}</p></section>${x&&`<aside>${x}</aside>`}</main>`
@@ -208,51 +208,50 @@ s6='ชื่อหรือ SKU เช่น MED-01'
 s7='เข้าสู่ระบบพนักงาน'
 s8='type=password minlength=8 placeholder="อย่างน้อย 8 ตัวอักษร"'
 U={
-setup:()=>U.login('สร้างบัญชี Admin คนแรก',F('N','',ip(1)+I('รหัสผ่าน',s8)+I('ยืนยันรหัสผ่าน','type=password')+h('StockleAdmin'),'สร้างบัญชี Admin และเข้าสู่ระบบ','n1')),
-login:(h=s7,x=F('F','',ip()+I('รหัสผ่าน','type=password'),'เข้าสู่ระบบ'))=>`<main class=l>${O(h,x)}</main>`,
+setup:()=>U.login('สร้างบัญชี Admin คนแรก',F('N',ip(1)+I('รหัสผ่าน',s8)+I('ยืนยันรหัสผ่าน','type=password')+h('StockleAdmin'),'สร้างบัญชี Admin และเข้าสู่ระบบ','','n1')),
+login:(h=s7,x=F('F',ip()+I('รหัสผ่าน','type=password'),'เข้าสู่ระบบ',''))=>`<main class=l>${O(h,x)}</main>`,
 shop(){
 let n=0,s=0,c=vv(C),l=P.filter(x=>x[6]=='t1'),e=j(c,([k,i,o,y,v])=>{
-let x=l.find(x=>x[7]==i),f=x?+x.n:0,b=v,t=(c,m,b='')=>`<div class="v ${c}">${$b(m)}${b}</div>`
+let x=l.find(x=>x[7]==i),f=x?+x.n:0,b=v,t=(c,m,b='')=>dv(`"v ${c}"`,`${$b(m)}${b}`)
 if(x)[,o,y,b]=x.slice(7)
 n+=k;s+=S(b)*k
-return`<li>${$b(o)}${$b(M(S(b)*k))}${$s(`${$c(i)} · ${M(b)} บาท / ${y}`)}${x?(b!=v?t('e',`ราคาเปลี่ยนจาก ${v} เป็น ${b} บาท`):'')+(k<f?'':t(k>f?'e':'w',`มีพร้อมขายแค่ ${f} ${y}`,k>f?`<button id=+1f${i} value=${f}>ปรับเป็น ${f}</button>`:'')):t('e','ปิดขายแล้ว กรุณาลบออก')}${ad(i,k,f,1)}<button class=q id=+1x${i} value=0 aria-label="ลบ ${o}">ลบ</button></li>`})
-return`<nav class=i>${aa('shop',`รายการสินค้า (${l.length})`)}${aa('cart',`ตะกร้า (${n}) · ${M(s)}`)}</nav><main class=${p}><div class=u><form id=tu>${ae(s6)}<small><output id=oo></output> รายการ</small></form><div class=h>${j(l,x=>{let[i,o,y,v,h]=x.slice(7),f=+x.n,k=C[i]?.[0];return`<article f><div class=v>${$c(i)}${f<1?g(' eสินค้าหมด'):f<=h||k>=f?g(` wเหลือน้อย · ${f} ${y}`):$s(`พร้อมขาย ${f} ${y}`)}</div><h2>${o}</h2><div class=v><span><em>${M(v)}</em> บาท / ${y}</span>${k?ad(i,k,f,0):`<button class=g id=+0+${i} value=1 ${f<1?'disabled':''} aria-label="เพิ่ม ${o}">${f<1?'หมด':'+ เพิ่ม'}</button>`}</div></article>`})}</div><p id=zz class=_>ไม่พบสินค้า</p></div><aside>${O(`ตะกร้าสั่งจอง${$s(`${c.length} รายการ · ${n} ชิ้น`)}`,(n?e+t('ยอดรวมสุทธิ',s)+F('R','receipt=*',I('ชื่อผู้สั่งซื้อ','placeholder="เช่น สมชาย ตัวอย่าง"')+I('เบอร์โทรศัพท์','type=tel placeholder="เช่น 0800000007"')+h((s/100).toFixed(2))+h(c.map(x=>x[1]+' '+x[0]).join(' ')),`ยืนยันสั่งซื้อ · ${M(s)} บาท`):'<b>ตะกร้ายังว่าง</b>')+$s(s4),n?'<button class=q onclick=C={};draw()>ล้างตะกร้า</button>':'')}</aside></main><a class="v i" href=#cart><span>${$s(`ตะกร้า (${n} ชิ้น)`)}<b class=o>${M(s)} บาท</b></span><span class="a p">เปิดตะกร้า</span></a>`
+return`<li>${$b(o)}${$b(M(S(b)*k))}${H(`${$c(i)} · ${M(b)} บาท / ${y}`)}${x?(b!=v?t('e',`ราคาเปลี่ยนจาก ${v} เป็น ${b} บาท`):'')+(k<f?'':t(k>f?'e':'w',`มีพร้อมขายแค่ ${f} ${y}`,k>f?`<button id=+1f${i} value=${f}>ปรับเป็น ${f}</button>`:'')):t('e','ปิดขายแล้ว กรุณาลบออก')}${ad(i,k,f,1)}<button class=q id=+1x${i} value=0${al('ลบ '+o)}>ลบ</button></li>`})
+return`<nav class=i>${aa('shop',`รายการสินค้า (${l.length})`)}${aa('cart',`ตะกร้า (${n}) · ${M(s)}`)}</nav><main class=${p}>${dv("u",`<form id=tu>${ae(s6)}<small><output id=oo></output> รายการ</small></form>${dv("h",j(l,x=>{let[i,o,y,v,h]=x.slice(7),f=+x.n,k=C[i]?.[0];return`<article f>${dv("v",`${$c(i)}${f<1?g(' eสินค้าหมด'):f<=h||k>=f?g(` wเหลือน้อย · ${f} ${y}`):H(`พร้อมขาย ${f} ${y}`)}`)}<h2>${o}</h2>${dv("v",`<span><em>${M(v)}</em> บาท / ${y}</span>${k?ad(i,k,f,0):`<button class=g id=+0+${i} value=1 ${f<1?'disabled':''}${al('เพิ่ม '+o)}>${f<1?'หมด':'+ เพิ่ม'}</button>`}`)}</article>`}))}<p id=zz class=_>ไม่พบสินค้า</p>`)}<aside>${O(`ตะกร้าสั่งจอง${H(`${c.length} รายการ · ${n} ชิ้น`)}`,(n?e+t('ยอดรวมสุทธิ',s)+F('R',I('ชื่อผู้สั่งซื้อ','placeholder="เช่น สมชาย ตัวอย่าง"')+I('เบอร์โทรศัพท์','type=tel placeholder="เช่น 0800000007"')+h((s/100).toFixed(2))+h(c.map(x=>x[1]+' '+x[0]).join(' ')),`ยืนยันสั่งซื้อ · ${M(s)} บาท`,'receipt=*'):'<b>ตะกร้ายังว่าง</b>')+H(s4),n?'<button class=q onclick=C={};draw()>ล้างตะกร้า</button>':'')}</aside></main><a class="v i" href=#cart><span>${H(`ตะกร้า (${n} ชิ้น)`)}<b class=o>${M(s)} บาท</b></span><span class="a p">เปิดตะกร้า</span></a>`
 },
 receipt(){
 let b=rr,x=af(b)||b[0]
 if(!x)return p='shop',U.shop()
 b=r?[]:b.filter(y=>y!=x)
-return`<main style=max-width:${b[0]?1060:640}px>${O(`ใบยืนยันคำสั่งซื้อ ${$c(`#${x[0]}`)}${$s(`สั่งเมื่อ ${Y(x)}`)}`,(z(x)[0]=='P'?`<p class=o><b>สั่งซื้อสำเร็จ</b> — แจ้งเลขบิล <b>#${x[0]}</b> หรือเบอร์โทรที่เคาน์เตอร์</p>`:'')+f('ผู้สั่งซื้อ',x[7],'เบอร์โทร',x[8],'วิธีรับสินค้า',s4)+ac(x,1)+t('ยอดที่ต้องชำระ',x[9]),g(z(x)),0,bt('#shop','สั่งซื้อเพิ่ม','p'))}${b[0]?`<aside>${O('บิลก่อนหน้า',`<div class="u y">${j(b,x=>`<a href=#receipt=${x[0]}><span><b>#${x[0]}</b> ${Y(x)}</span>${g(z(x))}${$s(ab(x,1))}${$b(M(x[9]))}</a>`)}</div>`,g(`._${b.length} บิล`))}</aside>`:''}</main>`
+return`<main style=max-width:${b[0]?1060:640}px>${O(`ใบยืนยันคำสั่งซื้อ ${$c(`#${x[0]}`)}${H(`สั่งเมื่อ ${Y(x)}`)}`,(z(x)[0]=='P'?`<p class=o><b>สั่งซื้อสำเร็จ</b> — แจ้งเลขบิล <b>#${x[0]}</b> หรือเบอร์โทรที่เคาน์เตอร์</p>`:'')+f('ผู้สั่งซื้อ',x[7],'เบอร์โทร',x[8],'วิธีรับสินค้า',s4)+ac(x,1)+t('ยอดที่ต้องชำระ',x[9]),g(z(x)),0,bt('#shop','สั่งซื้อเพิ่ม','p'))}${b[0]?`<aside>${O('บิลก่อนหน้า',dv("\"u y\"",j(b,x=>`<a href=#receipt=${x[0]}><span><b>#${x[0]}</b> ${Y(x)}</span>${g(z(x))}${H(ab(x,1))}${$b(M(x[9]))}</a>`)),g(`._${b.length} บิล`))}</aside>`:''}</main>`
 },
 orders(){
 let b=rr,x=af(b,b[0]),s=''
 if(x){
 a=x[0]
 let c=z(x)[1]=='e',[n,e,m,i,...o]=sp(x[1]),k=sp(x[5])
-s=O(`บิล ${$c(`#${a}`)}${$s(Y(x))}`,`${c?`<p class=e>ล็อต${x[1]} ถูกกักหรือหมดอายุ ให้ยกเลิกแล้วสั่งใหม่</p>`:''}<h3>ข้อมูลลูกค้า</h3>${f('ชื่อลูกค้า',x[7],'เบอร์โทร',x[8],...n?[z(x).slice(2),`${e} ${m.slice(0,5)} · ${i}`]:[],...n=='e'?['เหตุผล',o.join(' ')]:[])}<h3>รายการสินค้า</h3>${ac(x)}${t('ยอดรวมบิล',x[9])}${k[0]?f('ต้นทุนรวม '+g('._เฉพาะ Admin'),M(k[0])+' บาท','กำไรขั้นต้น',`<span class=o>${M(S(x[9])-S(k[0]))} บาท</span>`):''}<h3>ล็อตที่จัดให้ตาม FIFO</h3>${T('mครั้งรับ|_ล็อต|nจำนวน'+(k[0]?'|nต้นทุน/หน่วย':''),X(x).map((y,i)=>['','R'+y[0],$c(y[2]),'×'+y[1].slice(1),k[i+1]].slice(0,k[0]?5:4)))}`,g(z(x)),0,n?'':F('l','orders='+a,h(a),'รับเงินและส่งมอบ','l',c?'"p" disabled':'p')+bt(`"#orders=${a}&e"`,'ยกเลิกบิล',c?'x':'e',' id=xx'))
+s=O(`บิล ${$c(`#${a}`)}${H(Y(x))}`,`${c?`<p class=e>ล็อต${x[1]} ถูกกักหรือหมดอายุ ให้ยกเลิกแล้วสั่งใหม่</p>`:''}<h3>ข้อมูลลูกค้า</h3>${f('ชื่อลูกค้า',x[7],'เบอร์โทร',x[8],...n?[z(x).slice(2),`${e} ${m.slice(0,5)} · ${i}`]:[],...n=='e'?['เหตุผล',o.join(' ')]:[])}<h3>รายการสินค้า</h3>${ac(x)}${t('ยอดรวมบิล',x[9])}${k[0]?f('ต้นทุนรวม '+g('._เฉพาะ Admin'),M(k[0])+' บาท','กำไรขั้นต้น',`<span class=o>${M(S(x[9])-S(k[0]))} บาท</span>`):''}<h3>ล็อตที่จัดให้ตาม FIFO</h3>${T('mครั้งรับ|_ล็อต|nจำนวน'+(k[0]?'|nต้นทุน/หน่วย':''),X(x).map((y,i)=>['','R'+y[0],$c(y[2]),'×'+y[1].slice(1),k[i+1]].slice(0,k[0]?5:4)))}`,g(z(x)),0,n?'':F('l',h(a),'รับเงินและส่งมอบ',p+'='+a,'l',c?'"p" disabled':'p')+bt(`"#orders=${a}&e"`,'ยกเลิกบิล',c?'x':'e',' id=xx'))
 }
 return G('mเลขบิล|_เวลาสั่ง|zลูกค้า|_เบอร์โทร|zรายการ|rยอดรวม|_สถานะ',b.map(x=>[z(x)[0],l(x[0],'#'+x[0]),Y(x),$b(x[7]),x[8],ab(x,0),M(x[9]),g(z(x))]),'P_รอรับที่ร้าน|l_ส่งมอบแล้ว|e_ยกเลิกแล้ว','เลขบิล เช่น #40 หรือชื่อลูกค้า',s)
 },
 products(){
 let x=Q[A[a]?.[7]],c=x||[],s=c[7]
 a=c[0]
-return G('mSKU|yชื่อสินค้า|_หน่วย|nราคา|nจุดเตือน|nยอดจริง|nพร้อมขาย|yสถานะ',P.map(x=>{let k=o(x);return[j(k,x=>x[0]),l(x[0],x[7]),$b(x[8]),x[9],M(x[10]),x[11],x.h,`<b class=${k[0][1]}>${x.n}</b>`,j(k,g)]}),'Lwใกล้หมด|'+s3,s6,O(x?`แก้ไขสินค้า · ${s}${$s(x[8])}`:'เพิ่มสินค้า',F('t'+(a||''),'products=*',I('รหัส SKU',x?'readonly':'pattern=\\w(\\w|-)* placeholder="เช่น MED-17"',s)+I('หน่วยนับ','',c[9])+I('ชื่อสินค้า','list',c[8])+I('ราคาขาย (บาท)',s2,c[10])+I('จุดเตือน',in0+0+im,c[11])+`<label class=j>เปิดขายที่หน้าร้าน<input type=checkbox name=s ${c[6]=='t0'?'':'checked'}></label>`,x?'บันทึกการแก้ไข':'เพิ่มสินค้า')+(x?`<h3>สรุปสต็อก</h3>${f('ยอดจริงในคลัง',x.h+' '+x[9],'พร้อมขาย',x.n+' '+x[9],'รับเข้า',B(s).length+' ครั้ง')}${bt('#lots='+s,'ดูคิว FIFO','g')}`:''),x?g(o(x)[0]):'',!x&&!w&&!m&&!V.t),x?bt('#products&n','+ เพิ่มสินค้า','p'):'')
+return G('mSKU|yชื่อสินค้า|_หน่วย|nราคา|nจุดเตือน|nยอดจริง|nพร้อมขาย|yสถานะ',P.map(x=>{let k=o(x);return[j(k,x=>x[0]),l(x[0],x[7]),$b(x[8]),x[9],M(x[10]),x[11],x.h,`<b class=${k[0][1]}>${x.n}</b>`,j(k,g)]}),'Lwใกล้หมด|'+s3,s6,O(x?`แก้ไขสินค้า · ${s}${H(x[8])}`:'เพิ่มสินค้า',F('t'+(a||''),I('รหัส SKU',x?'readonly':'pattern=\\w(\\w|-)* placeholder="เช่น MED-17"',s)+I('หน่วยนับ','',c[9])+I('ชื่อสินค้า','list',c[8])+I('ราคาขาย (บาท)',s2,c[10])+I('จุดเตือน',in0+0+im,c[11])+`<label class=j>เปิดขายที่หน้าร้าน<input type=checkbox name=s ${c[6]=='t0'?'':'checked'}></label>`,x?'บันทึกการแก้ไข':'เพิ่มสินค้า')+(x?`<h3>สรุปสต็อก</h3>${f('ยอดจริงในคลัง',x.h+' '+x[9],'พร้อมขาย',x.n+' '+x[9],'รับเข้า',B(s).length+' ครั้ง')}${bt('#lots='+s,'ดูคิว FIFO','g')}`:''),x?g(o(x)[0]):'',!x&&!w&&!m&&!V.t),x?bt('#products&n','+ เพิ่มสินค้า','p'):'')
 },
 lots(){
 let x=af(L),s=Q[v]?v:((x||L[0]||P[0])?.[7]||'').split('/')[0],b=B(s),e=b.filter(x=>x.n>0&&!x.h&&x[8]>d),i=Q[s]||[],u=i[9],c=x=>`<b>R${x[0]}</b> ล็อต ${x[7].split('/')[1]}`,o=j(P,x=>op(x[7],s,`${x[7]} · ${x[8]}`))
 if(!x||Q[v])x=w&&(e[0]||b[0])
 if(x)a=x[0]
-return G('mรหัส|mล็อต|_เวลารับ|dหมดอายุ|nรับ|nคงเหลือ|nต้นทุน|_ผู้รับ|_สถานะ',L.map(x=>{let k=e.indexOf(x);return[j(y(x),x=>x[0]),l(x[0],'R'+x[0]),x[7]+(k<0?'':` <i class=${k?'_':'o'}>#${k+1}</i>`),Y(x),ak(x),x[10],$b(x.n),M(x[9]),x[3],j(y(x),g)]}),s3,'ล็อต',(x?O(`ครั้งรับ ${$c(`R${a}`)} · ${$c(x[7])}${$s(i[8])}`,f('คงเหลือ / รับเข้า',`${x.n} / ${x[10]} ${u}`,'วันหมดอายุ',ak(x),'ต้นทุน · ผู้รับ',`${M(x[9])} บาท · ${x[3]}`,'เวลารับเข้า',Y(x),...x.h?['เหตุผลที่กัก',x.h]:[])+`<div class=v>${bt(`"#lots=${a}&k"`,'ปรับยอด',0,' id=xx')}${bt(`"#lots=${a}&o"`,x.h?'ปลดกัก':'กักล็อต',x.h?'g':'e',' id=yy')}</div>`,j(y(x),g)):'')+O('รับเข้าสต็อก',F('c','lots=*',`<label>สินค้า (SKU)<select name=a>${o}</select></label>`+I('เลขล็อต','pattern=\\S+ placeholder="เช่น C3"')+I('วันหมดอายุ (ปี ค.ศ.)',`type=date min=${D(1)} max=2099-12-31`)+I('ต้นทุน/หน่วย (บาท)',s2)+I('จำนวนที่รับ',in0+1+im),'บันทึกรับเข้า'),'',!w&&!V.c),`<b>ดูคิว FIFO สินค้า:</b><select onchange="location.hash='lots='+this.value" aria-label=สินค้า>${o}</select>`,`<section class=f><header><h2>คิวตัดสต็อก FIFO · ${s} ${i[8]}</h2>${g(`.oพร้อมขาย ${i.n} ${u}`)}${g(`._ยอดจริง ${i.h} ${u}`)}</header><div class=c><div class="h y">${j(e,(x,k)=>`<a href=#lots=${x[0]}><span>${c(x)}</span>${g(k?`._ลำดับ #${k+1}`:'.oตัดถัดไป #1')}<span><b>เหลือ ${x.n}</b> / รับ ${x[10]} ${u}</span>${$s(`หมดอายุ ${ak(x)}`)}</a>`)||'ไม่มีล็อตพร้อมขาย'}</div>${$s(`ข้ามไม่นำมาตัด: ${b.filter(x=>!e.includes(x)).map(x=>`${c(x)} (${y(x).map(x=>x.slice(2))}${x.h&&': '+x.h})`).join(' · ')||'ไม่มี'}`)}</div></section>`)
+return G('mรหัส|mล็อต|_เวลารับ|dหมดอายุ|nรับ|nคงเหลือ|nต้นทุน|_ผู้รับ|_สถานะ',L.map(x=>{let k=e.indexOf(x);return[j(y(x),x=>x[0]),l(x[0],'R'+x[0]),x[7]+(k<0?'':` <i class=${k?'_':'o'}>#${k+1}</i>`),Y(x),ak(x),x[10],$b(x.n),M(x[9]),x[3],j(y(x),g)]}),s3,'ล็อต',(x?O(`ครั้งรับ ${$c(`R${a}`)} · ${$c(x[7])}${H(i[8])}`,f('คงเหลือ / รับเข้า',`${x.n} / ${x[10]} ${u}`,'วันหมดอายุ',ak(x),'ต้นทุน · ผู้รับ',`${M(x[9])} บาท · ${x[3]}`,'เวลารับเข้า',Y(x),...x.h?['เหตุผลที่กัก',x.h]:[])+dv("v",`${bt(`"#lots=${a}&k"`,'ปรับยอด',0,' id=xx')}${bt(`"#lots=${a}&o"`,x.h?'ปลดกัก':'กักล็อต',x.h?'g':'e',' id=yy')}`),j(y(x),g)):'')+O('รับเข้าสต็อก',F('c',`<label>สินค้า (SKU)<select name=a>${o}</select></label>`+I('เลขล็อต','pattern=\\S+ placeholder="เช่น C3"')+I('วันหมดอายุ (ปี ค.ศ.)',`type=date min=${D(1)} max=2099-12-31`)+I('ต้นทุน/หน่วย (บาท)',s2)+I('จำนวนที่รับ',in0+1+im),'บันทึกรับเข้า'),'',!w&&!V.c),`<b>ดูคิว FIFO สินค้า:</b><select onchange="location.hash='lots='+this.value" aria-label=สินค้า>${o}</select>`,`<section class=f><header><h2>คิวตัดสต็อก FIFO · ${s} ${i[8]}</h2>${g(`.oพร้อมขาย ${i.n} ${u}`)}${g(`._ยอดจริง ${i.h} ${u}`)}</header>${dv("c",`${dv("\"h y\"",j(e,(x,k)=>`<a href=#lots=${x[0]}><span>${c(x)}</span>${g(k?`._ลำดับ #${k+1}`:'.oตัดถัดไป #1')}<span><b>เหลือ ${x.n}</b> / รับ ${x[10]} ${u}</span>${H(`หมดอายุ ${ak(x)}`)}</a>`)||'ไม่มีล็อตพร้อมขาย')}${H(`ข้ามไม่นำมาตัด: ${b.filter(x=>!e.includes(x)).map(x=>`${c(x)} (${y(x).map(x=>x.slice(2))}${x.h&&': '+x.h})`).join(' · ')||'ไม่มี'}`)}`)}</section>`)
 },
 history:()=>G('_เวลา|_ประเภท|mผู้ทำ / เลขบิล|mครั้งรับ|mล็อต|rจำนวน ±|nยอดหลังรายการ|yเหตุผล',R.flatMap(x=>{let c=x[6][0],i=c=='R'?x[0]:x[7],b=/[Re]/.test(c)?(/l/.test(r)?l(i,'#'+i,'orders'):'#'+i)+' '+(A[i]?g(z(A[i])):''):x[3];return(c=='o'?[['',0,x[7],'']]:X(x)).map(y=>[c,Y(x),g(e(x)[0]),b,y[0]&&'R'+y[0],y[2],y[1]?`<span class=${y[1]>0?'o>+':'e>'}${y[1]}</span>`:'',y[3],/[koe]/.test(c)?e(x)[1]:''])}),'c_รับเข้า|R_ขาย|k_ปรับยอด|e_ยกเลิกบิล|o_กัก','ล็อต เช่น MED-01/A หรือ #40'),
 report(){
-let b=rr.filter(x=>x[1].startsWith('l '+a)),s=0,c=0,h=new Date(a).toLocaleDateString('th-u-ca-gregory',{dateStyle:'medium',timeZone:'UTC'}),K=(l,x,y='')=>`<article>${$s(l)}<div><em>${x}</em> ${y}</div></article>`
-for(let x of b)s+=S(x[9]),c+=S(sp(x[5])[0])
-return G('mเลขบิล|_เวลาส่งมอบ|_ผู้ส่งมอบ|zลูกค้า|_เบอร์โทร|yรายการสินค้า|nต้นทุน|rยอดขาย',b.map(x=>{let y=sp(x[1]);return['',l(x[0],'#'+x[0],'orders'),y[1]+' '+y[2].slice(0,5),y[3],$b(x[7]),x[8],ab(x,1),M(sp(x[5])[0]),M(x[9])]}),0,'','',`<b>เลือกวันที่:</b><input type=date value=${a} onchange="location.hash='report='+this.value" aria-label=วันที่>${bt('#report='+D(-1,a),'วันก่อน')}${bt('#report='+D(1,a),'วันถัดไป')}`,`<div class="v f">${K('วันที่เลือก',h)}${K('บิลที่ส่งมอบ',b.length,'บิล')}${K('ยอดขายรวม',M(s),'บาท')}${K('ต้นทุน / กำไรขั้นต้น',M(c),'/ '+M(s-c))}</div>`,'บิลที่ส่งมอบวันที่ '+h)
+let b=rr.filter(x=>x[1].startsWith('l '+a)),s=0,c=0,h=new Date(a).toLocaleDateString('th-u-ca-gregory',{dateStyle:'medium',timeZone:'UTC'}),K=(l,x,y='')=>`<article>${H(l)}<div><em>${x}</em> ${y}</div></article>`
+return G('mเลขบิล|_เวลาส่งมอบ|_ผู้ส่งมอบ|zลูกค้า|_เบอร์โทร|yรายการสินค้า|nต้นทุน|rยอดขาย',b.map(x=>{let y=sp(x[1]),k=sp(x[5])[0];s+=S(x[9]);c+=S(k);return['',l(x[0],'#'+x[0],'orders'),y[1]+' '+y[2].slice(0,5),y[3],$b(x[7]),x[8],ab(x,1),M(k),M(x[9])]}),0,'','',`<b>เลือกวันที่:</b><input type=date value=${a} onchange="location.hash='report='+this.value" aria-label=วันที่>${bt('#report='+D(-1,a),'วันก่อน')}${bt('#report='+D(1,a),'วันถัดไป')}`,dv("\"v f\"",`${K('วันที่เลือก',h)}${K('บิลที่ส่งมอบ',b.length,'บิล')}${K('ยอดขายรวม',M(s),'บาท')}${K('ต้นทุน / กำไรขั้นต้น',M(c),'/ '+M(s-c))}`),'บิลที่ส่งมอบวันที่ '+h)
 },
 staff(){
 let o=v=>j(['Sale','Stock','StockleAdmin'],x=>op(x,v,k(x)))
-return G('mชื่อผู้ใช้|_บทบาท|_สถานะ|dแก้ไขล่าสุด|_จัดการ',vv(K).map(x=>{let c=x[6]=='n1',i=x[7];return[c?'o':'e',i+(i==u?' <i>คุณ</i>':''),g('._'+k(x[8])),g(c?'.oใช้งาน':'.eระงับ'),Y(x),`<form name=${x[6]} action=#staff>${h(i)+h('')}<select name=a ${i==u?'disabled':''} onchange=form.requestSubmit() aria-label="บทบาท ${i}">${o(x[8])}</select>${bt(`"#staff=${x[0]}&r"`,'ตั้งรหัสใหม่')}${i==u?'':`<button value=n${+!c} class=${c?'e':'g'}>${c?'ระงับบัญชี':'เปิดใช้งาน'}</button>`}</form>`]}),'ooใช้งาน|eeระงับ','',O('เพิ่มพนักงาน',F('n','staff',ip(1)+I('รหัสผ่าน',s8)+`<label>บทบาท<select name=a>${o()}</select></label>`,'สร้างบัญชี','n1'),'',!w&&!V.n))
+return G('mชื่อผู้ใช้|_บทบาท|_สถานะ|dแก้ไขล่าสุด|_จัดการ',vv(K).map(x=>{let c=x[6]=='n1',i=x[7];return[c?'o':'e',i+(i==u?' <i>คุณ</i>':''),g('._'+k(x[8])),g(c?'.oใช้งาน':'.eระงับ'),Y(x),`<form name=${x[6]} action=#staff>${h(i)+h('')}<select name=a ${i==u?'disabled':''} onchange=form.requestSubmit()${al('บทบาท '+i)}>${o(x[8])}</select>${bt(`"#staff=${x[0]}&r"`,'ตั้งรหัสใหม่')}${i==u?'':`<button value=n${+!c} class=${c?'e':'g'}>${c?'ระงับบัญชี':'เปิดใช้งาน'}</button>`}</form>`]}),'ooใช้งาน|eeระงับ','',O('เพิ่มพนักงาน',F('n',ip(1)+I('รหัสผ่าน',s8)+`<label>บทบาท<select name=a>${o()}</select></label>`,'สร้างบัญชี',p,'n1'),'',!w&&!V.n))
 },
 audit(){
 let c='_เวลา|mผู้ทำ|_การกระทำ|mสิ่งที่ถูกทำ|yรายละเอียด',o=af(R,R[0]),s,b
@@ -266,9 +265,9 @@ if(/[/#]/.test(v)&&f.q.value==f.q.defaultValue)s=` ${s} `
 sessionStorage.c=JSON.stringify([C,V.R,_])
 if(f){for(x of document.querySelectorAll('section [f],article[f]'))n+=!(x.hidden=!x.getAttribute('f').includes(f.c?.value||'')||!(' '+x.textContent).toLowerCase().includes(s))
 oo.value=n;zz.hidden=n}}
-get=async q=>{
+b=async q=>{
 let l=E(await(await fetch('?q='+encodeURIComponent(q))).text()).split('\r').map(x=>x.split('\n')),h=l.shift(),x,f=x=>x[7].replace(/\/.*/,' ')+x[2]
-if(q&&h[2]!=r)return get('')
+if(q&&h[2]!=r)return b('')
 if(!q)[N,u,r,d]=h,d=d.slice(0,10),A={},_||=r
 for(x of l)[,x.n,x.h]=/(\d*) ?(.*)/.exec(x[1]),A[x[0]]=x
 R=vv(A);Q={};K={}
@@ -280,8 +279,8 @@ let i=p,q,s,k=()=>A[q]?.[6]?.match(W[p]?.[1]||'R')
 ;[[p,s]=['',''],m]=new URLSearchParams(location.hash.slice(1))
 if(p=='report')s=Date.parse(s)?D(0,s):d
 m||(V.e=V.k=V.o=V.r=[])
-q=s.replace(/^(#|R)(?=\d+$)/i,'');a=E(q);v=''
-if(q&&!k()){v=E(s);await get(q).catch(()=>Z=['',s5]);if(k())v=''}
+a=E(q=s.replace(/^[#r](?=\d+$)/i,''));v=''
+if(q&&!k()){v=E(s);await b(q).catch(()=>Z=['',s5]);if(k())v=''}
 draw()
 if(i!=p||!w&&J!='ee')scrollTo(0,0)
 }
@@ -293,7 +292,7 @@ else if(W[p]&&_&&!r)p='login',Z=['F','เข้าระบบอีกครั
 else if(W[p]?!r.includes(W[p][0]):!/^(shop|cart|receipt|login)$/.test(p))p=h,a=v=m='',hr('#'+p)
 s=W[p];J=document.activeElement?.id||J
 x=(U[p]||U.shop)()
-document.body.innerHTML=`<header><h2><a href=#shop><u>+</u>ร้านขายยา</a>${$s(s?'ระบบหลังบ้าน':s4)}${$s(/shop|cart|setup/.test(p)?r?`<a href=#${h}>ระบบหลังบ้าน</a>`:R[P.length]?'<a href=#receipt>บิลของฉัน</a>':'':'<a href=#shop>กลับหน้าร้าน</a>')}</h2>${r?g(`._${u} · ${k(r)}`)+'<form name=C action=#shop><button>ออกจากระบบ</button></form>':bt('#login',s7)}</header>${s?`<nav>${j(b,x=>aa(x,W[x].slice(2)+(c[x]?` <i>${c[x]}</i>`:'')))}</nav>`:''}${x}${m&&A[a]?.[7]?ai():''}`
+document.body.innerHTML=`<header><h2><a href=#shop><u>+</u>ร้านขายยา</a>${H(s?'ระบบหลังบ้าน':s4)}${H(/shop|cart|setup/.test(p)?r?`<a href=#${h}>ระบบหลังบ้าน</a>`:R[P.length]?'<a href=#receipt>บิลของฉัน</a>':'':'<a href=#shop>กลับหน้าร้าน</a>')}</h2>${r?g(`._${u} · ${k(r)}`)+'<form name=C action=#shop><button>ออกจากระบบ</button></form>':bt('#login',s7)}</header>${s?`<nav>${j(b,x=>aa(x,W[x].slice(2)+(c[x]?` <i>${c[x]}</i>`:'')))}</nav>`:''}${x}${m&&A[a]?.[7]?ai():''}`
 for(let i in V)V[i]?.map((y,k)=>{if((x=document.getElementById(i)?.[k])?.name&&x.type!='hidden')[x.value,x.checked]=y})
 if(Z)x=document.getElementById(Z[0]),(x?.closest('.c')||x||$('main')).insertAdjacentHTML('afterbegin',`<p class=e role=alert id=ee tabindex=-1>${Z[1]}</p>`),Z=0
 ah()
@@ -301,21 +300,22 @@ if(s=$('nav [aria-current]'))s.parentNode.scrollLeft=s.offsetLeft-90
 $('dialog')?.showModal();self[J]?.focus?.({preventScroll:J!='ee'})
 }
 ai=()=>{
-let x=A[a],[c]=m,s={e:'ยกเลิกบิล',k:'ปรับยอดคงเหลือ',o:x.h?'ปลดกักล็อต':'กักล็อต',r:'ตั้งรหัสผ่านใหม่'}[c],b=`#${p}=${a}`
-return`<dialog onclose="location.hash='${b}'"><header><h2>${s} ${$c(c=='r'?x[7]:(c=='e'?'#':'R')+a)}</h2></header>${F(c,c=='r'?p:p+'='+a,c=='r'?f('บทบาท',k(x[8]))+h(x[7])+I('รหัสผ่านใหม่ *',s8+' autofocus')+h(x[8])+'<small>ต้องเข้าสู่ระบบใหม่ด้วยรหัสนี้</small>':(c=='e'?f('ลูกค้า',`${x[7]} (${x[8]})`,'ยอดรวม',M(x[9])+' บาท','ล็อตที่จะคืนยอด',X(x).map(y=>`R${y[0]} ${y[2]} ×${y[1].slice(1)}`).join('<br>')):f('ครั้งรับ / ล็อต',`R${a} · ${x[7]}`,'คงเหลือปัจจุบัน',x.n,'วันหมดอายุ',ak(x)))+h(c=='o'?x[7]:a)+(c=='k'?I('จำนวนปรับ (+ เพิ่ม หรือ − ลด) *',in0+-x.n+im+' autofocus'):'')+'<label>เหตุผล *<textarea${ir}autofocus></textarea></label>','ยืนยัน'+s,c=='o'?c+ +!x.h:c=='r'?x[6]:c,c=='e'?'x':'p',bt(b,'ปิด'))}</dialog>`
+let x=A[a],[c]=m,r=c=='r',e=c=='e',i=x[7],s={e:'ยกเลิกบิล',k:'ปรับยอดคงเหลือ',o:x.h?'ปลดกักล็อต':'กักล็อต',r:'ตั้งรหัสผ่านใหม่'}[c],b='#'+p+'='+a
+return`<dialog onclose="location.hash='${b}'"><header><h2>${s} ${$c(r?i:(e?'#':'R')+a)}</h2></header>${F(c,r?f('บทบาท',k(x[8]))+h(i)+I('รหัสผ่านใหม่ *',s8+' autofocus')+h(x[8])+'<small>ต้องเข้าสู่ระบบใหม่ด้วยรหัสนี้</small>':(e?f('ลูกค้า',`${i} (${x[8]})`,'ยอดรวม',M(x[9])+' บาท','ล็อตที่จะคืนยอด',X(x).map(y=>`R${y[0]} ${y[2]} ×${y[1].slice(1)}`).join('<br>')):f('ครั้งรับ / ล็อต',`R${a} · ${i}`,'คงเหลือปัจจุบัน',x.n,'วันหมดอายุ',ak(x)))+h(c=='o'?i:a)+(c=='k'?I('จำนวนปรับ (+ เพิ่ม หรือ − ลด) *',in0+-x.n+im+' autofocus'):'')+'<label>เหตุผล *<textarea'+ir+'autofocus></textarea></label>','ยืนยัน'+s,r?p:p+'='+a,c=='o'?c+ +!x.h:r?x[6]:c,e?'x':'p',bt(b,'ปิด'))}</dialog>`
 }
 onhashchange=go
 onclick=onchange=({target:e,type:t})=>{
 let i=e.id||'',s=i.slice(3),x=Q[s],n=Math.min(e.value,x?.n||0)
-if(i[0]=={click:'+',change:'='}[t]){if(e.validity.valid)n>0?C[s]=[n,...x.slice(7)]:delete C[s];draw()}
+if(i[0]==(t=='click'?'+':'=')){if(e.validity.valid)n>0?C[s]=[n,...x.slice(7)]:delete C[s];draw()}
 }
 oninput=e=>{let f=e.target.form;if(f?.id)V[f.id]=[...f].map(x=>[x.value,x.checked]);ah()}
 onsubmit=async o=>{
 o.preventDefault()
 let f=o.target,i=f.id,g,s,y,c=(o.submitter?.value||f.name)+(f.s?+f.s.checked:''),x=new FormData(f).getAll('a').map(x=>x.trim().replace(/\s+/g,' ')),n=c=='R'?sessionStorage.n||=N:N,k=b=>fetch(n,{method:'POST',body:b})
 if(!f.name)return f.q&&(location.hash=p+'='+encodeURIComponent(f.q.value.trim()))
-if(c[0]=='t')x.splice(1,0,...x.splice(2,1))
-if(/[tc]/.test(c[0]))x[3]=(+x[3]).toFixed(2)
+let t=c[0]
+if(t=='t')x.splice(1,0,...x.splice(2,1))
+if(/[tc]/.test(t))x[3]=(+x[3]).toFixed(2)
 if(i=='N'&&x.splice(2,1)!=x[1])Z=[i,'รหัสผ่านไม่ตรงกัน']
 if(i=='t'&&Q[x[0]]||i=='n'&&K[x[0]])Z=[i,x[0]+' มีอยู่แล้ว']
 if(Z)return J='ee',draw()
@@ -333,17 +333,17 @@ delete V[i]
 hr(f.action.replace('*',g))
 }
 delete sessionStorage.n
-await get('')
+await b('')
 if(!g){
 J='ee'
-s=R.findIndex(y=>c>'R'&&+y[0]>=n&&y[6][0]==c[0]&&y[7]==E(x[0]))
+s=R.findIndex(y=>c>'R'&&+y[0]>=n&&y[6][0]==t&&y[7]==E(x[0]))
 y=c=='c'&&L.find(y=>y[7]==E(x[0]+'/'+x[1])&&y[8]!=x[2])
 g=c=='k'&&A[x[0]]?.n
-if(c=='e'||c[0]=='o'&&s>=0)hr(f.action)
-Z=[c[0]=='t'&&s>=0?'t'+R[s][0]:i,c=='F'?'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง':y?`ล็อตนี้หมดอายุ ${y[8]} วันหมดอายุต้องตรงกัน`:g&&+g+ +x[1]<0?`คงเหลือ ${g} ลดเกินไม่ได้`:(s<0?'บันทึกไม่ได้ ข้อมูลเพิ่งเปลี่ยน':`${R[s][3]} ${e(R[s]).join(' ').slice(2)} ไปก่อนแล้ว หน้านี้เป็นค่าล่าสุด`)+' ตรวจแล้วกดอีกครั้ง']
+if(c=='e'||t=='o'&&s>=0)hr(f.action)
+Z=[t=='t'&&s>=0?'t'+R[s][0]:i,c=='F'?'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง':y?`ล็อตนี้หมดอายุ ${y[8]} วันหมดอายุต้องตรงกัน`:g&&+g+ +x[1]<0?`คงเหลือ ${g} ลดเกินไม่ได้`:(s<0?'บันทึกไม่ได้ ข้อมูลเพิ่งเปลี่ยน':`${R[s][3]} ${e(R[s]).join(' ').slice(2)} ไปก่อนแล้ว หน้านี้เป็นค่าล่าสุด`)+' ตรวจแล้วกดอีกครั้ง']
 }
 await go()
 }catch{Z=[i,s5];J='ee';draw()}
 }
-p=J='';get('').then(go,()=>document.body.innerHTML='<p>'+s5)
+p=J='';b('').then(go,()=>document.body.innerHTML='<p>'+s5)
 </script>

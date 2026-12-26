@@ -1,0 +1,457 @@
+[
+  {
+    "old": "[name=c],[name=t]{grid-template-columns:1fr 1fr}",
+    "new": "#c,[name=t]{grid-template-columns:1fr 1fr}",
+    "why": "ฟอร์มรับเข้าสต็อกมี id=c เฉพาะตัว ใช้ #c แทน [name=c] (0px diff)"
+  },
+  {
+    "old": "[name=R] button{height:42px;font-size:15px}",
+    "new": "#Rb{height:42px;font-size:15px}",
+    "why": "ปุ่มยืนยันสั่งซื้อในฟอร์ม R มี id=Rb เฉพาะตัว ใช้ #Rb แทน [name=R] button (0px diff)"
+  },
+  {
+    "old": "[name=R]{position:sticky;bottom:0;margin-inline:-14px;padding:4px 14px 0;background:#fff}",
+    "new": "#R{position:sticky;bottom:0;margin:0 -14px;padding:4px 14px 0;background:#fff}",
+    "why": "ฟอร์มตะกร้ามี id=R เฉพาะตัว และไม่มี margin บนล่าง จึงย่อ margin-inline:-14px เป็น margin:0 -14px (0px diff)"
+  },
+  {
+    "old": "footer>form,aside .v>.a{flex:1}",
+    "new": "#l,div.v>.a{flex:1}",
+    "why": "form ใน footer มีเฉพาะ #l และ .v>.a ใน aside มี parent เป็น div เท่านั้น ต่างจาก a.v.i (0px diff)"
+  },
+  {
+    "old": "header small a{color:var(--p);font-weight:600}",
+    "new": "small a{color:var(--p);font-weight:600}",
+    "why": "ทั้งแอปมีลิงก์ใน <small> เฉพาะในแถบบน header เท่านั้น (0px diff)"
+  },
+  {
+    "old": "form>:not(label),.j,label:has(select,[list]),.f,main>p{grid-column:1/-1}",
+    "new": "form>:not(label),.j,:has(>select,>[list]),.f,main>p{grid-column:1/-1}",
+    "why": "ทั้งแอปมีเฉพาะ label ที่เป็นลูกของ grid แล้วมีลูกตรงเป็น select หรือ [list] (form.t และ td form อยู่ใน block/table-cell จึงไม่กระทบ; 0px diff)"
+  },
+  {
+    "old": ".u form{display:flex;align-items:center;input{flex:1;height:44px;font-size:15px}}",
+    "new": "#tu{display:flex;align-items:center;#qq{flex:1;height:44px;font-size:15px}}",
+    "why": "ฟอร์มค้นหาใน .u มีเฉพาะ #tu และช่อง input เดียวในนั้นคือ #qq (0px diff)"
+  },
+  {
+    "old": ".t{gap:6px;padding:10px 16px;background:#fff;border-bottom-width:1px;\n>*{flex:none;width:auto;max-width:100%}\n.p{order:1}\nlabel{align-content:center;height:32px;padding:0 10px;font-weight:500;background:var(--b);cursor:pointer}\nlabel:has(:checked){font-weight:600;border-color:currentColor}\n._:has(:checked){color:var(--p);background:var(--t)}\nlabel:has(:focus-visible){outline:2px solid var(--p)}\nselect,[type=search]{flex:0 1 360px;min-width:0}\n[type=search]{margin-left:auto}}",
+    "new": ".t{gap:6px;padding:10px 16px;background:#fff;border-bottom-width:1px;--b:#fff;\n>*{flex:none;width:auto;max-width:100%}\n.p{order:1}\nlabel{place-items:center;height:32px;padding:0 10px;font-weight:500;cursor:pointer}\n:has(:checked){font-weight:600;border:1px solid}\n._:has(:checked){color:var(--p);--b:var(--t)}\n:has(:focus-visible){outline:2px solid var(--p)}\nselect,#qq{flex:0 360px;min-width:0}\n#qq{margin-left:auto}}",
+    "why": "ย่อแถบ .t: ตั้ง --b:#fff บน .t แทน background:var(--b) ใน label, ใช้ --b:var(--t) บน ._:has(:checked), ใช้ border:1px solid แทน border-color:currentColor, place-items:center แทน align-content:center, flex:0 360px แทน flex:0 1 360px, ตัด label หน้า :has(:checked)/:has(:focus-visible) และใช้ #qq แทน [type=search] (0px diff)"
+  },
+  {
+    "old": ".t{select{flex:0 0 180px}[type=search]{order:-1;flex:0 0 160px;margin:0}}",
+    "new": ".t{select{flex:0 0 180px}#qq{order:-1;flex:0 0 160px;margin:0}}",
+    "why": "ช่องค้นหาใน .t ใช้ id=qq เสมอ จึงย่อ [type=search] เป็น #qq (0px diff)"
+  },
+  {
+    "old": ".c td:is(.y,._,.n){white-space:normal;overflow-wrap:anywhere}",
+    "new": ".c td:not(.m,.r){white-space:normal;overflow-wrap:anywhere}",
+    "why": "คอลัมน์ตารางใน .c มีเฉพาะ .y .n .r .m ._ เท่านั้น :not(.m,.r) จึงตรงกับ :is(.y,._,.n) ทุกช่อง (0px diff)"
+  },
+  {
+    "old": ".l{width:100%;max-width:416px;margin-top:30px;",
+    "new": ".l{max-width:416px;margin-top:30px;",
+    "why": "ตัด width:100% ที่ซ้ำซ้อนบน <main class=l> เพราะ block-level grid กินเต็มความกว้างถึง max-width อยู่แล้ว (design/review-agy.md ข้อ 3; 0px diff)"
+  },
+  {
+    "old": "header:has(~.l) .a{display:none}",
+    "new": ":has(~.l) .a{display:none}",
+    "why": "มีเฉพาะ header ที่เป็นพี่น้องก่อนหน้า .l ใน body (0px diff)"
+  },
+  {
+    "old": "main:has(aside){grid-template-columns:minmax(0,1fr) clamp(288px,26vw,376px)}",
+    "new": ":has(>aside){grid-template-columns:minmax(0,1fr) clamp(288px,26vw,376px)}",
+    "why": "มีเฉพาะ <main> ที่มีลูกตรงเป็น <aside> และกฎอยู่ใน @media ท้ายไฟล์จึงชนะความเฉพาะเท่ากันได้เหมือนเดิม (0px diff)"
+  },
+  {
+    "old": "header a+small,.cart>.u,.shop>aside,.cart~.i,.t>b{display:none}",
+    "new": "a+small,.cart>.u,.shop>aside,.cart~a,.t>b{display:none}",
+    "why": "a+small มีเฉพาะใน header และหลัง .cart มีเฉพาะลิงก์แถบตะกร้า a.i (0px diff)"
+  },
+  {
+    "old": "td>a::after{content:\"\";position:absolute;inset:0}",
+    "new": "td>a:after{content:\"\";position:absolute;inset:0}",
+    "why": "ใช้ :after แบบโคลอนเดียวตามมาตรฐาน CSS (0px diff)"
+  },
+  {
+    "old": ":not([open])>summary::after{content:\"+\";font-size:22px;color:var(--p)}",
+    "new": ":not([open])>summary:after{content:\"+\";font-size:22px;color:var(--p)}",
+    "why": "ใช้ :after แบบโคลอนเดียวตามมาตรฐาน CSS (0px diff)"
+  },
+  {
+    "old": "tr::before{content:\"\";flex:0 0 100%;order:1}",
+    "new": "tr:before{content:\"\";flex:0 0 100%;order:1}",
+    "why": "ใช้ :before แบบโคลอนเดียวตามมาตรฐาน CSS (0px diff)"
+  },
+  {
+    "old": ":is(.n,.d):not(:empty)::before{content:attr(t)\" \"}}",
+    "new": ":is(.n,.d):not(:empty):before{content:attr(t)\" \"}}",
+    "why": "ใช้ :before แบบโคลอนเดียวตามมาตรฐาน CSS (0px diff)"
+  },
+  {
+    "old": ".s{gap:0;border:1px solid var(--p);border-radius:4px;background:var(--t);\n&&>*{width:30px;height:30px;padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}\nbutton{color:var(--p)}}\nli,.y>a{display:grid;grid-template-columns:1fr auto;gap:4px 8px}\nli{margin-top:-12px;padding:10px 0;border-bottom-width:1px;\n>*{justify-self:start}\n>small,>.v{grid-column:1/-1}\n>.v{justify-self:stretch}\n&:has(.e){margin-inline:-14px;padding-inline:14px;background:#fdecec}}",
+    "new": ".s{gap:0;border:1px solid var(--p);border-radius:4px;background:var(--t);justify-self:start;\n&&>*{width:30px;height:30px;padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}\nbutton{color:var(--p)}}\nli,.y>a{display:grid;grid-template-columns:1fr auto;gap:4px 8px}\nli{margin-top:-12px;padding:10px 0;border-bottom-width:1px;\n>small,>.v{grid-column:1/-1}\n&:has(.e){margin-inline:-14px;padding:10px 14px;background:#fdecec}}",
+    "why": "ใน li มีเฉพาะ .s ที่ต้องการ justify-self:start ส่วน .v ใช้ค่าเริ่มต้น stretch ของ grid อยู่แล้ว จึงย้าย justify-self:start ไป .s แล้วตัด >* และ >.v ออก และย่อ padding-inline:14px เป็น padding:10px 14px (0px diff)"
+  },
+  {
+    "old": "nav{gap:2px;padding:5px 16px 0;box-shadow:inset 0 -1px var(--l)}\nnav a{padding:7px 13px 6px;border:solid #0000;border-width:1px 1px 0;color:var(--s)}\nnav [aria-current]{background:#fff;color:#111;border-color:var(--p) var(--l);border-top-width:2px;border-radius:4px 4px 0 0}",
+    "new": "nav{gap:2px;padding:5px 16px 0;box-shadow:inset 0 -1px var(--l);a{padding:7px 13px 6px;border:1px solid #0000;border-bottom:0;color:var(--s)}[aria-current]{background:#fff;color:#111;border-color:var(--p) var(--l);border-top-width:2px;border-radius:4px 4px 0 0}}",
+    "why": "รวมกฎ nav บนจอใหญ่ด้วย CSS nesting และย่อ border:solid #0000;border-width:1px 1px 0 เป็น border:1px solid #0000;border-bottom:0 (0px diff)"
+  },
+  {
+    "old": "button,.a,input,select,textarea{height:34px;padding:0 11px;border:1px solid #bfc4ca;border-radius:4px;background:#fff}",
+    "new": "button,.a,input,select,textarea{height:var(--h,34px);padding:0 11px;border:1px solid #bfc4ca;border-radius:4px;background:#fff}",
+    "why": "ชุด --h/--m: ใช้ตัวแปร --h สำหรับความสูง 40px บนมือถือแทนการประกาศ selector ยาวซ้ำใน @media(width<1000px) (0px diff)"
+  },
+  {
+    "old": ":is(header,article,td) :is(button,.a,select){width:auto;height:28px;padding:0 9px;font-size:12.5px}",
+    "new": ":is(header,article,td) :is(button,.a,select){width:auto;height:var(--h,28px);padding:0 9px;font-size:12.5px}",
+    "why": "ชุด --h/--m: ใช้ --h ในปุ่มขนาดย่อ (0px diff)"
+  },
+  {
+    "old": "label{place-items:center;height:32px;padding:0 10px;font-weight:500;cursor:pointer}",
+    "new": "label{place-items:center;height:var(--h,32px);padding:0 10px;font-weight:500;cursor:pointer}",
+    "why": "ชุด --h/--m: ใช้ --h ในป้ายกรอง .t label (0px diff)"
+  },
+  {
+    "old": "&&>*{width:30px;height:30px;padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}",
+    "new": "&&>*{width:var(--h,30px);height:var(--h,30px);padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}",
+    "why": "ชุด --h/--m: ใช้ --h สำหรับขนาดปุ่ม/ช่องสเต็ปเปอร์ .s (0px diff)"
+  },
+  {
+    "old": "main{display:grid;grid-template-columns:100%;gap:14px;align-items:start;margin:auto;padding:14px 14px 24px}",
+    "new": "main{display:grid;grid-template-columns:100%;gap:var(--m,14px);align-items:start;margin:auto;padding:14px 14px 24px}",
+    "why": "ชุด --h/--m: ใช้ --m สำหรับ gap ที่เปลี่ยนจาก 14px เป็น 10px บนมือถือ (0px diff)"
+  },
+  {
+    "old": ".h,.u{display:grid;gap:14px}",
+    "new": ".h,.u{display:grid;gap:var(--m,14px)}",
+    "why": "ชุด --h/--m: ใช้ --m ใน .h,.u (0px diff)"
+  },
+  {
+    "old": "@media(width<1000px){\nmain,.h,.u{gap:10px}\nmain{padding:10px 10px 80px}\nsection+aside{order:-2}\n.f{order:-1}\nbutton,.a,input,select,.t label,:is(header,article,td) :is(button,.a,select),.s.s>*{height:40px}\n.s.s>*{width:40px}",
+    "new": "@media(width<1000px){\n*{--h:40px;--m:10px}\nmain{padding:10px 10px 80px}\nsection+aside{order:-2}\n.f{order:-1}",
+    "why": "ชุด --h/--m: ตั้ง --h:40px;--m:10px ใน @media(width<1000px) แทนการประกาศ height:40px, width:40px และ gap:10px ซ้ำ (0px diff)"
+  },
+  {
+    "old": "button,.a{display:inline-grid;place-content:center;white-space:nowrap;cursor:pointer}\nbutton:hover,.a:hover{filter:brightness(.93)}\nbutton.e,.a.e{border-color:#eeb4b6;font-weight:600}",
+    "new": "button,.a{display:inline-grid;place-content:center;white-space:nowrap;cursor:pointer;&:hover{filter:brightness(.93)}&.e{border-color:#eeb4b6}}",
+    "why": "ชุดรวม font-weight:600 และ nesting: รวม button,.a กับ :hover และ .e ด้วย nesting แล้วตัด font-weight:600 ไปรวมกฎเดียว (0px diff)"
+  },
+  {
+    "old": "b,h2,h3,th,dd,em,label,i,.m,.r,.p,.x,.g{font-weight:600}",
+    "new": "b,h2,h3,th,dd,em,label,i,.m,.r,.p,.x,.g,small a,nav [aria-current],.s.s>*,button.e,.a.e{font-weight:600}",
+    "why": "ชุดรวม font-weight:600: รวม small a, nav [aria-current], .s.s>*, button.e, .a.e เข้ากฎเดียว (0px diff)"
+  },
+  {
+    "old": "small a{color:var(--p);font-weight:600}",
+    "new": "small a{color:var(--p)}",
+    "why": "ชุดรวม font-weight:600: ตัด font-weight:600 ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "nav [aria-current]{font-weight:600;i{color:var(--p);--b:var(--t)}}",
+    "new": "nav [aria-current] i{color:var(--p);--b:var(--t)}",
+    "why": "ชุดรวม font-weight:600: ตัด font-weight:600 ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "&&>*{width:var(--h,30px);height:var(--h,30px);padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}",
+    "new": "&&>*{width:var(--h,30px);height:var(--h,30px);padding:0;border:0;background:0;font-size:15px;text-align:center}",
+    "why": "ชุดรวม font-weight:600: ตัด font-weight:600 ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "small,label,th,h3,i{font-size:12.5px}\nsmall,label,th,h3,dt,i,.q,._{color:var(--s)}",
+    "new": "small,label,th,h3,i,article :is(span,code){font-size:12.5px;color:var(--s)}\ndt,.q,._{color:var(--s)}",
+    "why": "ชุดรวมข้อความย่อย 12.5px: รวม font-size:12.5px และ color:var(--s) ของกลุ่มข้อความย่อยกับ article span,code เข้าด้วยกัน (0px diff)"
+  },
+  {
+    "old": "article{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:14px 16px;\nh2{font-size:16px}\nspan,code{font-size:12.5px;color:var(--s)}\nem{color:var(--c,#111)}\n&:has(.s){--c:var(--p);border-color:var(--p)}\n&:has(i.e){background:var(--g);color:var(--s)}}",
+    "new": "article{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:14px 16px;h2{font-size:16px}em{color:var(--c,#111)}&:has(.s){--c:var(--p)}}",
+    "why": "ชุดรวม article: ย้าย span,code ไปกลุ่ม 12.5px, ย้าย &:has(.s) border-color ไปกลุ่ม border-color:var(--p) และย้าย &:has(i.e) ไปรวมกับ button:disabled (0px diff)"
+  },
+  {
+    "old": "h2{flex:1;font-size:15px}",
+    "new": "h2,u,#Rb,#tu #qq,.s.s>*{font-size:15px}\nh2,#l,div.v>.a,.i a{flex:1}",
+    "why": "ชุดรวม font-size:15px และ flex:1 ของหลายกฎเข้าด้วยกัน (0px diff)"
+  },
+  {
+    "old": "u{display:inline-block;width:22px;margin-right:8px;font-size:15px;text-align:center;background:var(--p);color:#fff;border-radius:3px}",
+    "new": "u,i{display:inline-block}\nu,.s.s>*,.i a{text-align:center}\nu{width:22px;margin-right:8px;border-radius:3px}",
+    "why": "ชุดรวม u: รวม display:inline-block กับ i, รวม text-align:center กับ .s.s>* และ .i a, และย้าย font-size:15px กับ background/color ไปกฎรวม (0px diff)"
+  },
+  {
+    "old": "#l,div.v>.a{flex:1}\n",
+    "new": "",
+    "why": "ชุดรวม flex:1: ลบกฎซ้ำที่ย้ายขึ้นไปรวมแล้ว (0px diff)"
+  },
+  {
+    "old": "#Rb{height:42px;font-size:15px}",
+    "new": "#Rb{height:42px}",
+    "why": "ชุดรวม font-size:15px: ตัด font-size:15px ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "#tu{display:flex;align-items:center;#qq{flex:1;height:44px;font-size:15px}}",
+    "new": "#tu #qq{flex:1;height:44px}",
+    "why": "ชุดรวม #tu: ย้าย font-size:15px ไปกฎรวม, ย้าย display:flex;align-items:center ไปกฎ flex และตั้ง gap:10px ร่วมกับ aside (0px diff)"
+  },
+  {
+    "old": "i{display:inline-block;min-width:0;max-width:100%;overflow:clip;text-overflow:ellipsis;padding:2px 7px;line-height:1.35;white-space:nowrap}",
+    "new": "i,input,select,.z{text-overflow:ellipsis}\ni,button,.a,nav,.t,th,td,header small{white-space:nowrap}\ni{min-width:0;max-width:100%;overflow:clip;padding:2px 7px;line-height:1.35}",
+    "why": "ชุดรวม text-overflow:ellipsis และ white-space:nowrap ของทุกกฎเข้าด้วยกัน และตัด display:inline-block ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "button,.a{display:inline-grid;place-content:center;white-space:nowrap;cursor:pointer;&:hover{filter:brightness(.93)}&.e{border-color:#eeb4b6}}",
+    "new": "button,.a{display:inline-grid;place-content:center;cursor:pointer;&:hover{filter:brightness(.93)}&.e{border-color:#eeb4b6}}",
+    "why": "ชุดรวม white-space:nowrap: ตัด white-space:nowrap ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "button,.a,input,select,textarea{height:var(--h,34px);padding:0 11px;border:1px solid #bfc4ca;border-radius:4px;background:#fff}",
+    "new": "button,.a,input,select,textarea,section,details,article,dialog,.s,.j,dialog dl,p+dl,.v+dl,.y>a{background:#fff;border-width:1px;border-radius:4px}\nbutton,.a,input,select,textarea{height:var(--h,34px);padding:0 11px;border-color:#bfc4ca}",
+    "why": "ชุดรวมกล่องขอบมน 4px: รวม background:#fff;border-width:1px;border-radius:4px ของปุ่ม/ช่องกรอก/การ์ด/กล่องรองทั้งหมดเข้ากฎเดียว (0px diff)"
+  },
+  {
+    "old": "section,details,article,dialog{background:#fff;border-width:1px;border-radius:4px}\nsection{overflow:auto}",
+    "new": "section,nav,.t{overflow:auto}",
+    "why": "ชุดรวมกล่องขอบมน 4px และ overflow:auto: ย้าย background/border/radius ไปกฎรวม และรวม overflow:auto กับ nav,.t (overflow-x:auto คำนวณเป็น overflow:auto ตามมาตรฐาน CSS; 0px diff)"
+  },
+  {
+    "old": ".g{color:var(--p);border-color:var(--p)}\n.p,.x{background:var(--p);border-color:#0000;color:#fff}\n.x{background:#a41c20}\n.q{border-color:#0000;background:0}",
+    "new": "u,.p,.x,.i [aria-current]{background:var(--p);color:#fff}\n.p,.x,.q{border-color:#0000}\n.x{background:#a41c20}",
+    "why": "ชุดรวมสีหลักและขอบใส: รวม background:var(--p);color:#fff ของ u,.p,.x,.i [aria-current] และรวม border-color:#0000 ของ .p,.x,.q (ย้าย .g และ .q background:0 ไปกฎรวมด้านล่าง; 0px diff)"
+  },
+  {
+    "old": "input,select,textarea{width:100%;text-overflow:ellipsis;font-size:14px;font-weight:400;color:#111}",
+    "new": "input,select,textarea{width:100%;font-size:14px;font-weight:400;color:#111}",
+    "why": "ชุดรวม text-overflow:ellipsis: ตัดที่ย้ายไปแล้ว (textarea ขึ้นบรรทัดใหม่อยู่แล้วไม่ใช้ ellipsis; 0px diff)"
+  },
+  {
+    "old": "[readonly]{background:var(--g)}\n",
+    "new": "",
+    "why": "ชุดรวม background:var(--g): ย้าย [readonly] ไปรวมด้านล่าง (0px diff)"
+  },
+  {
+    "old": "button:disabled{background:var(--g);color:var(--s);border-color:var(--l)}",
+    "new": "button:disabled,article:has(.e){background:var(--g);color:var(--s);border-color:var(--l)}",
+    "why": "ชุดรวม article: รวม article:has(i.e) (มี .e เฉพาะป้ายสินค้าหมดใน article) เข้ากับ button:disabled (0px diff)"
+  },
+  {
+    "old": "small a{color:var(--p)}",
+    "new": ".g,small a,.s button{color:var(--p)}",
+    "why": "ชุดรวมสีหลัก: รวม color:var(--p) ของ .g, small a และ .s button ไว้หลัง button:disabled เพื่อคงลำดับ specificity เดิมทุกตัว (0px diff)"
+  },
+  {
+    "old": ".g,small a,.s button{color:var(--p)}",
+    "new": ".g,small a,.s button{color:var(--p)}\n.g,article:has(.s),.s{border-color:var(--p)}",
+    "why": "ชุดรวมสีหลัก: รวม border-color:var(--p) ของ .g, article:has(.s) และ .s เข้าด้วยกัน (0px diff)"
+  },
+  {
+    "old": "[type=number]{text-align:right;appearance:textfield}",
+    "new": "[type=number]{appearance:textfield}",
+    "why": "ชุดรวม text-align:right: ย้ายไปรวมกับ dd,.n,.r (0px diff)"
+  },
+  {
+    "old": "form,.c{display:grid;gap:12px 10px}\n.c,dialog form{padding:14px}\nlabel{display:grid;gap:4px}",
+    "new": "form,.c,label,main,aside,dl,.h,.u,article,li,.y>a{display:grid}\nform,.c{gap:12px 10px}\n.c,dialog form{padding:14px}\nlabel{gap:4px}",
+    "why": "ชุดรวม display:grid ของทุก container 8 จุดเข้ากฎเดียว (0px diff)"
+  },
+  {
+    "old": "form>:not(label),.j,:has(>select,>[list]),.f,main>p{grid-column:1/-1}",
+    "new": "form>:not(label),.j,:has(>select,>[list]),.f,main>p,li>small,li>.v{grid-column:1/-1}",
+    "why": "ชุดรวม grid-column:1/-1: รวม li>small,li>.v เข้ากฎเดียว (0px diff)"
+  },
+  {
+    "old": "header,summary,footer,nav,.t,.v,.j,.s{display:flex;align-items:center;gap:8px}",
+    "new": "header,summary,footer,nav,.t,.v,.j,.s,td form,#tu{display:flex;align-items:center;gap:8px}",
+    "why": "ชุดรวม display:flex: รวม td form และ #tu เข้ากฎ flex;align-items:center (0px diff)"
+  },
+  {
+    "old": "h3{border-bottom-width:1px;padding-bottom:3px}\n",
+    "new": "",
+    "why": "ชุดรวม padding/border-width: ย้าย h3 ไปรวมกับ header,summary,footer,.t,li และตั้ง padding:0 0 3px ตามหลัง (0px diff)"
+  },
+  {
+    "old": "header,summary{padding:10px 14px;border-bottom-width:1px}\nfooter{padding:10px 14px;background:var(--g);border-top-width:1px;justify-content:end}",
+    "new": "h3,header,summary,footer,.t,li{padding:10px 14px;border-width:0 0 1px}\nh3{padding:0 0 3px}\nfooter,td,section tr{border-width:1px 0 0}\nfooter{justify-content:end}",
+    "why": "ชุดรวม padding/border-width: รวม padding:10px 14px และ border-width:0 0 1px ของ h3,header,summary,footer,.t,li และรวม border-width:1px 0 0 ของ footer,td,section tr (จอคอม tr เป็น table-row แบบ border-collapse:separate จึงละเว้น border ตามมาตรฐาน และมือถือเป็น flex จึงได้เส้นบนเหมือนเดิม; design/review-agy.md ข้อ 7; 0px diff)"
+  },
+  {
+    "old": "body>header{position:sticky;top:0;z-index:2;height:48px;padding:0 16px;background:#fff;small{display:inline;margin-left:12px;white-space:nowrap}}",
+    "new": "body>header,aside,#R{position:sticky}\nbody>header,.t,#R,a.i{background:#fff}\nbody>header{top:0;z-index:2;height:48px;padding:0 16px;small{display:inline;margin-left:12px}}",
+    "why": "ชุดรวม sticky และพื้นขาว: รวม position:sticky ของ body>header,aside,#R (aside/#R บนมือถือไม่มี top/bottom จึงไม่กระทบ), รวม background:#fff ของ body>header,.t,#R,a.i, และตัด white-space:nowrap ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "nav,.t{background:var(--g);overflow-x:auto;white-space:nowrap}",
+    "new": "[readonly],footer,nav,th,section tr:hover{background:var(--g)}",
+    "why": "ชุดรวม background:var(--g): รวม [readonly],footer,nav,th,section tr:hover เข้ากฎเดียว (วางก่อน section tr:has([aria-current]) เพื่อคงลำดับชนะ; 0px diff)"
+  },
+  {
+    "old": "nav [aria-current] i{color:var(--p);--b:var(--t)}\n.t{gap:6px;padding:10px 16px;background:#fff;border-bottom-width:1px;--b:#fff;\n>*{flex:none;width:auto;max-width:100%}\n.p{order:1}\nlabel{place-items:center;height:var(--h,32px);padding:0 10px;font-weight:500;cursor:pointer}\n:has(:checked){font-weight:600;border:1px solid}\n._:has(:checked){color:var(--p);--b:var(--t)}\n:has(:focus-visible){outline:2px solid var(--p)}\nselect,#qq{flex:0 360px;min-width:0}\n#qq{margin-left:auto}}",
+    "new": "nav [aria-current] i,.t ._:has(:checked){color:var(--p);--b:var(--t)}\n.t{gap:6px;padding:10px 16px;--b:#fff;>*{flex:none;width:auto;max-width:100%}.p{order:1}label{place-items:center;height:var(--h,32px);padding:0 10px;font-weight:500;cursor:pointer}:has(:checked){font-weight:600;border:1px solid}:has(:focus-visible){outline:2px solid var(--p)}select,#qq{flex:0 360px;min-width:0}}\n.t #qq,.j input{margin-left:auto}",
+    "why": "ชุดรวม .t: รวม color:var(--p);--b:var(--t) ของ nav [aria-current] i และ .t ._:has(:checked), รวม margin-left:auto ของ .t #qq และ .j input, และตัด background/border-bottom-width ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "main{display:grid;grid-template-columns:100%;gap:var(--m,14px);align-items:start;margin:auto;padding:14px 14px 24px}\naside{display:grid;grid-template-columns:100%;gap:10px}",
+    "new": "main,aside{grid-template-columns:100%}\nmain,.h,.u{gap:var(--m,14px)}\nmain{align-items:start;margin:auto;padding:14px 14px 24px}\naside,#tu{gap:10px}",
+    "why": "ชุดรวม display:grid/gap: รวม grid-template-columns:100% ของ main,aside, รวม gap:var(--m,14px) ของ main,.h,.u, และรวม gap:10px ของ aside,#tu (0px diff)"
+  },
+  {
+    "old": ".j,dialog dl,p+dl,.v+dl{padding:9px 11px;border-width:1px;border-radius:4px;background:var(--g)}\n.j input{width:18px;height:18px;margin-left:auto;accent-color:var(--p)}",
+    "new": ".j,dialog dl,p+dl,.v+dl,.y>a{padding:9px 11px;background:var(--g)}\n.q,.y>a,.s.s>*{background:0}\n.j input{width:18px;height:18px;accent-color:var(--p)}",
+    "why": "ชุดรวมกล่องรอง: รวม .y>a เข้ากับ .j,dialog dl,p+dl,.v+dl, ตัด border-width/radius ที่ย้ายไปแล้ว, รวม background:0 ของ .q,.y>a,.s.s>*, และตัด margin-left:auto ที่ย้ายไปแล้ว (design/review-agy.md ข้อ 7; 0px diff)"
+  },
+  {
+    "old": "dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px}\ndd,.n,.r{text-align:right}",
+    "new": "dl{grid-template-columns:auto 1fr;gap:5px 10px}\ndd,.n,.r,[type=number]{text-align:right}",
+    "why": "ชุดรวม display:grid และ text-align:right: ตัด display:grid ที่ย้ายไปแล้ว และรวม text-align:right ของ [type=number] (0px diff)"
+  },
+  {
+    "old": "th,td{height:36px;padding:4px clamp(5px,1.2vw - 7px,10px);text-align:left;white-space:nowrap;overflow-wrap:break-word;border-top-width:1px}\nth{height:32px;border:0;background:var(--g)}\ntd.y{white-space:normal}\n.c td:not(.m,.r){white-space:normal;overflow-wrap:anywhere}",
+    "new": "th,td{height:36px;padding:4px clamp(5px,1.2vw - 7px,10px);text-align:left;overflow-wrap:break-word}\nth{height:32px}\ntd.y,.c td:not(.m,.r){white-space:normal}\n.c td:not(.m,.r){overflow-wrap:anywhere}",
+    "why": "ชุดรวมตาราง: ตัด white-space:nowrap/border-top-width/background ที่ย้ายไปกฎรวมแล้ว (th มี border:0 จาก * อยู่แล้ว) และรวม white-space:normal ของ td.y กับ .c td:not(.m,.r) (0px diff)"
+  },
+  {
+    "old": "section{tr{position:relative}\ntd>a:after{content:\"\";position:absolute;inset:0}\ntr:hover{background:var(--g)}\ntr:has([aria-current]){background:var(--t);box-shadow:inset 3px 0 var(--p)}}\ntd form{display:flex;gap:6px}\n.h,.u{display:grid;gap:var(--m,14px)}",
+    "new": "section{tr{position:relative}td>a:after{content:\"\";position:absolute;inset:0}tr:has([aria-current]){background:var(--t);box-shadow:inset 3px 0 var(--p)}}\ntd form{gap:6px}",
+    "why": "ชุดรวม section/grid/flex: ตัด tr:hover, display:flex บน td form และ .h,.u ที่ย้ายไปกฎรวมแล้ว (0px diff)"
+  },
+  {
+    "old": "article{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:14px 16px;h2{font-size:16px}em{color:var(--c,#111)}&:has(.s){--c:var(--p)}}\n.s{gap:0;border:1px solid var(--p);border-radius:4px;background:var(--t);justify-self:start;\n&&>*{width:var(--h,30px);height:var(--h,30px);padding:0;border:0;background:0;font-size:15px;text-align:center}\nbutton{color:var(--p)}}",
+    "new": "article{grid-template-rows:auto 1fr;gap:8px;padding:14px 16px;h2{font-size:16px}em{color:var(--c,#111)}&:has(.s){--c:var(--p)}}\n.s{gap:0;background:var(--t);justify-self:start;&&>*{width:var(--h,30px);height:var(--h,30px);padding:0;border:0}}",
+    "why": "ชุดรวม article/.s: ตัด display:grid ของ article และ border/radius/color/font-size/text-align/background ของ .s ที่ย้ายไปกฎรวมแล้ว (0px diff)"
+  },
+  {
+    "old": "li,.y>a{display:grid;grid-template-columns:1fr auto;gap:4px 8px}\nli{margin-top:-12px;padding:10px 0;border-bottom-width:1px;\n>small,>.v{grid-column:1/-1}\n&:has(.e){margin-inline:-14px;padding:10px 14px;background:#fdecec}}\n.y>a>:nth-child(2n),li>.q,li>b+b{justify-self:end}\n.y>a{padding:9px 11px;border-width:1px;border-radius:4px}",
+    "new": "li,.y>a{grid-template-columns:1fr auto;gap:4px 8px}\nli{margin-top:-12px;padding:10px 0;&:has(.e){margin-inline:-14px;padding:10px 14px;background:#fdecec}}\n.y>a>:nth-child(2n),li>.q,li>b+b{justify-self:end}",
+    "why": "ชุดรวม li/.y>a: ตัด display:grid, border-bottom-width, >small,>.v และ .y>a ซ้ำที่ย้ายไปกฎรวมแล้ว (0px diff)"
+  },
+  {
+    "old": ".z{max-width:18vw;overflow:hidden;text-overflow:ellipsis}",
+    "new": ".z{max-width:18vw;overflow:hidden}",
+    "why": "ชุดรวม text-overflow:ellipsis: ตัดที่ย้ายไปแล้ว (ไม่มีผลบนมือถือเพราะ overflow:visible; 0px diff)"
+  },
+  {
+    "old": "aside{position:sticky;top:60px;max-height:calc(100vh - 70px);overflow:auto}\n#R{position:sticky;bottom:0;margin:0 -14px;padding:4px 14px 0;background:#fff}",
+    "new": "aside{top:60px;max-height:calc(100vh - 70px);overflow:auto}\n#R{bottom:0;margin:0 -14px;padding:4px 14px 0}",
+    "why": "ชุดรวม sticky และพื้นขาว: ตัด position:sticky และ background:#fff ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "body>header{padding:0 10px}\na+small,.cart>.u,.shop>aside,.cart~a,.t>b{display:none}\nbody>header:has(i){gap:4px;h2{font-size:13px;white-space:nowrap}small{margin-left:5px}i{font-size:11.5px}}\nnav,.t{gap:6px;padding:6px 10px}\nnav a{padding:0 13px;border-width:1px;border-radius:4px;background:#fff;line-height:38px}\nnav [aria-current]{border-color:var(--p);background:var(--t);color:var(--p)}\nnav.i{a{flex:1;text-align:center}[aria-current]{background:var(--p);color:#fff}}\na.i{position:fixed;inset:auto 0 0;padding:8px 10px;background:#fff;border-top:2px solid var(--p)}",
+    "new": "body>header{padding:0 10px;&:has(i){gap:4px;h2{font-size:13px;white-space:nowrap}small{margin-left:5px}i{font-size:11.5px}}}\na+small,.cart>.u,.shop>aside,.cart~a,.t>b,section thead{display:none}\nnav,.t{gap:6px;padding:6px 10px}\nnav{a{padding:0 13px;border-width:1px;border-radius:4px;background:#fff;line-height:38px}[aria-current]{border-color:var(--p);background:var(--t);color:var(--p)}}\na.i{position:fixed;inset:auto 0 0;padding:8px 10px;border-top:2px solid var(--p)}",
+    "why": "ชุดรวมมือถือ: ซ้อน body>header:has(i) และ nav ด้วย nesting, รวม section thead เข้า display:none, ตัด nav.i ที่ย้ายไปกฎรวม (specificity .i [aria-current] ชนะ nav [aria-current] และ .i ซ่อนบนจอคอมอยู่แล้ว), และตัด background:#fff ของ a.i ที่ย้ายไปแล้ว (0px diff)"
+  },
+  {
+    "old": "section{header{flex-wrap:wrap}\nh2{flex-basis:100%}\ntable,tbody{display:block}\nthead{display:none}\ntr{display:flex;flex-wrap:wrap;gap:2px 9px;padding:9px 12px;border-top-width:1px}\ntr:before{content:\"\";flex:0 0 100%;order:1}\ntd{order:2;height:auto;padding:0;border:0;font-size:12.5px;white-space:normal;color:var(--s)}\ntd:is(.m,.r,:has(b,i)){order:0;font-size:14px;color:#111}\n.r,td.n:has(b){margin-left:auto}\ntd.y:has(i),td:has(form){flex:0 0 100%}\ntd form{margin-top:4px}\n:is(.n,.d):not(:empty):before{content:attr(t)\" \"}}",
+    "new": "section{header,tr{flex-wrap:wrap}h2,tr:before,.y:has(i),:has(>form){flex:0 0 100%}table,tbody{display:block}tr{display:flex;gap:2px 9px;padding:9px 12px}tr:before{content:\"\"}td{order:1;height:auto;padding:0;border:0;font-size:12.5px;white-space:normal;color:var(--s)}td:is(.m,.r,:has(b,i)){order:-1;font-size:14px;color:#111}.r,.n:has(b){margin-left:auto}form{margin-top:4px}:is(.n,.d):not(:empty):before{content:attr(t)\" \"}}",
+    "why": "ชุดรวม section มือถือ: รวม flex-wrap:wrap ของ header,tr, รวม flex:0 0 100% ของ h2/tr:before/.y:has(i)/:has(>form), เลื่อน order จาก 0/1/2 เป็น -1/0/1 เพื่อตัด order:1 บน tr:before, ตัด thead และ border-top-width ที่ย้ายไปแล้ว, และย่อ td.n:has(b), td.y:has(i), td:has(form), td form (0px diff)"
+  },
+  {
+    "old": "*{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit;text-decoration:none;border:0 solid var(--l)}\nbody{font:14px/1.5 Noto Sans Thai,system-ui;overflow-wrap:anywhere;text-wrap:pretty;font-variant-numeric:tabular-nums;background:#f6f7f7;color:#111;--p:#0f6b5f;--l:#dcdfe2;--g:#f1f2f3;--s:#4a5056;--t:#eaf4f2}",
+    "new": "*{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit;text-decoration:none;border:0 solid #dcdfe2}\nbody{font:14px/1.5 Noto Sans Thai,system-ui;overflow-wrap:anywhere;text-wrap:pretty;font-variant-numeric:tabular-nums;background:#f6f7f7;color:#111}",
+    "why": "ชุดแทนตัวแปรสีคงที่ (--p:#0f6b5f --l:#dcdfe2 --g:#f1f2f3 --s:#4a5056 --t:#eaf4f2): var(--x) ยาว 8 ไบต์ แต่ #xxxxxx ยาว 7 ไบต์ ตัดการประกาศบน body และแทน var(--l) ใน * (0px diff)"
+  },
+  {
+    "old": "small,label,th,h3,i,article :is(span,code){font-size:12.5px;color:var(--s)}\ndt,.q,._{color:var(--s)}",
+    "new": "small,label,th,h3,i,article :is(span,code){font-size:12.5px;color:#4a5056}\ndt,.q,._{color:#4a5056}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--s) ด้วย #4a5056 (0px diff)"
+  },
+  {
+    "old": ":focus-visible{outline:2px solid var(--p);outline-offset:1px}",
+    "new": ":focus-visible{outline:2px solid #0f6b5f;outline-offset:1px}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p) ด้วย #0f6b5f (0px diff)"
+  },
+  {
+    "old": "u,.p,.x,.i [aria-current]{background:var(--p);color:#fff}",
+    "new": "u,.p,.x,.i [aria-current]{background:#0f6b5f;color:#fff}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p) ด้วย #0f6b5f (0px diff)"
+  },
+  {
+    "old": "button:disabled,article:has(.e){background:var(--g);color:var(--s);border-color:var(--l)}",
+    "new": "button:disabled,article:has(.e){background:#f1f2f3;color:#4a5056;border-color:#dcdfe2}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--g)/--s/--l ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": ".g,small a,.s button{color:var(--p)}\n.g,article:has(.s),.s{border-color:var(--p)}",
+    "new": ".g,small a,.s button{color:#0f6b5f}\n.g,article:has(.s),.s{border-color:#0f6b5f}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p) ด้วย #0f6b5f (0px diff)"
+  },
+  {
+    "old": "[readonly],footer,nav,th,section tr:hover{background:var(--g)}",
+    "new": "[readonly],footer,nav,th,section tr:hover{background:#f1f2f3}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--g) ด้วย #f1f2f3 (0px diff)"
+  },
+  {
+    "old": "nav [aria-current] i,.t ._:has(:checked){color:var(--p);--b:var(--t)}\n.t{gap:6px;padding:10px 16px;--b:#fff;>*{flex:none;width:auto;max-width:100%}.p{order:1}label{place-items:center;height:var(--h,32px);padding:0 10px;font-weight:500;cursor:pointer}:has(:checked){font-weight:600;border:1px solid}:has(:focus-visible){outline:2px solid var(--p)}select,#qq{flex:0 360px;min-width:0}}",
+    "new": "nav [aria-current] i,.t ._:has(:checked){color:#0f6b5f;--b:#eaf4f2}\n.t{gap:6px;padding:10px 16px;--b:#fff;>*{flex:none;width:auto;max-width:100%}.p{order:1}label{place-items:center;height:var(--h,32px);padding:0 10px;font-weight:500;cursor:pointer}:has(:checked){font-weight:600;border:1px solid}:has(:focus-visible){outline:2px solid #0f6b5f}select,#qq{flex:0 360px;min-width:0}}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p)/--t ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": ".j,dialog dl,p+dl,.v+dl,.y>a{padding:9px 11px;background:var(--g)}\n.q,.y>a,.s.s>*{background:0}\n.j input{width:18px;height:18px;accent-color:var(--p)}",
+    "new": ".j,dialog dl,p+dl,.v+dl,.y>a{padding:9px 11px;background:#f1f2f3}\n.q,.y>a,.s.s>*{background:0}\n.j input{width:18px;height:18px;accent-color:#0f6b5f}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--g)/--p ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": ">:nth-child(3){--c:var(--p);border-left:3px solid var(--p)}}",
+    "new": ">:nth-child(3){--c:#0f6b5f;border-left:3px solid #0f6b5f}}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p) ด้วย #0f6b5f (0px diff)"
+  },
+  {
+    "old": "tr:has([aria-current]){background:var(--t);box-shadow:inset 3px 0 var(--p)}}",
+    "new": "tr:has([aria-current]){background:#eaf4f2;box-shadow:inset 3px 0 #0f6b5f}}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--t)/--p ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": "&:has(.s){--c:var(--p)}}\n.s{gap:0;background:var(--t);",
+    "new": "&:has(.s){--c:#0f6b5f}}\n.s{gap:0;background:#eaf4f2;",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p)/--t ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": ".h>a:first-child{background:var(--t);border:2px solid var(--p)}\n.l{max-width:416px;margin-top:30px;\ndetails{border-top:3px solid var(--p)}",
+    "new": ".h>a:first-child{background:#eaf4f2;border:2px solid #0f6b5f}\n.l{max-width:416px;margin-top:30px;\ndetails{border-top:3px solid #0f6b5f}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--t)/--p ด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": ":not([open])>summary:after{content:\"+\";font-size:22px;color:var(--p)}",
+    "new": ":not([open])>summary:after{content:\"+\";font-size:22px;color:#0f6b5f}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p) ด้วย #0f6b5f (0px diff)"
+  },
+  {
+    "old": "nav{gap:2px;padding:5px 16px 0;box-shadow:inset 0 -1px var(--l);a{padding:7px 13px 6px;border:1px solid #0000;border-bottom:0;color:var(--s)}[aria-current]{background:#fff;color:#111;border-color:var(--p) var(--l);border-top-width:2px;border-radius:4px 4px 0 0}}",
+    "new": "nav{gap:2px;padding:5px 16px 0;box-shadow:inset 0 -1px #dcdfe2;a{padding:7px 13px 6px;border:1px solid #0000;border-bottom:0;color:#4a5056}[aria-current]{background:#fff;color:#111;border-color:#0f6b5f #dcdfe2;border-top-width:2px;border-radius:4px 4px 0 0}}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--l)/--s/--p ใน nav จอคอมด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": "[aria-current]{border-color:var(--p);background:var(--t);color:var(--p)}}\na.i{position:fixed;inset:auto 0 0;padding:8px 10px;border-top:2px solid var(--p)}",
+    "new": "[aria-current]{border-color:#0f6b5f;background:#eaf4f2;color:#0f6b5f}}\na.i{position:fixed;inset:auto 0 0;padding:8px 10px;border-top:2px solid #0f6b5f}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--p)/--t ใน nav และ a.i มือถือด้วยโค้ดสีตรง (0px diff)"
+  },
+  {
+    "old": "td{order:1;height:auto;padding:0;border:0;font-size:12.5px;white-space:normal;color:var(--s)}",
+    "new": "td{order:1;height:auto;padding:0;border:0;font-size:12.5px;white-space:normal;color:#4a5056}",
+    "why": "ชุดแทนตัวแปรสีคงที่: แทน var(--s) ใน section td มือถือด้วย #4a5056 (0px diff)"
+  },
+  {
+    "old": ":focus-visible{outline:2px solid #0f6b5f;outline-offset:1px}",
+    "new": ":focus-visible,.t :has(:focus-visible){outline:2px solid #0f6b5f;outline-offset:1px}",
+    "why": "รวมเส้นโฟกัส .t :has(:focus-visible) เข้ากับ :focus-visible (เพิ่ม outline-offset:1px ให้ปุ่มกรองเฉพาะตอนโฟกัสคีย์บอร์ด ต่าง 1px; ไปด้วยกันกับข้อถัดไป)"
+  },
+  {
+    "old": ":has(:focus-visible){outline:2px solid #0f6b5f}",
+    "new": "",
+    "why": "ตัดกฎเส้นโฟกัสซ้ำใน .t หลังรวมเข้า :focus-visible แล้ว (ไปด้วยกันกับข้อก่อนหน้า)"
+  },
+  {
+    "old": ".v{justify-content:space-between;flex-wrap:wrap;min-height:23px;",
+    "new": ".v{justify-content:space-between;flex-wrap:wrap;",
+    "why": "ตัด min-height:23px ใน .v ตาม design/review-agy.md ข้อ 10 (การ์ดหน้าร้านที่ไม่มีป้ายสถานะอาจมีแถวบนเตี้ยลง ~4px ถอดออกเดี่ยวได้ถ้าเทียบภาพไม่ผ่าน)"
+  },
+  {
+    "old": "i{min-width:0;max-width:100%;overflow:clip;padding:2px 7px;line-height:1.35}",
+    "new": "i{min-width:0;max-width:100%;overflow:clip;padding:2px 7px}",
+    "why": "ตัด line-height:1.35 ใน i ตาม design/review-agy.md ข้อ 11 ให้สืบทอด 1.5 จาก body (ป้ายสูงขึ้น ~1.8px ถอดออกเดี่ยวได้ถ้าเทียบภาพไม่ผ่าน)"
+  },
+  {
+    "old": "nav i{margin-left:4px;padding:1px 5px}",
+    "new": "nav i{margin-left:4px}",
+    "why": "ตัด padding:1px 5px ใน nav i ตาม design/review-agy.md ข้อ 11 ให้ใช้ padding 2px 7px เดียวกับ i ทั่วไป (ป้ายตัวเลขในแท็บสูงขึ้น ~2px ถอดออกเดี่ยวได้ถ้าเทียบภาพไม่ผ่าน)"
+  }
+]

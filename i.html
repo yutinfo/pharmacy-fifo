@@ -1,337 +1,144 @@
-<!DOCTYPE html><html lang=th><meta charset=utf-8><meta name=viewport content=width=device-width><title>ร้านขายยา</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit;text-decoration:none;border:0 solid var(--l)}
-body{font:14px/1.5 Noto Sans Thai,system-ui;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#f6f7f7;color:#111;--p:#0f6b5f;--l:#dcdfe2;--g:#f1f2f3;--s:#4a5056;--t:#eaf4f2}
-[hidden]{display:none!important}
-b,h2,h3,th,dd,em,label,i,.m,.r,.p,.x,.g{font-weight:600}
-small,label,th,h3,i{font-size:12.5px}
-small,label,th,h3,dt,i,.q,._{color:var(--s)}
-h2{flex:1;font-size:15px}
-h3{border-bottom-width:1px;padding-bottom:3px}
-em{font-size:22px;line-height:1.3}
-small{display:block;font-weight:400}
-code,td.m{font-family:ui-monospace,monospace;font-size:.93em}
-u{display:inline-block;width:22px;margin-right:8px;font-size:15px;text-align:center;background:var(--p);color:#fff;border-radius:3px}
-:focus-visible{outline:2px solid var(--p);outline-offset:1px}
-.o{color:#0e5c48;--b:#e8f4f0}.w{color:#854607;--b:#fdf3e1}.e{color:#a41c20;--b:#fdecec}
-i,p,.t label{border:1px solid color-mix(in srgb,currentColor 28%,#0000);border-radius:3px;background:var(--b,#efeff1)}
-i{display:inline-block;min-width:0;max-width:100%;overflow:clip;text-overflow:ellipsis;padding:2px 7px;line-height:1.35;white-space:nowrap}
-td i{margin:1px 4px 1px 0}
-p{padding:10px 12px;border-left:3px solid}
-button,.a,input,select,textarea{height:34px;padding:0 11px;border:1px solid #bfc4ca;border-radius:4px;background:#fff}
-button,.a{display:inline-grid;place-content:center;white-space:nowrap;cursor:pointer}
-button:hover,.a:hover{filter:brightness(.93)}
-button.e,.a.e{border-color:#eeb4b6;font-weight:600}
-.g{color:var(--p);border-color:var(--p)}
-.p,.x{background:var(--p);border-color:#0000;color:#fff}
-.x{background:#a41c20}
-.q{border-color:#0000;background:0}
-:disabled,[inert]{opacity:.5;cursor:default}
-button:disabled{background:var(--g);color:var(--s);border-color:var(--l)}
-input,select,textarea{width:100%;text-overflow:ellipsis;font-size:14px;font-weight:400;color:#111}
-textarea{height:72px;padding:6px 11px}
-[readonly]{background:var(--g)}
-[type=number]{text-align:right;appearance:textfield}
-::-webkit-inner-spin-button{appearance:none}
-[type=radio]{position:absolute;width:0;opacity:0}
-form,.c{display:grid;gap:12px 10px}
-.c,dialog form{padding:14px}
-label{display:grid;gap:4px}
-[name=c],[name=t]{grid-template-columns:1fr 1fr}
-form>:not(label),.j,label:has(select,[list]),.f,main>p{grid-column:1/-1}
-main>p{order:-3}
-header,summary,footer,nav,.t,.v,.j,.s{display:flex;align-items:center;gap:8px}
-section,details,article,dialog{background:#fff;border-width:1px;border-radius:4px}
-section{overflow:auto}
-header,summary{padding:10px 14px;border-bottom-width:1px}
-footer{padding:10px 14px;background:var(--g);border-top-width:1px;justify-content:end}
-footer>form,aside .v>.a{flex:1}
-body>header{position:sticky;top:0;z-index:2;height:48px;padding:0 16px;background:#fff;small{display:inline;margin-left:12px;white-space:nowrap}}
-a+small{border-left-width:1px;padding-left:10px}
-header small a{color:var(--p);font-weight:600}
-:is(header,article,td) :is(button,.a,select){width:auto;height:28px;padding:0 9px;font-size:12.5px}
-nav,.t{background:var(--g);overflow-x:auto;white-space:nowrap}
-nav i{margin-left:4px;padding:1px 5px}
-nav [aria-current]{font-weight:600;i{color:var(--p);--b:var(--t)}}
-.t{gap:6px;padding:10px 16px;background:#fff;border-bottom-width:1px;
->*{flex:none;width:auto;max-width:100%}
-.p{order:1}
-label{align-content:center;height:32px;padding:0 10px;font-weight:500;background:var(--b);cursor:pointer}
-label:has(:checked){font-weight:600;border-color:currentColor}
-._:has(:checked){color:var(--p);background:var(--t)}
-label:has(:focus-visible){outline:2px solid var(--p)}
-select,[type=search]{flex:0 1 360px;min-width:0}
-[type=search]{margin-left:auto}}
-main{display:grid;grid-template-columns:100%;gap:14px;align-items:start;margin:auto;padding:14px 14px 24px}
-aside{display:grid;grid-template-columns:100%;gap:10px}
-[name=R] button{height:42px;font-size:15px}
-.j,dialog dl,p+dl,.v+dl{padding:9px 11px;border-width:1px;border-radius:4px;background:var(--g)}
-.j input{width:18px;height:18px;margin-left:auto;accent-color:var(--p)}
-.v{justify-content:space-between;flex-wrap:wrap;min-height:23px;
->article{flex:1 160px;align-self:stretch}
->:nth-child(3){--c:var(--p);border-left:3px solid var(--p)}}
-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px}
-dd,.n,.r{text-align:right}
-table{width:100%;border-spacing:0;font-size:clamp(12.5px,.95vw,13.5px)}
-th,td{height:36px;padding:4px clamp(5px,1.2vw - 7px,10px);text-align:left;white-space:nowrap;overflow-wrap:break-word;border-top-width:1px}
-th{height:32px;border:0;background:var(--g)}
-td.y{white-space:normal}
-.c td:is(.y,._,.n){white-space:normal;overflow-wrap:anywhere}
-.c .n{min-width:70px}
-section{tr{position:relative}
-td>a::after{content:"";position:absolute;inset:0}
-tr:hover{background:var(--g)}
-tr:has([aria-current]){background:var(--t);box-shadow:inset 3px 0 var(--p)}}
-td form{display:flex;gap:6px}
-.h,.u{display:grid;gap:14px}
-.h{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.u form{display:flex;align-items:center;input{flex:1;height:44px;font-size:15px}}
-article{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:14px 16px;
-h2{font-size:16px}
-span,code{font-size:12.5px;color:var(--s)}
-em{color:var(--c,#111)}
-&:has(.s){--c:var(--p);border-color:var(--p)}
-&:has(i.e){background:var(--g);color:var(--s)}}
-.s{gap:0;border:1px solid var(--p);border-radius:4px;background:var(--t);
-&&>*{width:30px;height:30px;padding:0;border:0;background:0;font-size:15px;font-weight:600;text-align:center}
-button{color:var(--p)}}
-li,.y>a{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
-li{margin-top:-12px;padding:10px 0;border-bottom-width:1px;
->*{justify-self:start}
->small,>.v{grid-column:1/-1}
->.v{justify-self:stretch}
-&:has(.e){margin-inline:-14px;padding-inline:14px;background:#fdecec}}
-.y>a>:nth-child(2n),li>.q,li>b+b{justify-self:end}
-.y>a{padding:9px 11px;border-width:1px;border-radius:4px}
-.h>a:first-child{background:var(--t);border:2px solid var(--p)}
-.l{width:100%;max-width:416px;margin-top:30px;
-details{border-top:3px solid var(--p)}
-h2{font-size:18px}}
-header:has(~.l) .a{display:none}
-dialog{width:460px;margin:auto;footer{margin:0 -14px -14px}}
-::backdrop{background:#0008}
-:not([open])>summary::after{content:"+";font-size:22px;color:var(--p)}
-@media(width>=1000px){
-.i{display:none}
-.z{max-width:18vw;overflow:hidden;text-overflow:ellipsis}
-main:has(aside){grid-template-columns:minmax(0,1fr) clamp(288px,26vw,376px)}
-aside{position:sticky;top:60px;max-height:calc(100vh - 70px);overflow:auto}
-[name=R]{position:sticky;bottom:0;margin-inline:-14px;padding:4px 14px 0;background:#fff}
-nav{gap:2px;padding:5px 16px 0;box-shadow:inset 0 -1px var(--l)}
-nav a{padding:7px 13px 6px;border:solid #0000;border-width:1px 1px 0;color:var(--s)}
-nav [aria-current]{background:#fff;color:#111;border-color:var(--p) var(--l);border-top-width:2px;border-radius:4px 4px 0 0}
-}
-@media(width<1000px){
-main,.h,.u{gap:10px}
-main{padding:10px 10px 80px}
-section+aside{order:-2}
-.f{order:-1}
-button,.a,input,select,.t label,:is(header,article,td) :is(button,.a,select),.s.s>*{height:40px}
-.s.s>*{width:40px}
-body>header{padding:0 10px}
-header a+small,.cart>.u,.shop>aside,.cart~.i,.t>b{display:none}
-body>header:has(i){gap:4px;h2{font-size:13px;white-space:nowrap}small{margin-left:5px}i{font-size:11.5px}}
-nav,.t{gap:6px;padding:6px 10px}
-nav a{padding:0 13px;border-width:1px;border-radius:4px;background:#fff;line-height:38px}
-nav [aria-current]{border-color:var(--p);background:var(--t);color:var(--p)}
-nav.i{a{flex:1;text-align:center}[aria-current]{background:var(--p);color:#fff}}
-a.i{position:fixed;inset:auto 0 0;padding:8px 10px;background:#fff;border-top:2px solid var(--p)}
-.t{select{flex:0 0 180px}[type=search]{order:-1;flex:0 0 160px;margin:0}}
-section{header{flex-wrap:wrap}
-h2{flex-basis:100%}
-table,tbody{display:block}
-thead{display:none}
-tr{display:flex;flex-wrap:wrap;gap:2px 9px;padding:9px 12px;border-top-width:1px}
-tr::before{content:"";flex:0 0 100%;order:1}
-td{order:2;height:auto;padding:0;border:0;font-size:12.5px;white-space:normal;color:var(--s)}
-td:is(.m,.r,:has(b,i)){order:0;font-size:14px;color:#111}
-.r,td.n:has(b){margin-left:auto}
-td.y:has(i),td:has(form){flex:0 0 100%}
-td form{margin-top:4px}
-:is(.n,.d):not(:empty)::before{content:attr(t)" "}}
-}
-</style><script>
-V={};Z=0;[C,V.R,_]=JSON.parse(sessionStorage.c||'[{}]')
-W={orders:'lRบิลสั่งซื้อ',products:'ktสินค้า',lots:'kcล็อต FIFO',history:'k_ประวัติ',report:'n_ยอดขายรายวัน',staff:'nnพนักงาน',audit:'n.บันทึกตรวจสอบ'}
-$=x=>document.querySelector(x)
-E=x=>x.replace(/[&<"]/g,c=>`&#${c.charCodeAt()};`)
-S=x=>+(x+'').replace('.','')
-M=x=>(S(x)/100).toLocaleString('en',{minimumFractionDigits:2})
-j=(x,f)=>x.map(f).join('')
-H=(x,n)=>x[n-1]?[x.slice(0,n),...H(x.slice(n),n)]:[]
-X=x=>H(x[4].split(' ').slice(1),4)
-q=x=>H(x.slice(11),5)
-D=(n,x=d)=>new Date(+new Date(x)+n*864e5).toISOString().slice(0,10)
-Y=x=>x[2].slice(0,16)
-k=x=>x=='Sale'?'Sales':x.replace('Stockle','')
-g=x=>`<i class=${x[1]}>${x.slice(2)}</i>`
-z=x=>({l:'loส่งมอบแล้ว',e:'e_ยกเลิกแล้ว'})[x[1][0]]||(x[1][1]?'Peส่งมอบไม่ได้':'Pwรอรับที่ร้าน')
-aj=x=>x[8]<=d?'xeหมดอายุ':x[8]<=D(30)?'swใกล้หมดอายุ':''
-ak=x=>`<span class=${aj(x)[1]}>${x[8]}</span>`
-y=x=>[x.n<1?'z_หมดแล้ว':aj(x)||!x.h&&'koพร้อมขาย',x.h&&'heถูกกัก'].filter(x=>x)
-B=s=>L.filter(x=>x[7].startsWith(s+'/'))
-o=x=>[x[6]=='t0'?' _ปิดขาย':x.n<1?'Leหมด':+x.n<=x[11]?'Lwใกล้หมด':' oเปิดขาย',...new Set(B(x[7]).flatMap(x=>x.n>0?y(x).filter(x=>x[0]!='k'):[]))].map(x=>x.replace(/^[xh]e/,'$&มี'))
-e=x=>{let c=x[6][0],y=R.find(y=>y[0]-x[0]<0&&y[6][0]==c&&y[7]==x[7]),n=c=='t'?10:8,w=c=='t'?M:k
-return c=='t'||c=='n'?[(c=='t'?['Soเพิ่มสินค้า','Soเปิดขาย','S_ปิดขาย','Swเปลี่ยนราคา','S_แก้ไขสินค้า']:['Noเพิ่มบัญชี','Noเปิดใช้งาน','Neระงับบัญชี','Nwเปลี่ยนบทบาท','N_เปลี่ยนรหัสผ่าน'])[y?x[6]!=y[6]?x[6][1]>0?1:2:x[n]!=y[n]?3:4:0],y&&x[n]!=y[n]?w(y[n])+' เป็น '+w(x[n]):c=='t'?x[8]:w(x[n])]:[{c:'Soรับเข้า',k:'Swปรับยอด',o1:'Seกักล็อต',o0:'Soปลดกัก',R:'B_ขาย',e:'B_ยกเลิกบิล',l:'Boส่งมอบบิล'}[x[6]],{k:x[9],e:x[8],o:x[8],c:'+'+x[10],R:M(x[9]||0)}[c]||'']}
-f=(...x)=>`<dl>${j(x,(x,i)=>`<d${i%2?'d':'t'}>`+x)}</dl>`
-T=(h,b)=>(h=h.split('|'),`<table><thead><tr>${j(h,x=>`<th class=${x[0]}>`+x.slice(1))}<tbody>${j(b,([c,...x])=>`<tr f=" ${c}">`+j(x,(x,i)=>`<td class=${h[i][0]} t="${h[i].slice(1)}">`+(x&&x+' ')))}</table>`)
-I=(l,o='',v='')=>`<label>${l}<input name=a required maxlength=100 ${o} value="${v}"></label>`
-h=v=>`<input type=hidden name=a value="${v}">`
-F=(i,c,h,b,s,k='p',o='')=>`<form id=${i} name=${c} action="#${h}">${b}${o&&'<footer>'+o}<button id=${i}b class=${k}>${s}</button></form>`
-O=(h,t,b,f='',c)=>`<details ${c?'':'open'}><summary><h2>${h}</h2>${t}</summary><div class=c>${b}</div>${f&&`<footer>${f}</footer>`}</details>`
-l=(i,x,h=p)=>`<a href="#${h}=${i}" id=r${i} ${i==a?'aria-current=true':''}>${x}</a>`
-t=(l,n)=>`<div class=v><b>${l}</b><span class=o><em>${M(n)}</em> บาท</span></div>`
-aa=(h,x)=>`<a href=#${h} ${h==p?'aria-current=page':''}>${x}</a>`
-ab=(x,k)=>q(x).map(y=>`${y[k]}\xa0×${y[4]}`).join(', ')
-ac=(x,w)=>T('yสินค้า|nจำนวน|'+(w?'nราคา/หน่วย|':'')+'rรวม',q(x).map(([i,n,u,c,q])=>['',`<b>${n}</b><small><code>${i}</code>${w?'':` · ${M(c)}/${u}`}</small>`,q+' '+u,...w?[M(c)]:[],M(S(c)*q)]))
-ad=(i,k,f,c)=>`<span class=s><button id=+${c}-${i} value=${k-1} aria-label="ลด ${i}">−</button><input id==${c}=${i} type=number min=0 value=${k} aria-label="จำนวน ${i}"><button id=+${c}+${i} value=${k+1} aria-label="เพิ่ม ${i}" ${k<f?'':'disabled'}>+</button></span>`
-ae=x=>`<input type=search name=q id=qq value="${v}" placeholder="ค้นหา${x}…" aria-label=ค้นหา>`
-af=(b,f)=>b.find(x=>x[0]==a||v&&(x+'').includes(v))||!v&&w&&f
-G=(c,b,o,s,x='',e='',f='',h=W[p].slice(2))=>`<form class=t id="t${p+v}">${e}${o?j(('._ทั้งหมด|'+o).split('|'),(x,i)=>`<label class=${x[1]}><input type=radio name=c value="${i?x[0]:''}" ${i?'':'checked'}>${x.slice(2)} ${b.filter(y=>!i||y[0].includes(x[0])).length}</label>`)+(s&&ae(s)):''}</form><main>${f}<section><header><h2>${h} (<output id=oo></output>)</h2></header>${T(c,b)}<p id=zz class=_>ไม่พบรายการ${s&&' กด Enter เพื่อค้นทั้งหมด'}</p></section>${x&&`<aside>${x}</aside>`}</main>`
-s2='type=number min=.01 max=999999.99 step=.01'
-s3='swใกล้หมดอายุ|xeหมดอายุ|heถูกกัก'
-s4='ชำระเงินและรับของที่ร้าน'
-s5='เชื่อมต่อไม่ได้ ลองอีกครั้ง'
-s6='ชื่อหรือ SKU เช่น MED-01'
-s7='เข้าสู่ระบบพนักงาน'
-s8='type=password minlength=8 placeholder="อย่างน้อย 8 ตัวอักษร"'
-U={
-setup:()=>U.login('สร้างบัญชี Admin คนแรก',F('N','n1','',I('ชื่อผู้ใช้','pattern=\\w+')+I('รหัสผ่าน',s8)+I('ยืนยันรหัสผ่าน','type=password')+h('StockleAdmin'),'สร้างบัญชี Admin และเข้าสู่ระบบ')),
-login:(h=s7,x=F('F','F','',I('ชื่อผู้ใช้')+I('รหัสผ่าน','type=password'),'เข้าสู่ระบบ'))=>`<main class=l>${O(h,'',x)}</main>`,
-shop(){
-let n=0,s=0,c=Object.values(C),l=P.filter(x=>x[6]=='t1'),e=j(c,([k,i,o,y,v])=>{
-let x=l.find(x=>x[7]==i),f=x?+x.n:0,b=v,t=(c,m,b='')=>`<div class="v ${c}"><b>${m}</b>${b}</div>`
-if(x)[,o,y,b]=x.slice(7)
-n+=k;s+=S(b)*k
-return`<li><b>${o}</b><b>${M(S(b)*k)}</b><small><code>${i}</code> · ${M(b)} บาท / ${y}</small>${x?(b!=v?t('e',`ราคาเปลี่ยนจาก ${v} เป็น ${b} บาท`):'')+(k<f?'':t(k>f?'e':'w',`มีพร้อมขายแค่ ${f} ${y}`,k>f?`<button id=+1f${i} value=${f}>ปรับเป็น ${f}</button>`:'')):t('e','ปิดขายแล้ว กรุณาลบออก')}${ad(i,k,f,1)}<button class=q id=+1x${i} value=0 aria-label="ลบ ${o}">ลบ</button></li>`})
-return`<nav class=i>${aa('shop',`รายการสินค้า (${l.length})`)}${aa('cart',`ตะกร้า (${n}) · ${M(s)}`)}</nav><main class=${p}><div class=u><form id=tu>${ae(s6)}<small><output id=oo></output> รายการ</small></form><div class=h>${j(l,x=>{let[i,o,y,v,h]=x.slice(7),f=+x.n,k=C[i]?.[0];return`<article f><div class=v><code>${i}</code>${f<1?g(' eสินค้าหมด'):f<=h||k>=f?g(` wเหลือน้อย · ${f} ${y}`):`<small>พร้อมขาย ${f} ${y}</small>`}</div><h2>${o}</h2><div class=v><span><em>${M(v)}</em> บาท / ${y}</span>${k?ad(i,k,f,0):`<button class=g id=+0+${i} value=1 ${f<1?'disabled':''} aria-label="เพิ่ม ${o}">${f<1?'หมด':'+ เพิ่ม'}</button>`}</div></article>`})}</div><p id=zz class=_>ไม่พบสินค้า</p></div><aside>${O(`ตะกร้าสั่งจอง<small>${c.length} รายการ · ${n} ชิ้น</small>`,n?'<button class=q onclick=C={};draw()>ล้างตะกร้า</button>':'',(n?e+t('ยอดรวมสุทธิ',s)+F('R','R','receipt=*',I('ชื่อผู้สั่งซื้อ','placeholder="เช่น สมชาย ตัวอย่าง"')+I('เบอร์โทรศัพท์','type=tel placeholder="เช่น 0800000007"')+h((s/100).toFixed(2))+h(c.map(x=>x[1]+' '+x[0]).join(' ')),`ยืนยันสั่งซื้อ · ${M(s)} บาท`):'<b>ตะกร้ายังว่าง</b>')+`<small>${s4}</small>`)}</aside></main><a class="v i" href=#cart><span><small>ตะกร้า (${n} ชิ้น)</small><b class=o>${M(s)} บาท</b></span><span class="a p">เปิดตะกร้า</span></a>`
-},
-receipt(){
-let b=R.filter(x=>x[6]=='R'),x=af(b)||b[0]
-if(!x)return p='shop',U.shop()
-b=r?[]:b.filter(y=>y!=x)
-return`<main style=max-width:${b[0]?1060:640}px>${O(`ใบยืนยันคำสั่งซื้อ <code>#${x[0]}</code><small>สั่งเมื่อ ${Y(x)}</small>`,g(z(x)),(z(x)[0]=='P'?`<p class=o><b>สั่งซื้อสำเร็จ</b> — แจ้งเลขบิล <b>#${x[0]}</b> หรือเบอร์โทรที่เคาน์เตอร์</p>`:'')+f('ผู้สั่งซื้อ',x[7],'เบอร์โทร',x[8],'วิธีรับสินค้า',s4)+ac(x,1)+t('ยอดที่ต้องชำระ',x[9]),'<a class="a p" href=#shop>สั่งซื้อเพิ่ม</a>')}${b[0]?`<aside>${O('บิลก่อนหน้า',g(`._${b.length} บิล`),`<div class="u y">${j(b,x=>`<a href=#receipt=${x[0]}><span><b>#${x[0]}</b> ${Y(x)}</span>${g(z(x))}<small>${ab(x,1)}</small><b>${M(x[9])}</b></a>`)}</div>`)}</aside>`:''}</main>`
-},
-orders(){
-let b=R.filter(x=>x[6]=='R'),x=af(b,b[0]),s=''
-if(x){
-a=x[0]
-let c=z(x)[1]=='e',[n,e,m,i,...o]=x[1].split(' '),k=x[5].split(' ')
-s=O(`บิล <code>#${a}</code><small>${Y(x)}</small>`,g(z(x)),`${c?`<p class=e>ล็อต${x[1]} ถูกกักหรือหมดอายุ ให้ยกเลิกแล้วสั่งใหม่</p>`:''}<h3>ข้อมูลลูกค้า</h3>${f('ชื่อลูกค้า',x[7],'เบอร์โทร',x[8],...n?[z(x).slice(2),`${e} ${m.slice(0,5)} · ${i}`]:[],...n=='e'?['เหตุผล',o.join(' ')]:[])}<h3>รายการสินค้า</h3>${ac(x)}${t('ยอดรวมบิล',x[9])}${k[0]?f('ต้นทุนรวม '+g('._เฉพาะ Admin'),M(k[0])+' บาท','กำไรขั้นต้น',`<span class=o>${M(S(x[9])-S(k[0]))} บาท</span>`):''}<h3>ล็อตที่จัดให้ตาม FIFO</h3>${T('mครั้งรับ|_ล็อต|nจำนวน'+(k[0]?'|nต้นทุน/หน่วย':''),X(x).map((y,i)=>['','R'+y[0],`<code>${y[2]}</code>`,'×'+y[1].slice(1),k[i+1]].slice(0,k[0]?5:4)))}`,n?'':F('l','l','orders='+a,h(a),'รับเงินและส่งมอบ',c?'"p" disabled':'p')+`<a class="a ${c?'x':'e'}" href="#orders=${a}&e" id=xx>ยกเลิกบิล</a>`)
-}
-return G('mเลขบิล|_เวลาสั่ง|zลูกค้า|_เบอร์โทร|zรายการ|rยอดรวม|_สถานะ',b.map(x=>[z(x)[0],l(x[0],'#'+x[0]),Y(x),`<b>${x[7]}</b>`,x[8],ab(x,0),M(x[9]),g(z(x))]),'P_รอรับที่ร้าน|l_ส่งมอบแล้ว|e_ยกเลิกแล้ว','เลขบิล เช่น #40 หรือชื่อลูกค้า',s)
-},
-products(){
-let x=Q[A[a]?.[7]],c=x||[],s=c[7]
-a=c[0]
-return G('mSKU|yชื่อสินค้า|_หน่วย|nราคา|nจุดเตือน|nยอดจริง|nพร้อมขาย|yสถานะ',P.map(x=>{let k=o(x);return[j(k,x=>x[0]),l(x[0],x[7]),`<b>${x[8]}</b>`,x[9],M(x[10]),x[11],x.h,`<b class=${k[0][1]}>${x.n}</b>`,j(k,g)]}),'Lwใกล้หมด|'+s3,s6,O(x?`แก้ไขสินค้า · ${s}<small>${x[8]}</small>`:'เพิ่มสินค้า',x?g(o(x)[0]):'',F('t'+(a||''),'t','products=*',I('รหัส SKU',x?'readonly':'pattern=\\w(\\w|-)* placeholder="เช่น MED-17"',s)+I('หน่วยนับ','',c[9])+I('ชื่อสินค้า','list',c[8])+I('ราคาขาย (บาท)',s2,c[10])+I('จุดเตือน','type=number min=0 max=999999',c[11])+`<label class=j>เปิดขายที่หน้าร้าน<input type=checkbox name=s ${c[6]=='t0'?'':'checked'}></label>`,x?'บันทึกการแก้ไข':'เพิ่มสินค้า')+(x?`<h3>สรุปสต็อก</h3>${f('ยอดจริงในคลัง',x.h+' '+x[9],'พร้อมขาย',x.n+' '+x[9],'รับเข้า',B(s).length+' ครั้ง')}<a class="a g" href=#lots=${s}>ดูคิว FIFO</a>`:''),'',!x&&!w&&!m&&!V.t),x?'<a class="a p" href=#products&n>+ เพิ่มสินค้า</a>':'')
-},
-lots(){
-let x=af(L),s=Q[v]?v:((x||L[0]||P[0])?.[7]||'').split('/')[0],b=B(s),e=b.filter(x=>x.n>0&&!x.h&&x[8]>d),i=Q[s]||[],u=i[9],c=x=>`<b>R${x[0]}</b> ล็อต ${x[7].split('/')[1]}`,o=j(P,x=>`<option value=${x[7]} ${x[7]==s?'selected':''}>${x[7]} · ${x[8]}`)
-if(!x||Q[v])x=w&&(e[0]||b[0])
-if(x)a=x[0]
-return G('mรหัส|mล็อต|_เวลารับ|dหมดอายุ|nรับ|nคงเหลือ|nต้นทุน|_ผู้รับ|_สถานะ',L.map(x=>{let k=e.indexOf(x);return[j(y(x),x=>x[0]),l(x[0],'R'+x[0]),x[7]+(k<0?'':` <i class=${k?'_':'o'}>#${k+1}</i>`),Y(x),ak(x),x[10],`<b>${x.n}</b>`,M(x[9]),x[3],j(y(x),g)]}),s3,'ล็อต',(x?O(`ครั้งรับ <code>R${a}</code> · <code>${x[7]}</code><small>${i[8]}</small>`,j(y(x),g),f('คงเหลือ / รับเข้า',`${x.n} / ${x[10]} ${u}`,'วันหมดอายุ',ak(x),'ต้นทุน · ผู้รับ',`${M(x[9])} บาท · ${x[3]}`,'เวลารับเข้า',Y(x),...x.h?['เหตุผลที่กัก',x.h]:[])+`<div class=v><a class=a href="#lots=${a}&k" id=xx>ปรับยอด</a><a class="a ${x.h?'g':'e'}" href="#lots=${a}&o" id=yy>${x.h?'ปลดกัก':'กักล็อต'}</a></div>`):'')+O('รับเข้าสต็อก','',F('c','c','lots=*',`<label>สินค้า (SKU)<select name=a>${o}</select></label>`+I('เลขล็อต','pattern=\\S+ placeholder="เช่น C3"')+I('วันหมดอายุ (ปี ค.ศ.)',`type=date min=${D(1)} max=2099-12-31`)+I('ต้นทุน/หน่วย (บาท)',s2)+I('จำนวนที่รับ','type=number min=1 max=999999'),'บันทึกรับเข้า'),'',!w&&!V.c),`<b>ดูคิว FIFO สินค้า:</b><select onchange="location.hash='lots='+this.value" aria-label=สินค้า>${o}</select>`,`<section class=f><header><h2>คิวตัดสต็อก FIFO · ${s} ${i[8]}</h2>${g(`.oพร้อมขาย ${i.n} ${u}`)}${g(`._ยอดจริง ${i.h} ${u}`)}</header><div class=c><div class="h y">${j(e,(x,k)=>`<a href=#lots=${x[0]}><span>${c(x)}</span>${g(k?`._ลำดับ #${k+1}`:'.oตัดถัดไป #1')}<span><b>เหลือ ${x.n}</b> / รับ ${x[10]} ${u}</span><small>หมดอายุ ${ak(x)}</small></a>`)||'ไม่มีล็อตพร้อมขาย'}</div><small>ข้ามไม่นำมาตัด: ${b.filter(x=>!e.includes(x)).map(x=>`${c(x)} (${y(x).map(x=>x.slice(2))}${x.h&&': '+x.h})`).join(' · ')||'ไม่มี'}</small></div></section>`)
-},
-history:()=>G('_เวลา|_ประเภท|mผู้ทำ / เลขบิล|mครั้งรับ|mล็อต|rจำนวน ±|nยอดหลังรายการ|yเหตุผล',R.flatMap(x=>{let c=x[6][0],i=c=='R'?x[0]:x[7],b=/[Re]/.test(c)?(/l/.test(r)?l(i,'#'+i,'orders'):'#'+i)+' '+(A[i]?g(z(A[i])):''):x[3];return(c=='o'?[['',0,x[7],'']]:X(x)).map(y=>[c,Y(x),g(e(x)[0]),b,y[0]&&'R'+y[0],y[2],y[1]?`<span class=${y[1]>0?'o>+':'e>'}${y[1]}</span>`:'',y[3],/[koe]/.test(c)?e(x)[1]:''])}),'c_รับเข้า|R_ขาย|k_ปรับยอด|e_ยกเลิกบิล|o_กัก','ล็อต เช่น MED-01/A หรือ #40'),
-report(){
-let b=R.filter(x=>x[6]=='R'&&x[1].startsWith('l '+a)),s=0,c=0,h=new Date(a).toLocaleDateString('th-u-ca-gregory',{dateStyle:'medium',timeZone:'UTC'}),K=(l,x,y='')=>`<article><small>${l}</small><div><em>${x}</em> ${y}</div></article>`
-for(let x of b)s+=S(x[9]),c+=S(x[5].split(' ')[0])
-return G('mเลขบิล|_เวลาส่งมอบ|_ผู้ส่งมอบ|zลูกค้า|_เบอร์โทร|yรายการสินค้า|nต้นทุน|rยอดขาย',b.map(x=>{let y=x[1].split(' ');return['',l(x[0],'#'+x[0],'orders'),y[1]+' '+y[2].slice(0,5),y[3],`<b>${x[7]}</b>`,x[8],ab(x,1),M(x[5].split(' ')[0]),M(x[9])]}),0,'','',`<b>เลือกวันที่:</b><input type=date value=${a} onchange="location.hash='report='+this.value" aria-label=วันที่><a class=a href=#report=${D(-1,a)}>วันก่อน</a><a class=a href=#report=${D(1,a)}>วันถัดไป</a>`,`<div class="v f">${K('วันที่เลือก',h)}${K('บิลที่ส่งมอบ',b.length,'บิล')}${K('ยอดขายรวม',M(s),'บาท')}${K('ต้นทุน / กำไรขั้นต้น',M(c),'/ '+M(s-c))}</div>`,'บิลที่ส่งมอบวันที่ '+h)
-},
-staff(){
-let o=v=>j(['Sale','Stock','StockleAdmin'],x=>`<option value=${x} ${x==v?'selected':''}>${k(x)}`)
-return G('mชื่อผู้ใช้|_บทบาท|_สถานะ|dแก้ไขล่าสุด|_จัดการ',Object.values(K).map(x=>{let c=x[6]=='n1',i=x[7];return[c?'o':'e',i+(i==u?' <i>คุณ</i>':''),g('._'+k(x[8])),g(c?'.oใช้งาน':'.eระงับ'),Y(x),`<form name=${x[6]} action=#staff>${h(i)+h('')}<select name=a ${i==u?'disabled':''} onchange=form.requestSubmit() aria-label="บทบาท ${i}">${o(x[8])}</select><a class=a href="#staff=${x[0]}&r">ตั้งรหัสใหม่</a>${i==u?'':`<button value=n${+!c} class=${c?'e':'g'}>${c?'ระงับบัญชี':'เปิดใช้งาน'}</button>`}</form>`]}),'ooใช้งาน|eeระงับ','',O('เพิ่มพนักงาน','',F('n','n1','staff',I('ชื่อผู้ใช้','pattern=\\w+')+I('รหัสผ่าน',s8)+`<label>บทบาท<select name=a>${o()}</select></label>`,'สร้างบัญชี'),'',!w&&!V.n))
-},
-audit(){
-let c='_เวลา|mผู้ทำ|_การกระทำ|mสิ่งที่ถูกทำ|yรายละเอียด',o=af(R,R[0]),s,b
-a=o[0]
-b=R.map(x=>{let v=e(x),n=x[6][0],y=[v[0][0],l(x[0],Y(x)),x[3][0]=='&'?'ลูกค้า':x[3],g(v[0]),{R:'#'+x[0],e:'#'+x[7],l:'#'+x[7],c:`R${x[0]} ${x[7]}`,k:`R${x[7]} ${x[4].split(' ')[3]} ${x[8]}`}[n]||x[7],v[1]];if(x==o)s=y;return y})
-return G(c,b,'B_บิล|S_สต็อกและราคา|N_บัญชีพนักงาน','ผู้ทำหรือรายการ',s?O('รายละเอียด','',f(...c.split('|').flatMap((x,k)=>[x.slice(1),k?s[k+1]:o[2]]))):'')
-}
-}
-ah=()=>{let f=$('[id^=t]'),n=0,x,s=(f?.q?.value||'').trim().toLowerCase()
-if(/[/#]/.test(v)&&f.q.value==f.q.defaultValue)s=` ${s} `
-sessionStorage.c=JSON.stringify([C,V.R,_])
-if(f){for(x of document.querySelectorAll('section [f],article[f]'))n+=!(x.hidden=!x.getAttribute('f').includes(f.c?.value||'')||!(' '+x.textContent).toLowerCase().includes(s))
-oo.value=n;zz.hidden=n}}
-get=async q=>{
-let l=E(await(await fetch('?q='+encodeURIComponent(q))).text()).split('\r').map(x=>x.split('\n')),h=l.shift(),x,f=x=>x[7].replace(/\/.*/,' ')+x[2]
-if(q&&h[2]!=r)return get('')
-if(!q)[N,u,r,d]=h,d=d.slice(0,10),A={},_||=r
-for(x of l)[,x.n,x.h]=/(\d*) ?(.*)/.exec(x[1]),A[x[0]]=x
-R=Object.values(A);Q={};K={}
-for(x of R)({t:Q,n:K}[x[6][0]]||{})[x[7]]=x
-L=R.filter(x=>x[6]=='c').sort((a,b)=>(f(a)>f(b))-(f(a)<f(b)));P=Object.keys(Q).sort().map(x=>Q[x]);R.reverse()
-}
-go=async()=>{
-let i=p,q,s,k=()=>A[q]?.[6]?.match(W[p]?.[1]||'R')
-;[[p,s]=['',''],m]=new URLSearchParams(location.hash.slice(1))
-if(p=='report')s=Date.parse(s)?D(0,s):d
-m||(V.e=V.k=V.o=V.r=[])
-q=s.replace(/^(#|R)(?=\d+$)/i,'');a=E(q);v=''
-if(q&&!k()){v=E(s);await get(q).catch(()=>Z=['',s5]);if(k())v=''}
-draw()
-if(i!=p||!w&&J!='ee')scrollTo(0,0)
-}
-draw=()=>{
-let b=Object.keys(W).filter(x=>r.includes(W[x][0])),h=b[0]||'shop',s,x,c={orders:R.filter(x=>x[6]=='R'&&z(x)[0]=='P').length,products:P.length,lots:L.length,staff:Object.keys(K).length}
-w=innerWidth>999
-if(N<1)p='setup',r=''
-else if(W[p]&&_&&!r)p='login',Z=['F','เข้าระบบอีกครั้ง สิทธิ์หรือรหัสผ่านอาจถูกเปลี่ยน']
-else if(W[p]?!r.includes(W[p][0]):!/^(shop|cart|receipt|login)$/.test(p))p=h,a=v=m='',history.replaceState(0,0,'#'+p)
-s=W[p];J=document.activeElement?.id||J
-x=(U[p]||U.shop)()
-document.body.innerHTML=`<header><h2><a href=#shop><u>+</u>ร้านขายยา</a><small>${s?'ระบบหลังบ้าน':s4}</small><small>${/shop|cart|setup/.test(p)?r?`<a href=#${h}>ระบบหลังบ้าน</a>`:R[P.length]?'<a href=#receipt>บิลของฉัน</a>':'':'<a href=#shop>กลับหน้าร้าน</a>'}</small></h2>${r?g(`._${u} · ${k(r)}`)+'<form name=C action=#shop><button>ออกจากระบบ</button></form>':`<a class=a href=#login>${s7}</a>`}</header>${s?`<nav>${j(b,x=>aa(x,W[x].slice(2)+(c[x]?` <i>${c[x]}</i>`:'')))}</nav>`:''}${x}${m&&A[a]?.[7]?ai():''}`
-for(let i in V)V[i]?.map((y,k)=>{if((x=document.getElementById(i)?.[k])?.name&&x.type!='hidden')[x.value,x.checked]=y})
-if(Z)x=document.getElementById(Z[0]),(x?.closest('.c')||x||$('main')).insertAdjacentHTML('afterbegin',`<p class=e role=alert id=ee tabindex=-1>${Z[1]}</p>`),Z=0
-ah()
-if(s=$('nav [aria-current]'))s.parentNode.scrollLeft=s.offsetLeft-90
-$('dialog')?.showModal();self[J]?.focus?.({preventScroll:J!='ee'})
-}
-ai=()=>{
-let x=A[a],[c]=m,s={e:'ยกเลิกบิล',k:'ปรับยอดคงเหลือ',o:x.h?'ปลดกักล็อต':'กักล็อต',r:'ตั้งรหัสผ่านใหม่'}[c],b=`#${p}=${a}`
-return`<dialog onclose="location.hash='${b}'"><header><h2>${s} <code>${c=='r'?x[7]:(c=='e'?'#':'R')+a}</code></h2></header>${F(c,c=='o'?c+ +!x.h:c=='r'?x[6]:c,c=='r'?p:p+'='+a,c=='r'?f('บทบาท',k(x[8]))+h(x[7])+I('รหัสผ่านใหม่ *',s8+' autofocus')+h(x[8])+'<small>ต้องเข้าสู่ระบบใหม่ด้วยรหัสนี้</small>':(c=='e'?f('ลูกค้า',`${x[7]} (${x[8]})`,'ยอดรวม',M(x[9])+' บาท','ล็อตที่จะคืนยอด',X(x).map(y=>`R${y[0]} ${y[2]} ×${y[1].slice(1)}`).join('<br>')):f('ครั้งรับ / ล็อต',`R${a} · ${x[7]}`,'คงเหลือปัจจุบัน',x.n,'วันหมดอายุ',ak(x)))+h(c=='o'?x[7]:a)+(c=='k'?I('จำนวนปรับ (+ เพิ่ม หรือ − ลด) *',`type=number min=${-x.n} max=999999 autofocus`):'')+'<label>เหตุผล *<textarea name=a required maxlength=100 autofocus></textarea></label>','ยืนยัน'+s,c=='e'?'x':'p',`<a class=a href=${b}>ปิด</a>`)}</dialog>`
-}
-onhashchange=go
-onclick=onchange=({target:e,type:t})=>{
-let i=e.id||'',s=i.slice(3),x=Q[s],n=Math.min(e.value,x?.n||0)
-if(i[0]=={click:'+',change:'='}[t]){if(e.validity.valid)n>0?C[s]=[n,...x.slice(7)]:delete C[s];draw()}
-}
-oninput=e=>{let f=e.target.form;if(f?.id)V[f.id]=[...f].map(x=>[x.value,x.checked]);ah()}
-onsubmit=async o=>{
-o.preventDefault()
-let f=o.target,i=f.id,g,s,y,c=(o.submitter?.value||f.name)+(f.s?+f.s.checked:''),x=new FormData(f).getAll('a').map(x=>x.trim().replace(/\s+/g,' ')),n=c=='R'?sessionStorage.n||=N:N,k=b=>fetch(n,{method:'POST',body:b})
-if(!f.name)return f.q&&(location.hash=p+'='+encodeURIComponent(f.q.value.trim()))
-if(c[0]=='t')x.splice(1,0,...x.splice(2,1))
-if(/[tc]/.test(c[0]))x[3]=(+x[3]).toFixed(2)
-if(i=='N'&&x.splice(2,1)!=x[1])Z=[i,'รหัสผ่านไม่ตรงกัน']
-if(i=='t'&&Q[x[0]]||i=='n'&&K[x[0]])Z=[i,x[0]+' มีอยู่แล้ว']
-if(Z)return J='ee',draw()
-f.inert=1
-if(c=='R')for(y of Object.values(C))y[4]=Q[y[1]]?.[10]||y[4]
-s=[c,...x].join('\n').replace(/^(c\n.*)\n/,'$1/')
-try{
-y=await k(s)
-if(!y.ok&&c!='F')y=await k(s)
-if(y.ok){
-g=await y.text()
-if(N<1)await k('F\n'+x[0]+'\n'+x[1])
-if(c=='R')C={}
-delete V[i]
-history.replaceState(0,0,f.action.replace('*',g))
-}
-delete sessionStorage.n
-await get('')
-if(!g){
-J='ee'
-s=R.findIndex(y=>c>'R'&&+y[0]>=n&&y[6][0]==c[0]&&y[7]==E(x[0]))
-y=c=='c'&&L.find(y=>y[7]==E(x[0]+'/'+x[1])&&y[8]!=x[2])
-g=c=='k'&&A[x[0]]?.n
-if(c=='e'||c[0]=='o'&&s>=0)history.replaceState(0,0,f.action)
-Z=[c[0]=='t'&&s>=0?'t'+R[s][0]:i,c=='F'?'ผู้ใช้หรือรหัสผ่านไม่ถูกต้อง':y?`ล็อตนี้หมดอายุ ${y[8]} วันหมดอายุต้องตรงกัน`:g&&+g+ +x[1]<0?`คงเหลือ ${g} ลดเกินไม่ได้`:(s<0?'บันทึกไม่ได้ ข้อมูลเพิ่งเปลี่ยน':`${R[s][3]} ${e(R[s]).join(' ').slice(2)} ไปก่อนแล้ว หน้านี้เป็นค่าล่าสุด`)+' ตรวจแล้วกดอีกครั้ง']
-}
-await go()
-}catch{Z=[i,s5];J='ee';draw()}
-}
-p=J='';get('').then(go,()=>document.body.innerHTML='<p>'+s5)
-</script>
+<!DOCTYPE html><html lang=th><meta charset=utf-8><meta name=viewport content=width=device-width><script>' aria-label=| class=| name=| onchange="location=| value=| บาท|.c td:not(.m,.r){|.j,dialog dl,p+dl,.v+dl,.y>a{|;border-radius:|;color:#111|;cursor:pointer;&:h|;line-height:|;margin|</button>|</header>|</span>|<a href=#|<button|<button id=5|<div class=|<header><h2>|<input type=|<output id=oo></output>|<p id=zz class=_>ไม่พบ|<select name=a|<span class=|></label>|[aria-current]|article|background:#|background:#eaf4f2;|border-|border-color:#|border-width:1px|border:1px solid|box-shadow:inset |button,.a|color:#|color:#0f6b5f|color:#4a5056|content:|disabled|flex:0 0 1|font-size:|font-size:12.5px|font-weight:|header,summary,footer,|height:|height:var(--h,|input,select,textarea|margin-left:|max-width:|min-width:|overflow-wrap:|overflow:|padding:|padding:10px |placeholder="|position:|px solid #0f6b5f|px);padding:0 |px;padding:|section|select|text-align:|textarea|type=number|type=password|white-space:no|wใกล้|{display:|{display:inline|{display:none|{grid-template-columns:|{margin|{order:-|{width:|}body>header|กัก|การ|กำไรขั้นต้น|ก่อน|ขาย|ข้อมูล|ข้า|คงเหลือ|ครั้ง|ค้นหา|จำนวน|จุดเตือน|ชื่อ|ดูคิว FIFO|ตรงกัน|ตะกร้า|ต้นทุน|ต้อง|ถัดไป|ถูก|ทั้งหมด|ที่|บทบาท|บัญชี|บันทึก|บาท|บิล|ปรับ|ปลดกัก|ปิด|ผู้|ผู้ทำ|ผู้ใช้|พนักงาน|พร้อมขาย|ยกเลิก|ยอด|ยอดจริง|ยืนยัน|รวม|รหัส|รหัสผ่าน|ระ|ระงับ|ระบบ|ระบบหลังบ้าน|รับ|รับเข้า|ราคา|รายการ|รายละเอียด|ร้าน|ลูกค้า|ล็อต|ล่าสุด|วัน|สต็อก|สถานะ|สร้าง|สั่ง|สั่งซื้อ|สินค้า|ส่งมอบ|หน่วย|หน้า|หมด|หมดอายุ|หรือ|อย่าง|อีกครั้ง|เข้าสู่ระบบ|เงินและ|เช่น |เบอร์โทร|เปลี่ยน|เปิด|เป็น |เพิ่ม|เลขบิล|เลือก|เวลา|เหตุผล|เหลือ|แก้ไข|และ|แล้ว|ใช้งาน|ใหม่|ไม่|ไม่มี|ไม่ได้'.split`|`.map((a,b)=>self[(b+672).toString(36)]=a)
+E=document;E.title=m9+ky+'ยา';E.head.innerHTML+=`<style>*{box-sizing:${jj}box${j0}:0;${k7}0;font:inherit;color:inherit;text-decoration:none;border:0 solid #dcdfe2}body{font:14px/1.5 Noto Sans Thai,system-ui;${k5}anywhere;text-wrap:pretty;font-variant-numeric:tabular-nums;${jh}f6f7f7${ix}}[hidden]${ko}!important}b,h2,h3,th,dd,em,label,i,.m,.r,.p,.x,.g,small a,nav ${jf},.s.s>*,button.e,.a.e{${jx}600}small,label,th,h3,i,${jg} :is(span,code){${jw};${jr}}dt,.q,._{${jr}}h2,u,#Rb,#tu #qq,.s.s>*{${jv}15px}h2,#l,div.v>.a,.i a{flex:1}em{${jv}22px${iz}1.3}small${km}block;${jx}400}code,td.m{font-family:ui-monospace,monospace;${jv}.93em}u,i${kn}-block}u,.s.s>*,.i a{${kg}center}u${ks}22px${j0}-right:8px${iw}3px}:focus-visible,.t :has(:focus-visible){outline:2${kb};outline-offset:1px}.o{${jp}0e5c48;--b:#e8f4f0}.w{${jp}854607;--b:#fdf3e1}.e{${jp}a41c20;--b:#fdecec}i,p,.t label{${jm} color-mix(in srgb,currentColor 28%,#0000)${iw}3px;background:var(--b,#efeff1)}i,input,${kf},.z{text-${k6}ellipsis}i,${jo},nav,.t,th,td,header small{${kk}wrap}i{${k4}0;${k3}100%;${k6}clip;${k7}2px 7px${iz}1.35}td i${kq}:1px 4px 1px 0}p{${k8}12px;${jj}left:3px solid}${jo},${k1},${ke},details,${jg},dialog,.s,${iv}${jh}fff;${jl}${iw}4px}${jo},${k1}{${k0}34${kc}11px;${jk}bfc4ca}${jo}${kn}-grid;place-${js}center${iy}over{filter:brightness(.93)}&.e{${jk}eeb4b6}}u,.p,.x,.i ${jf}{${jh}0f6b5f;${jp}fff}.p,.x,.q{${jk}0000}.x{${jh}a41c20}:${jt},[inert]{opacity:.5;cursor:default}button:${jt},${jg}:has(.e){${jh}f1f2f3;${jr};${jk}dcdfe2}${k1}${ks}100%;${jv}14px;${jx}400${ix}}${kh}{${jz}72${kd}6px 11px}[${ki}]{appearance:textfield}::-webkit-inner-spin-button{appearance:none}[type=radio]{${ka}absolute;width:0;opacity:0}form,.c,label,main,aside,dl,.h,.u,${jg},li,.y>a${km}grid}form,.c{gap:12px 10px}.c,dialog form{${k7}14px}label{gap:4px}#c,[name=t]${kp}1fr 1fr}form>:not(label),.j,:has(>${kf},>[list]),.f,main>p,li>small,li>.v{grid-column:1/-1}main>p${kr}3}${jy}nav,.t,.v,.j,.s,td form,#tu${km}flex;align-items:center;gap:8px}${ke},nav,.t{${k6}auto}h3,${jy}.t,li{${k8}14px;${jj}width:0 0 1px}h3{${k7}0 0 3px}footer,td,${ke} tr{${jl} 0 0}footer{justify-${js}end${kt},aside,#R{${ka}sticky${kt},.t,#R,a.i{${jh}fff${kt}{top:0;z-index:2;${jz}48${kd}0 16px;small${kn};${k2}12px}}a+small{${jj}left-width:1px;padding-left:10px}.g,small a,.s button{${jq}}.g,${jg}:has(.s),.s{${jj}${jq}}:is(header,${jg},td) :is(${jo},${kf})${ks}auto;${k0}28${kc}9px;${jw}}[readonly],footer,nav,th,${ke} tr:hover{${jh}f1f2f3}nav i{${k2}4${kd}1px 5px}nav ${jf} i,.t ._:has(:checked){${jq};--b:#eaf4f2}.t{gap:6px;${k8}16px;--b:#fff;>*{flex:none;width:auto;${k3}100%}.p{order:1}label{align-${js}center;${k0}32${kc}10px;${jx}500${iy}as(:checked){${jx}600;${jm}}}${kf},#qq{flex:0 360px;${k4}0}}.t #qq,.j input{${k2}auto}main,aside${kp}100%}main,.h,.u{gap:var(--m,14px)}main{align-items:start${j0}:auto;${k7}14px 14px 24px}aside,#tu{gap:10px}#Rb{${jz}42px}${iv}${k7}9px 11px;${jh}f1f2f3}.q,.y>a,.s.s>*{background:0}.j input${ks}18px;${jz}18px;accent-${jq}}.v{justify-${js}space-between;flex-wrap:wrap;min-${jz}23px;>${jg}{flex:1 160px;align-self:stretch}>:nth-child(3){--c:#0f6b5f;${jj}left:3${kb}}}dl${kp}auto 1fr;gap:5px 10px}dd,.n,.r,[${ki}]{${kg}right}table${ks}100%;${jj}spacing:0;${jv}clamp(12.5px,.95vw,13.5px)}th,td{${jz}36${kd}4px clamp(5px,1.2vw - 7px,10px);${kg}left;${k5}break-word}th{${jz}32px}td.y,${iu}${kk}rmal}${iu}${k5}anywhere}.c .n{${k4}70px}${ke}{tr{${ka}relative}td>a:after{${js}"";${ka}absolute;inset:0}tr:has(${jf}){${ji}${jn}3px 0 #0f6b5f}}td form{gap:6px}.h${kp}repeat(auto-fill,minmax(280px,1fr))}#tu #qq{flex:1;${jz}44px}${jg}{grid-template-rows:auto 1fr;gap:8${kd}14px 16px;h2{${jv}16px}em{color:var(--c,#111)}&:has(.s){--c:#0f6b5f}}.s{gap:0;${ji}justify-self:start;&&>*${ks}var(--h,30px);${k0}30px);${k7}0;border:0}}li,.y>a${kp}1fr auto;gap:4px 8px}li${kq}-top:-12px;${k8}0;&:has(.e)${kq}-inline:-14px;${k8}14px;${jh}fdecec}}.y>a>:nth-child(2n),li>.q,li>b+b{justify-self:end}.h>a:first-child{${ji}border:2${kb}}.l{${k3}416px${j0}-top:30px;details{${jj}top:3${kb}}h2{${jv}18px}}:has(~.l) .a${ko}}dialog${ks}460px${j0}:auto;footer${kq}:0 -14px -14px}}::backdrop{${jh}0008}:not([open])>summary:after{${js}"+";${jv}22px;${jq}}@media(width>=1000px){.i${ko}}.z{${k3}18vw;${k6}hidden}:has(>aside)${kp}minmax(0,1fr) clamp(288px,26vw,376px)}aside{top:60px;max-${jz}calc(100vh - 70px);${k6}auto}#R{bottom:0${j0}:0 -14${kd}4px 14px 0}nav{gap:2${kd}5px 16px 0;${jn}0 -1px #dcdfe2;a{${k7}7px 13px 6px;${jm} #0000;${jj}bottom:0;${jr}}${jf}{${jh}fff${ix};${jj}${jq} #dcdfe2;${jj}top-width:2px${iw}4px 4px 0 0}}}@media(width<1000px){*{--h:40px;--m:10px}main{${k8}10px 80px}${ke}+aside${kr}2}.f${kr}1${kt}{${k7}0 10px;&:has(i){gap:4px;h2{${jv}13px;${kk}wrap}small{${k2}5px}i{${jv}11.5px}}}header a+small,.B>.u,.S>aside,.B~a,.t>b,${ke} thead${ko}}nav,.t{gap:6${kd}6px 10px}nav{a{${k7}0 13px;${jl}${iw}4px;${jh}fff${iz}38px}${jf}{${jj}${jq};${ji}${jq}}}a.i{${ka}fixed;inset:auto 0 0;${k7}8px 10px;${jj}top:2${kb}}.t{${kf}{${ju}80px}#qq${kr}1;${ju}60px${j0}:0}}${ke}{header,tr{flex-wrap:wrap}h2,tr:before,.y:has(i),:has(>form){${ju}00%}table,tbody${km}block}tr${km}flex;gap:2px 9${kd}9px 12px}tr:before{${js}""}td{order:1;${jz}auto;${k7}0;border:0;${jw};${kk}rmal;${jr}}td:is(.m,.r,:has(b,i))${kr}1;${jv}14px${ix}}.r,.n:has(b){${k2}auto}form${kq}-top:4px}:is(.n,.d):not(:empty):before{${js}attr(t)" "`;R=sessionStorage;W=Object.values;AD=encodeURIComponent;m={};k=0;[D,m.R,Aq]=JSON.parse(R.c||'[{}]')
+b={l:'R'+lk+mi,t:'t'+mj,c:`c${mb} FIFO`,k:`_ป${m0}วัติ`,d:'_'+lu+ky+'ราย'+md,n:'n'+lr,A:`.${li}ตรวจสอบ`}
+Ak=a=>history.replaceState(0,0,a)
+Q=a=>E.querySelector(a)
+F=a=>a.replace(/[&<"]/g,a=>`&#${a.charCodeAt()};`)
+G=a=>+(a+'').replace('.','')
+H=a=>(G(a)/100).toLocaleString('en',{minimumFractionDigits:2})
+n=(b,a)=>b.map(a).join``
+r=a=>a.split` `
+Ar=(a,b)=>a[b]?[a.splice(1,b),...Ar(a,b)]:[]
+Af=a=>Ar(r(a[4]),4)
+As=a=>Ar(a.slice(10),5)
+g=(c,b=a)=>new Date(+new Date(b)+c*864e5).toISOString().slice(0,10)
+u=a=>a[2].slice(0,16)
+M=a=>a=='Sale'?a+'s':a.slice(7)||a
+K=a=>`<b>${a}</b>`
+f=a=>`<small>${a}</small>`
+P=a=>`<code>${a}</code>`
+x=(a,b)=>j7+a+'>'+b+'</div>'
+o=a=>`<i${ip}${a[1]}>${a.slice(2)}</i>`
+j=([,a])=>({l:'lo'+mk+n7,e:'e_'+lt+n7})[a[0]]||(a[1]?'Pe'+mk+nc:'Pwรอ'+m4+lf+m9)
+AC=b=>b[8]<=a?'xe'+mo:b[8]<=g(30)?'s'+kl+mo:''
+Am=a=>jd+AC(a)[1]+'>'+a[8]+j3
+X=a=>[a.n<1?'z_'+mn+n7:AC(a)||!a.h&&'ko'+ls,a.h&&'he'+ld+ku].filter(a=>a)
+Au=b=>S.filter(a=>a[7].startsWith(b+'/'))
+AG=a=>[a[6]=='t0'?' _'+ln+ky:a.n<1?'Le'+mn:+a.n<=a[11]?'L'+kl+mn:' o'+mx+ky,...new Set(Au(a[7]).flatMap(a=>a.n>0?X(a).filter(a=>a[0]!='k'):[]))].map(a=>a.replace(/^[xh]e/,'$&มี'))
+s=b=>{let[c]=b[6],g=A.find(a=>a[0]-b[0]<0&&a[6][0]==c&&a[7]==b[7]),d=c=='t',a=d?10:8,f=d?H:M,e=g&&b[a]!=g[a]
+return d||c=='n'?[(d?['So'+mz+mj,'So'+mx+ky,'S_'+ln+ky,'Sw'+mw+m6,'S_'+n5+mj]:['No'+mz+lh,'No'+mx+n8,'Ne'+m1+lh,'Nw'+mw+lg,'N_'+mw+lz])[g?b[6]!=g[6]?2-b[6][1]:4-e:0],e?f(g[a])+' '+my+f(b[a]):d?b[8]:f(b[a])]:[{c:'So'+m5,k:'Sw'+ll+lu,o1:'Se'+ku+mb,o0:'So'+lm,R:'B_'+ky,e:'B_'+lt+lk,l:'Bo'+mk+lk}[b[6]],{k:b[9],e:b[8],o:b[8],c:'+'+b[10],R:H(b[9]||0)}[c]||'']}
+t=(...a)=>`<dl>${n(a,(a,b)=>`<d${'td'[b%2]}>`+a)}</dl>`
+Ap=(a,b)=>(a=a.split`|`,`<table><thead><tr>${n(a,a=>'<th'+ip+a[0]+'>'+a.slice(1))}<tbody>${n(b,([c,...b])=>`<tr f=" ${c}">`+n(b,(b,c)=>`<td${ip}${a[c][0]} t="${a[c].slice(1)}">`+(b&&b+' ')))}</table>`)
+At=iq+'a required maxlength=100 '
+_=ki+' min='
+I=' max=999999'
+v=(c,a='',b='')=>'<label>'+c+'<input'+At+a+is+'"'+b+'"'+je
+Az=(a,c,b)=>`<option${is}${a} ${a==c?kf+'ed':''}>${b}`
+Ah=a=>v(l6+lq,a&&'pattern=\\w+')
+d=a=>`${j9}hidden${iq}a${is}"${a}">`
+Y=(a,d,f,g=B+'=*',e=a[0],b='p',c='')=>'<form id='+a+iq+e+' action=#'+g+'>'+d+(c&&'<footer>'+c)+j5+' id='+a+'b'+ip+b+'>'+f+j1+'</form>'
+e=(a,b,e='',d,c='')=>`<details ${d?'':'open'}><summary><h2>${a}</h2>${e}</summary>${x('c',b)}${c&&'<footer>'+c}</details>`
+$=(a,c,b='')=>`<a${ip}"${b}" id=-${a} href=#${a} ${a==B||!b&&a==B+'='+y?'aria-current=true':''}>${c}</a>`
+c=(b,a,c='')=>$(b,a,'a '+c)
+J=(c,a,b=B)=>$(b+'='+c,a)
+Ao=(a,b)=>x('v',K(a)+jd+'o><em>'+H(b)+'</em>'+it)
+Ax=(a,b)=>As(a).map(a=>a[b]+'\xa0×'+a[4]).join`, `
+AE=(a,d)=>Ap(`y${mj}|n${l4}|`+(d?`n${m6}/${ml}|`:'')+'r'+lx,As(a).map(([g,c,e,a,b])=>['',K(c)+f(P(g)+(d?'':' · '+H(a)+'/'+e)),b+' '+e,...d?[H(a)]:[],H(G(a)*b)]))
+p=a=>io+'"'+a+'"'
+Av=(a,c,d,b)=>jd+'s>'+j6+b+'-'+a+is+(c-1)+p('ลด '+a)+'>−'+j1+'<input id=6'+b+'='+a+' '+_+'0'+is+c+p(l4+' '+a)+'>'+j6+b+'+'+a+is+(c+1)+p(mz+' '+a)+' '+(c<d?'':jt)+'>+'+j1+j3
+Ae=a=>j9+'search name=q id=qq'+is+'"'+i+'" '+k9+l3+a+'…"'+io+l3+'>'
+AA=(b,a)=>b.find(a=>a[0]==y||i&&(a+'').includes(i))||!i&&V&&a
+z=(e,f,c,a,j='',h='',g='',d=b[B].slice(1))=>`<form${ip}t id="t${B+i}">${h}${c?n((` _${le}|`+c).split`|`,(b,a)=>`<label${ip}${b[1]}>${j9}radio${iq}c${is}"${b[0]}" ${a?'':'checked'}>${b.slice(2)} ${f.filter(c=>!a||c[0].includes(b[0])).length}</label>`)+(a&&Ae(a)):''}</form><main>${g}<${ke}>${j8}${d} (${ja})${j2}${Ap(e,f)}${jb}${m7}${a&&' กด Enter เพื่อค้น'+le}</${ke}>${j&&'<aside>'+j}</main>`
+Ad=_+'.01'+I+'.99 step=.01'
+Ai='s'+kl+mo+'|xe'+mo+'|he'+ld+ku
+AB='ชำ'+m0+mt+m4+'ของ'+lf+m9
+Ay=`เ${l6}มต่อ${nc} ลอง${mr}`
+Al=l6+mp+' SKU '+mu+'MED-01'
+Aw=ms+lr
+Aa=kj+' minlength=8 '+k9+mq+'น้อย 8 ตัวอักษร"'
+C={N:()=>C.L(mg+lh+' Admin คนแรก',Y('N',Ah(1)+v(lz,Aa)+v(lw+lz,kj)+d('StockleAdmin'),mg+lh+' Admin '+n6+ms,'','n1')),L:(a=Aw,b=Y('F',Ah()+v(lz,kj),ms,''))=>`<main${ip}l>${e(a,b)}</main>`,S(){let k=0,h=0,a=W(D),g=w.filter(a=>a[6]=='t1'),b=n(a,([e,b,c,m,i])=>{let j=g.find(a=>a[7]==b),a=j?+j.n:0,d=i,l=(b,a,c='')=>x(`"v ${b}"`,K(a)+c)
+if(j)[,c,m,d]=j.slice(7)
+k+=e;h+=G(d)*e
+return'<li>'+(K(c)+K(H(G(d)*e))+f(P(b)+' · '+H(d)+it+' / '+m)+(j?(d!=i?l('e',m6+mw+'จาก '+i+' '+my+d+it):'')+(e<a?'':l(e>a?'e':'w',`มี${ls}แค่ ${a} ${m}`,e>a?j6+'1f'+b+is+a+'>'+ll+my+a+j1:'')):l('e',ln+ky+n7+' กรุณาลบออก'))+Av(b,e,a,1))+j5+ip+'q id=51x'+b+is+'0'+p('ลบ '+c)+'>ลบ</li>'})
+return`<nav${ip}i>${$('S',m7+mj+' ('+g.length+')')+$('B',l9+' ('+k+') · '+H(h))}</nav><main${ip}${B}>${j7}u><form id=tu>${Ae(Al)}<small>${ja} ${m7}</small></form>${x('h',n(g,h=>{let[b,e,c,d,i]=h.slice(7),a=+h.n,g=D[b]?.[0];return`<${jg} f>${x('v',P(b)+(a<1?o(' e'+mj+mn):a<=i||g>=a?o(` w${n4}น้อย · ${a} ${c}`):f(ls+' '+a+' '+c)))}<h2>${e}</h2>${j7}v><span><em>${H(d)}</em>${it} / ${c}${j3}${g?Av(b,g,a,0):j5+ip+'g id=50+'+b+is+'1 '+(a<1?jt:'')+p(mz+' '+e)+'>'+(a<1?mn:'+ '+mz)}</${jg}>`}))}${jb}${mj}</div><aside>${e(l9+mh+'จอง'+f(`${a.length} ${m7} · ${k} ชิ้น`),(k?b+Ao(lu+lx+'สุทธิ',h)+Y('R',v(l6+lo+mi,k9+mu+'สมชาย ตัว'+mq+'"')+v(mv+'ศัพท์','type=tel '+k9+mu+'0800000007"')+d((h/100).toFixed(2))+d(a.map(a=>a[1]+' '+a[0]).join` `),lw+mi+' · '+H(h)+it,'V=*'):K(l9+'ยังว่าง'))+f(AB),k?j5+ip+'q onclick=D={};N()>ล้าง'+l9+j1:'')}</main><a${ip}"v i" href=#B><span>${f(l9+' ('+k+' ชิ้น)')}<b${ip}o>${H(h)}${it}</b>${j3}${jd}"a p">${mx}${l9}`},V(){let a=An,b=AA(a)||a[0]
+if(!b)return B='S',C.S()
+a=O?[]:a.filter(a=>a!=b)
+return`<main style=${k3}${a[0]?1060:640}px>${e(`ใบ${lw}คำ${mi} ${P('#'+b[0])+f(mh+'เมื่อ '+u(b))}`,(j(b)[0]=='P'?`<p${ip}o><b>${mi}สำเร็จ</b> — แจ้ง${n0} <b>#${b[0]}</b> ${mp}${mv}${lf}เคาน์เตอร์`:'')+t(lo+mi,b[7],mv,b[8],'วิธี'+m4+mj,AB)+AE(b,1)+Ao(lu+lf+lb+'ชำ'+m0,b[9]),o(j(b)),0,c('S',mi+mz,'p'))+(a[0]?'<aside>'+e(lk+kx+mm,x('"u y"',n(a,a=>j4+'V='+a[0]+'><span>'+K('#'+a[0])+' '+u(a)+j3+(o(j(a))+f(Ax(a,1))+K(H(a[9])))+'</a>')),o('._'+a.length+' '+lk)):'')}</main>`},l(){let a=An,b=AA(a,a[0]),k=''
+if(b){y=b[0]
+let h=j(b)[1]=='e',[g,i,m,n,...l]=r(b[1]),a=r(b[5])
+k=e(lk+' '+(P('#'+y)+f(u(b))),`${h?'<p'+ip+'e>'+mb+b[1]+' '+ld+ku+mp+mo+' ให้'+lt+n7+mh+n9:''}<h3>${kz}${ma}</h3>${t(l6+ma,b[7],mv,b[8],...g?[j(b).slice(2),i+' '+m.slice(0,5)+' · '+n]:[],...g=='e'?[n3,l.join` `]:[])}<h3>${m7}${mj}</h3>${AE(b)+Ao(lu+lx+lk,b[9])+(a[0]?t(la+lx+' '+o('._เฉพาะ Admin'),H(a[0])+it,kw,jd+'o>'+H(G(b[9])-G(a[0]))+it):'')}<h3>${mb}${lf}จัดให้ตาม FIFO</h3>`+Ap('m'+l2+m4+'|_'+mb+'|n'+l4+(a[0]?'|n'+la+'/'+ml:''),Af(b).map((b,c)=>['','R'+b[0],P(b[2]),'×'+b[1].slice(1),a[c+1]].slice(0,a[0]?5:4))),o(j(b)),0,g?'':Y('l',d(y),m4+mt+mk,B+'='+y,'l',h?'"p" '+jt:'p')+c(B+`=${y}&e`,lt+lk,h?'x':'e'))}return z(`m${n0}|_${n2}${mh}|z${ma}|_${mv}|z${m7}|r${lu}${lx}|_${mf}`,a.map(a=>[j(a)[0],J(a[0],'#'+a[0]),u(a),K(a[7]),a[8],Ax(a,0),H(a[9]),o(j(a))]),'P_รอ'+m4+lf+m9+'|l_'+mk+n7+'|e_'+lt+n7,n0+' '+mu+'#40 '+mp+l6+ma,k)},t(){let a=h[q[y]?.[7]],b=a||[],d=b[7]
+y=b[0]
+return z(`mSKU|y${l6}${mj}|_${ml}|n${m6}|n${l5}|n${lv}|n${ls}|y${mf}`,w.map((b,a)=>[n(a=AG(b),a=>a[0]),J(b[0],b[7]),K(b[8]),b[9],H(b[10]),b[11],b.h,`<b${ip}${a[0][1]}>${b.n}</b>`,n(a,o)]),'L'+kl+mn+'|'+Ai,Al,e(a?n5+mj+' · '+(d+f(a[8])):mz+mj,Y('t'+(y||''),v(ly+' SKU',a?'readonly':'pattern=\\w(\\w|-)* '+k9+mu+'MED-17"',d)+v(ml+'นับ','',b[9])+v(l6+mj,'list',b[8])+v(m6+ky+' ('+lj+')',Ad,b[10])+v(l5,_+0+I,b[11])+'<label'+ip+'j>'+mx+ky+lf+mm+m9+j9+'checkbox name=s '+(b[6]=='t0'?'':'checked')+je,a?li+kv+n5:mz+mj)+(a?`<h3>สรุป${me}</h3>`+t(lv+'ในคลัง',a.h+' '+a[9],ls,a.n+' '+a[9],m5,Au(d).length+' '+l2)+c('c='+d,l7,'g'):''),a?o(AG(a)[0]):'',!a&&!V&&!l&&!m.t),a?c('t&n','+ '+mz+mj,'p'):'')},c(){let b=AA(S),j=h[i]?i:((b||S[0]||w[0])?.[7]||'').split`/`[0],q=Au(j),p=q.filter(b=>b.n>0&&!b.h&&b[8]>a),k=h[j],l=k?.[9],d=a=>`<b>R${a[0]}</b> ${mb} ${a[7].split`/`[1]}`,r=n(w,a=>Az(a[7],j,a[7]+' · '+a[8]))
+if(!b||h[i])b=V&&(p[0]||q[0])
+if(b)y=b[0]
+return z(`m${ly}|m${mb}|_${n2}${m4}|d${mo}|n${m4}|n${l1}|n${la}|_${lo}${m4}|_${mf}`,S.map((a,b)=>[n(X(a),a=>a[0]),J(a[0],'R'+a[0]),a[7]+((b=p.indexOf(a))<0?'':` <i${ip}${b?'_':'o'}>#${b+1}</i>`),u(a),Am(a),a[10],K(a.n),H(a[9]),a[3],n(X(a),o)]),Ai,mb,(b?e(l2+m4+' '+P('R'+y)+' · '+(P(b[7])+f(k[8])),t(l1+' / '+m5,b.n+' / '+b[10]+' '+l,md+mo,Am(b),la+' · '+lo+m4,H(b[9])+it+' · '+b[3],n2+m5,u(b),...b.h?[n3+lf+ku,b.h]:[])+x('v',c(`c=${y}&k`,ll+lu)+c(`c=${y}&o`,b.h?lm:ku+mb,b.h?'g':'e')),n(X(b),o)):'')+e(m5+me,Y('c','<label>'+mj+' (SKU)'+jc+'>'+r+'</'+kf+je+v('เลข'+mb,'pattern=\\S+ '+k9+mu+'C3"')+v(md+mo+' (ปี ค.ศ.)',`type=date min=${g(1)} max=2099-12-31`)+v(`${la}/${ml} (${lj})`,Ad)+v(l4+lf+m4,_+1+I),li+m5),'',!V&&!m.c),`<b>${l7} ${mj}:</b><${kf}${ir}'#c='+this.value"${io}${mj}>${r}</${kf}>`,k?`<${ke}${ip}f>${j8}คิวตัด${me} FIFO · ${j} ${k[8]}</h2>${o(`.o${ls} ${k.n} ${l}`)+o(`._${lv} ${k.h} ${l}`)}${j2}`+x('c',x('"h y"',n(p,(a,b)=>j4+'c='+a[0]+'><span>'+d(a)+j3+o(b?`._ลำดับ #${b+1}`:`.oตัด${lc} #1`)+'<span><b>'+n4+' '+a.n+'</b> / '+m4+' '+a[10]+' '+l+j3+f(mo+' '+Am(a))+'</a>')||nb+mb+ls)+f(l0+'ม'+na+'นำมาตัด: '+(q.filter(a=>!p.includes(a)).map(a=>d(a)+' ('+X(a).map(a=>a.slice(2))+(a.h&&': '+a.h)+')').join` · `||nb)))+`</${ke}>`:'')},k:()=>z(`_${n2}|_ป${m0}เภท|m${lp} / ${n0}|m${l2}${m4}|m${mb}|r${l4} ±|n${lu}หลัง${m7}|y${n3}`,A.flatMap(a=>{let[c]=a[6],b=c=='R'?a[0]:a[7],d=/[Re]/.test(c)?(/l/.test(O)?J(b,'#'+b,'l'):'#'+b)+' '+(q[b]?o(j(q[b])):''):a[3];return(c=='o'?[['',0,a[7],'']]:Af(a)).map(b=>[c,u(a),o(s(a)[0]),d,b[0]&&'R'+b[0],b[2],b[1]?jd+(b[1]>0?'o>+':'e>')+b[1]+j3:'',b[3],/[koe]/.test(c)?s(a)[1]:''])}),'c_'+m5+'|R_'+ky+'|k_'+ll+lu+'|e_'+lt+lk+'|o_'+ku,`${mb} ${mu}MED-01/A ${mp} #40`),d(){let e=An.filter(a=>!a[1].indexOf('l '+y)),h=0,a=0,d=new Date(y).toLocaleDateString('th-u-ca-gregory',{dateStyle:'medium',timeZone:'UTC'}),b=(b,a,c='')=>`<${jg}>${f(b)}<div><em>${a}</em> ${c}</${jg}>`
+return z('m'+n0+'|_'+n2+mk+'|_'+lo+mk+'|z'+ma+'|_'+mv+'|y'+m7+mj+'|n'+la+'|r'+lu+ky,e.map((b,c,d)=>(c=r(b[1]),d=r(b[5])[0],h+=G(b[9]),a+=G(d),['',J(b[0],'#'+b[0],'l'),c[1]+' '+c[2].slice(0,5),c[3],K(b[7]),b[8],Ax(b,1),H(d),H(b[9])])),0,'','','<b>'+n1+md+lf+':</b>'+j9+'date'+is+y+ir+`'#d='+this.value"`+io+md+lf+'>'+c('d='+g(-1,y),md+kx)+c('d='+g(1,y),md+lc),x('"v f"',b(md+lf+n1,d)+b(lk+lf+mk,e.length,lk)+b(lu+ky+lx,H(h),lj)+b(la+' / '+kw,H(a),'/ '+H(h-a))),lk+lf+mk+md+lf+' '+d)},n(){let f=a=>n(['Sale','Stock','StockleAdmin'],b=>Az(b,a,M(b)))
+return z('m'+l6+lq+'|_'+lg+'|_'+mf+'|d'+n5+mc+'|_จัด'+kv,W(T).map((a,e,b)=>[(e=a[6]=='n1')?'o':'e',(b=a[7])+(b==Z?' <i>คุณ</i>':''),o('._'+M(a[8])),o(e?'.o'+n8:'.e'+m1),u(a),`<form${iq}${a[6]} action=#n>${d(b)+d('')}${jc} ${b==Z?jt:''} onchange=form.requestSubmit()${p(lg+' '+b)}>${f(a[8])}</${kf}>${c(`n=${a[0]}&r`,'ตั้ง'+ly+n9)+(b==Z?'':j5+is+'n'+ +!e+ip+(e?'e':'g')+'>'+(e?m1+lh:mx+n8)+j1)}</form>`]),'oo'+n8+'|ee'+m1,'',e(mz+lr,Y('n',Ah(1)+v(lz,Aa)+'<label>'+lg+jc+'>'+f()+'</'+kf+je,mg+lh,B,'n1'),'',!V&&!m.n))},A(){let a=`_${n2}|m${lp}|_${kv}ก${m0}ทำ|mสิ่ง${lf}${ld}ทำ|y${m8}`,b=AA(A,A[0]),c,d
+y=b[0]
+d=A.map((a,d,e)=>(d=s(a),e=[d[0][0],J(a[0],u(a)),a[3][0]=='&'?ma:a[3],o(d[0]),{R:'#'+a[0],e:'#'+a[7],l:'#'+a[7],c:'R'+a[0]+' '+a[7],k:`R${a[7]} ${r(a[4])[3]} ${a[8]}`}[a[6][0]]||a[7],d[1]],a==b?c=e:e))
+return z(a,d,'B_'+lk+'|S_'+me+n6+m6+'|N_'+lh+lr,lp+mp+m7,c?e(m8,t(...a.split`|`.flatMap((d,a)=>[d.slice(1),a?c[a+1]:b[2]]))):'')}}
+Ag=(c=Q('[id^=t]'),d=0,a=c?.q?.value.trim().toLowerCase()||'')=>{if(/[/#]/.test(i)&&c.q.value==c.q.defaultValue)a=` ${a} `
+R.c=JSON.stringify([D,m.R,Aq])
+if(c){for(let b of E.querySelectorAll('[f]:not(aside *)'))d+=!(b.hidden=!b.getAttribute('f').includes(c.c?.value||'')||!(' '+b.textContent).toLowerCase().includes(a))
+oo.value=d;zz.hidden=d}}
+Aj=async e=>{let c=F(await(await fetch('?q='+AD(e))).text()).split`\r`.map(a=>a.split`
+`),d=c.shift(),b
+if(e&&d[2]!=O)return Aj('')
+if(!e)[L,Z,O,a]=d,a=a.slice(0,10),q={},Aq||=O
+for(b of c)[,b.n,b.h]=/(\d*) ?(.*)/.exec(b[1]),q[b[0]]=b
+A=W(q);h={};T={}
+for(b of A)({t:h,n:T}[b[6][0]]||{})[b[7]]=b
+S=A.filter(a=>a[6]=='c').sort(([,,a],[,,b])=>(a>b)-(a<b));w=Object.keys(h).sort().map(a=>h[a]);S=w.flatMap(a=>Au(a[7]));A.reverse();An=A.filter(a=>a[6]=='R')}
+Ac=async()=>{let e=B,d,c,f=()=>q[d]?.[6]?.match(b[B]?.[0]||'R');[[B,c]=['',''],l]=new URLSearchParams(location.hash.slice(1))
+if(B=='d')c=Date.parse(c)?g(0,c):a
+l||(m.e=m.k=m.o=m.r=[])
+y=F(d=c.replace(/^[#r](?=\d+$)/i,''));i=''
+if(d&&!f()){i=F(c);await Aj(d).catch(()=>k=['_',Ay]);if(f())i=''}N()
+if(e!=B||!V&&U!='ee')scrollTo(0,0)}
+N=()=>{let g=Object.keys(b).filter(a=>O.includes(a)),h=g[0]||'S',a,d,e={l:An.filter(a=>j(a)[0]=='P').length,t:w.length,c:S.length,n:W(T).length}
+V=innerWidth>999
+if(L<1)B='N',O=''
+else if(b[B]&&Aq&&!O)B='L',k=['F','เ'+l0+m2+mr+' สิทธิ์'+mp+lz+'อาจ'+ld+mw]
+else if(b[B]?!O.includes(B):!/^[SBVL]$/.test(B))B=h,y=i=l='',Ak('#'+B)
+a=b[B];U=E.activeElement?.id||U
+d=(C[B]||C.S)()
+E.body.innerHTML=j8+j4+'S><u>+</u>'+m9+ky+'ยา</a>'+(f(a?m3:AB)+f(/[SBN]/.test(B)?O?j4+h+'>'+m3+'</a>':A[w.length]?j4+'V>'+lk+'ของฉัน</a>':'':j4+'S>กลับ'+mm+m9+'</a>'))+'</h2>'+(O?o('._'+Z+' · '+M(O))+`<form${iq}C action=#S>${j5}>ออกจาก${m2}</form>`:c('L',Aw))+j2+(a?`<nav>${n(g,a=>$(a,b[a].slice(1)+(e[a]?` <i>${e[a]}</i>`:'')))}</nav>`:'')+d+(l&&q[y]?.[7]?AF():'')
+for(let b in m)m[b]?.map((a,c)=>{if((d=E.getElementById(b)?.[c])?.name&&d.type!='hidden')[d.value,d.checked]=a})
+if(k)d=Q('#'+k[0]),(d?.closest('.c')||d||Q('main')).insertAdjacentHTML('afterbegin',`<p${ip}e role=alert id=ee tabindex=-1>${k[1]}</p>`),k=0
+Ag()
+if(a=Q('nav '+jf))a.parentNode.scrollLeft=a.offsetLeft-90
+Q('dialog')?.showModal();self[U]?.focus?.({preventScroll:U!='ee'})}
+AF=()=>{let g=q[y],[e]=l,c=e=='r',a=e=='e',b=g[7],i={e:lt+lk,k:ll+lu+l1,o:g.h?lm+mb:ku+mb,r:'ตั้ง'+lz+n9}[e],h=B+'='+y
+return`<dialog onclose="location='#`+h+`'">`+j8+i+' '+P(c?b:(a?'#':'R')+y)+j2+Y(e,c?t(lg,M(g[8]))+d(b)+v(lz+n9+' *',Aa+' autofocus')+d(g[8])+f(lb+ms+n9+'ด้วย'+ly+'นี้'):(a?t(ma,b+' ('+g[8]+')',lu+lx,H(g[9])+it,mb+lf+'จะคืน'+lu,Af(g).map(a=>`R${a[0]} ${a[2]} ×${a[1].slice(1)}`).join`<br>`):t(l2+m4+' / '+mb,'R'+y+' · '+b,l1+'ปัจจุบัน',g.n,md+mo,Am(g)))+d(e=='o'?b:y)+(e=='k'?v(l4+ll+' (+ '+mz+' '+mp+' − ลด) *',_+-g.n+I+' autofocus'):'')+'<label>'+n3+' *<'+kh+At+'autofocus></'+kh+je,lw+i,c?B:h,e=='o'?e+ +!g.h:c?g[6]:e,a?'x':'p',`<a${ip}a href=#${h}>${ln}</a>`)}
+onhashchange=Ac
+onclick=onchange=({target:a,type:f})=>{let e=a.id,b=e.slice(3),d=h[b],c=Math.min(a.value,d?.n||0)
+if(e[0]==f.length){if(a.validity.valid)c>0?D[b]=[c,...d.slice(7)]:delete D[b];N()}}
+oninput=({target:{form:a}})=>{if(a?.id)m[a.id]=[...a].map(a=>[a.value,a.checked]);Ag()}
+onsubmit=async g=>{g.preventDefault()
+let a=g.target,d=a.id||'_',i,b,e,j=(g.submitter?.value||a.name)+(a.s?+a.s.checked:''),[f]=j,c=new FormData(a).getAll('a').map(a=>a.trim().replace(/\s+/g,' ')),n=j=='R'?R.n||=L:L,l=a=>fetch(n,{method:'POST',body:a})
+if(!a.name)return a.q&&(location='#'+B+'='+AD(a.q.value.trim()))
+if(f=='t')[c[1],c[2]]=[c[2],c[1]]
+if(/[tc]/.test(f))c[3]=(+c[3]).toFixed(2)
+if(d=='N'&&c.splice(2,1)!=c[1])k=[d,lz+na+l8]
+if(d=='t'&&h[c[0]]||d=='n'&&T[c[0]])k=[d,c[0]+' มีอยู่'+n7]
+if(k)return U='ee',N()
+a.inert=1
+if(j=='R')for(e of W(D))e[4]=h[e[1]]?.[10]||e[4]
+b=[j,...c].join`
+`.replace(/^(c\n.*)\n/,'$1/')
+try{e=await l(b)
+if(!e.ok&&j!='F')e=await l(b)
+if(e.ok){i=await e.text()
+if(L<1)await l(['F',...c].join`
+`)
+if(j=='R')D={}
+delete m[d]
+Ak(a.action.replace('*',i))}delete R.n
+await Aj('')
+if(!i){U='ee'
+b=A.findIndex(a=>j>'R'&&+a[0]>=n&&a[6][0]==f&&a[7]==F(c[0]))
+e=j=='c'&&S.find(a=>a[7]==F(c[0]+'/'+c[1])&&a[8]!=c[2])
+i=j=='k'&&q[c[0]]?.n
+if(j=='e'||f=='o'&&b>=0)Ak(a.action)
+k=[f=='t'&&b>=0?'t'+A[b][0]:d,j=='F'?lq+mp+lz+na+ld+lb:e?mb+'นี้'+mo+' '+e[8]+' '+md+mo+lb+l8:i&&+i+ +c[1]<0?l1+' '+i+' ลดเกิน'+nc:(b<0?li+nc+' '+kz+'เพิ่ง'+mw:A[b][3]+' '+s(A[b]).join` `.slice(2)+' ไป'+kx+n7+' '+mm+'นี้เป็นค่า'+mc)+' ตรวจ'+n7+'กด'+mr]}await Ac()}catch{k=[d,Ay];U='ee';N()}}
+B=U='';Aj('').then(Ac,()=>E.body.innerHTML='<p>'+Ay)</script>
