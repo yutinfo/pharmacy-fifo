@@ -20,6 +20,8 @@ docker run -d --name pharmacy-app --network container:pharmacy-db -v "$PWD":/w -
 
 ครั้งแรกรอราว 1 นาที (โหลด JDK และ dependency) แล้วเปิด <http://localhost:8080> MongoDB ไม่เปิดพอร์ตออกนอก container ข้อมูลอยู่ใน volume `pharmacy-db`
 
+เปิดไฟล์ `i.html` ตรง ๆ จะเห็นหน้าว่าง เพราะข้อมูลมาจากเซิร์ฟเวอร์ ต้องเปิดผ่านที่อยู่ข้างบนเสมอ
+
 ถ้ามี JDK 27 และ JBang 0.145.0 ในเครื่องแล้ว ใช้สองคำสั่งนี้แทนได้
 
 ```bash
