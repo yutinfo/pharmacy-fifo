@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CODE, FIRST, baht, encode, itemsField, line, product, receipt } from './app.mjs';
+import { Chrome } from './chrome.mjs';
 import { ROOT, Stack, cleanup, prepare } from './stack.mjs';
+import { signIn } from './ui.mjs';
 
 const PRODUCTS = 300, RECEIPTS = 1000, BILLS = 10000, CANCELLED = 700, PENDING = 300, RUNS = 7;
 const at = process.argv.indexOf('--label'), label = at < 0 ? 'qa-perf' : process.argv[at + 1];
@@ -76,6 +78,36 @@ async function measure(name, call) {
   return { name, ...summary(times), bytes: size };
 }
 
+const middle = (list) => { const x = summary(list); return { median: Math.round(x.median), max: Math.round(x.max) }; };
+async function screens(s) {
+  const chrome = await Chrome.launch(), out = [];
+  const paint = () => new Promise((ok) => { const t = () => { const e = performance.getEntriesByName('first-contentful-paint')[0]; e ? ok(e.startTime) : setTimeout(t, 5); }; t(); });
+  const click = (name) => new Promise((ok, no) => { setTimeout(() => no(new Error('หน้าไม่เปลี่ยนใน 10 วินาที: ' + name)), 10000); const a = [...document.querySelectorAll('nav a')].find((x) => x.innerText.trim().startsWith(name)), t = performance.now(); new MutationObserver((m, o) => { o.disconnect(); requestAnimationFrame(() => setTimeout(() => ok(performance.now() - t))); }).observe(document.body, { childList: true }); a.click(); });
+  const type = () => new Promise((ok) => { const q = document.querySelector('[type=search]'), t = performance.now(); q.value = q.value ? '' : 'P01'; q.dispatchEvent(new Event('input', { bubbles: true })); requestAnimationFrame(() => setTimeout(() => ok(performance.now() - t))); });
+  try {
+    for (const [who, list] of [['', ['หน้าร้าน']], ['sales1', ['บิลสั่งซื้อ']], ['stock1', ['สินค้า', 'ล็อต FIFO', 'ประวัติ']], ['admin', ['บิลสั่งซื้อ', 'สินค้า', 'ล็อต FIFO', 'ประวัติ', 'ยอดขายรายวัน', 'พนักงาน', 'บันทึกตรวจสอบ']]]) {
+      const p = await chrome.page(s.url), got = new Map(list.map((n) => [n, { open: [], click: [], type: [] }]));
+      if (who) await signIn(p, who, s.passwords[who]);
+      if (list.length > 1) await p.eval(click, list.at(-1));
+      for (let i = 0; i < RUNS; i++) for (const n of list) {
+        const x = got.get(n);
+        if (list.length > 1) x.click.push(await p.eval(click, n));
+        if (await p.eval(() => !!document.querySelector('[type=search]'))) x.type.push(await p.eval(type), await p.eval(type));
+        await p.reload();
+        x.open.push(await p.eval(paint));
+      }
+      if (who === 'admin') {
+        await p.eval(click, 'ประวัติ');
+        const cap = await p.eval(() => { const all = [...document.querySelectorAll('section tbody tr')], shown = () => all.filter((x) => !x.hidden), q = document.querySelector('[type=search]'), before = shown().length, last = all.at(-1), word = last.textContent.match(/P\d+\/L\d+/)[0]; q.value = word; q.dispatchEvent(new Event('input', { bubbles: true })); return { rows: all.length, before, word, found: shown().length > 0 && shown().every((x) => x.textContent.includes(word)), last: !last.hidden }; });
+        out.cap = { ...cap, pass: cap.rows > 500 && cap.before === 500 && cap.found && cap.last };
+      }
+      for (const [n, x] of got) out.push({ who: who || 'guest', page: n, open: middle(x.open), ...(x.click.length ? { click: middle(x.click) } : {}), ...(x.type.length ? { type: middle(x.type) } : {}), rows: await p.eval(() => document.querySelectorAll('tr,article').length) });
+      await p.close();
+    }
+  } finally { await chrome.close(); }
+  return out;
+}
+
 const env = await prepare(false), s = new Stack(env, 'perf');
 try {
   await s.start();
@@ -110,8 +142,9 @@ try {
   await six;
   const duringLogin = { logins: 6, loginsMs: Math.round(performance.now() - busy), requests: waits.length, ...summary(waits), limitMs: 200 };
   duringLogin.pass = duringLogin.max <= duringLogin.limitMs;
-  if (!duringLogin.pass) process.exitCode = 1;
-  const report = { label, duringLogin, products: PRODUCTS, receipts: RECEIPTS, bills: BILLS, events: +first.n, seen: counts, firstRestartMs: ready, firstDataMs: loaded, runs: RUNS, cpus: os.cpus().length, load: os.loadavg().map((x) => Math.round(x * 100) / 100), results, seconds: (Date.now() - began) / 1000 };
+  const views = await screens(s);
+  if (!duringLogin.pass || !views.cap.pass) process.exitCode = 1;
+  const report = { label, duringLogin, screens: views, longTable: views.cap, products: PRODUCTS, receipts: RECEIPTS, bills: BILLS, events: +first.n, seen: counts, firstRestartMs: ready, firstDataMs: loaded, runs: RUNS, cpus: os.cpus().length, load: os.loadavg().map((x) => Math.round(x * 100) / 100), results, seconds: (Date.now() - began) / 1000 };
   const out = path.join(ROOT, 'e2e/evidence', label);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'perf.json'), JSON.stringify(report, null, 1));
@@ -119,6 +152,8 @@ try {
   console.log(`บิลที่ Admin ได้จาก q ว่าง: ${JSON.stringify(counts)}`);
   for (const r of results) console.log(`  ${r.name}: ค่ากลาง ${r.median} ms สูงสุด ${r.max} ms ขนาด ${r.bytes} bytes`);
   console.log(`  ${duringLogin.pass ? 'PASS' : 'FAIL'} หน้าลูกค้าระหว่างเข้าระบบพร้อมกัน 6 คน: ${duringLogin.requests} คำขอ ค่ากลาง ${duringLogin.median} ms สูงสุด ${duringLogin.max} ms (เกณฑ์ 200 ms) เข้าระบบครบใน ${duringLogin.loginsMs} ms`);
+  for (const v of views) console.log(`  หน้า ${v.page} (${v.who}): เปิดใหม่ ${v.open.median}/${v.open.max} ms${v.click ? ` กดเปลี่ยนหน้า ${v.click.median}/${v.click.max}` : ''}${v.type ? ` พิมพ์กรอง ${v.type.median}/${v.type.max}` : ''}`);
+  console.log(`  ${views.cap.pass ? 'PASS' : 'FAIL'} ตารางยาว ${views.cap.rows} แถว แสดงก่อน ${views.cap.before} แถว ค้น ${views.cap.word} แล้วเห็นแถวสุดท้ายที่ซ่อนอยู่: ${views.cap.last ? 'ใช่' : 'ไม่'}`);
   console.log(`ใช้เวลา ${report.seconds}s`);
 } finally {
   await s.stop();
