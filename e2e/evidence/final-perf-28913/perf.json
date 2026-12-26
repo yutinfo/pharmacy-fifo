@@ -1,0 +1,279 @@
+{
+ "label": "final-perf-28913",
+ "duringLogin": {
+  "logins": 6,
+  "loginsMs": 1516,
+  "requests": 68,
+  "median": 17.7,
+  "max": 83.4,
+  "limitMs": 200,
+  "pass": true
+ },
+ "screens": [
+  {
+   "who": "guest",
+   "page": "หน้าร้าน",
+   "open": {
+    "median": 132,
+    "max": 204
+   },
+   "type": {
+    "median": 61,
+    "max": 90
+   },
+   "rows": 300
+  },
+  {
+   "who": "sales1",
+   "page": "บิลสั่งซื้อ",
+   "open": {
+    "median": 236,
+    "max": 252
+   },
+   "type": {
+    "median": 119,
+    "max": 174
+   },
+   "rows": 605
+  },
+  {
+   "who": "stock1",
+   "page": "สินค้า",
+   "open": {
+    "median": 220,
+    "max": 252
+   },
+   "click": {
+    "median": 117,
+    "max": 145
+   },
+   "type": {
+    "median": 69,
+    "max": 102
+   },
+   "rows": 2624
+  },
+  {
+   "who": "stock1",
+   "page": "ล็อต FIFO",
+   "open": {
+    "median": 312,
+    "max": 376
+   },
+   "click": {
+    "median": 213,
+    "max": 270
+   },
+   "type": {
+    "median": 118,
+    "max": 182
+   },
+   "rows": 2624
+  },
+  {
+   "who": "stock1",
+   "page": "ประวัติ",
+   "open": {
+    "median": 316,
+    "max": 416
+   },
+   "click": {
+    "median": 205,
+    "max": 279
+   },
+   "type": {
+    "median": 120,
+    "max": 186
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "บิลสั่งซื้อ",
+   "open": {
+    "median": 256,
+    "max": 332
+   },
+   "click": {
+    "median": 166,
+    "max": 216
+   },
+   "type": {
+    "median": 112,
+    "max": 137
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "สินค้า",
+   "open": {
+    "median": 224,
+    "max": 248
+   },
+   "click": {
+    "median": 120,
+    "max": 180
+   },
+   "type": {
+    "median": 67,
+    "max": 72
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "ล็อต FIFO",
+   "open": {
+    "median": 316,
+    "max": 376
+   },
+   "click": {
+    "median": 210,
+    "max": 262
+   },
+   "type": {
+    "median": 116,
+    "max": 161
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "ประวัติ",
+   "open": {
+    "median": 340,
+    "max": 376
+   },
+   "click": {
+    "median": 244,
+    "max": 287
+   },
+   "type": {
+    "median": 131,
+    "max": 158
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "ยอดขายรายวัน",
+   "open": {
+    "median": 144,
+    "max": 168
+   },
+   "click": {
+    "median": 63,
+    "max": 116
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "พนักงาน",
+   "open": {
+    "median": 100,
+    "max": 116
+   },
+   "click": {
+    "median": 9,
+    "max": 18
+   },
+   "rows": 2624
+  },
+  {
+   "who": "admin",
+   "page": "บันทึกตรวจสอบ",
+   "open": {
+    "median": 276,
+    "max": 296
+   },
+   "click": {
+    "median": 178,
+    "max": 235
+   },
+   "type": {
+    "median": 89,
+    "max": 120
+   },
+   "rows": 2624
+  }
+ ],
+ "longTable": {
+  "rows": 2623,
+  "before": 500,
+  "word": "P000/L0",
+  "found": true,
+  "last": true,
+  "pass": true
+ },
+ "products": 300,
+ "receipts": 1000,
+ "bills": 10000,
+ "events": 21004,
+ "seen": {
+  "pending": 200,
+  "delivered": 200,
+  "cancelled": 200
+ },
+ "firstRestartMs": 2439,
+ "firstDataMs": 2522,
+ "runs": 7,
+ "cpus": 4,
+ "load": [
+  3.21,
+  7.77,
+  8.79
+ ],
+ "results": [
+  {
+   "name": "GET /?q= guest",
+   "median": 20.6,
+   "max": 24.6,
+   "bytes": 27189
+  },
+  {
+   "name": "GET /?q= sales",
+   "median": 39.8,
+   "max": 47,
+   "bytes": 188743
+  },
+  {
+   "name": "GET /?q= stock",
+   "median": 44.6,
+   "max": 50.6,
+   "bytes": 319111
+  },
+  {
+   "name": "GET /?q= admin",
+   "median": 39,
+   "max": 86,
+   "bytes": 348929
+  },
+  {
+   "name": "ค้นเลขบิล (admin)",
+   "median": 44.9,
+   "max": 51.9,
+   "bytes": 704
+  },
+  {
+   "name": "ค้นล็อต (admin)",
+   "median": 49.5,
+   "max": 70.9,
+   "bytes": 25577
+  },
+  {
+   "name": "ค้นวัน (admin)",
+   "median": 42.9,
+   "max": 56,
+   "bytes": 42790
+  },
+  {
+   "name": "สั่งซื้อหนึ่งบิล (guest)",
+   "median": 13.2,
+   "max": 54,
+   "bytes": 5
+  }
+ ],
+ "seconds": 68.118
+}
