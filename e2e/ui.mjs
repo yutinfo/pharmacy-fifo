@@ -448,7 +448,7 @@ const FORMS = {
     await fill(p, 'หน่วยนับ', x.unit);
     await fill(p, 'ชื่อสินค้า', x.name);
     await fill(p, 'ราคาขาย (บาท)', x.price);
-    await fill(p, 'จุดเตือนใกล้หมด', x.min);
+    await fill(p, 'จุดเตือน', x.min);
     if ((await run(p, () => control({ field: 'เปิดขายที่หน้าร้าน' }).find(seen).checked)) !== x.open) await click(p, { field: 'เปิดขายที่หน้าร้าน' });
     return (await send(p, 'บันทึกการแก้ไข')) || send(p, 'เพิ่มสินค้า', { exact: true });
   },
@@ -495,7 +495,7 @@ const FORMS = {
     const row = () => run(p, (u) => { const r = table('ชื่อผู้ใช้', 'บทบาท').rows.find((r) => r.cells['ชื่อผู้ใช้'].split(' ')[0] === u); return r ? { role: r.cells['บทบาท'], active: r.cells['สถานะ'] === 'ใช้งาน', locked: r.tr.querySelector('select').disabled || !!r.tr.querySelector('[inert]') || !r.tr.querySelector('button') } : null; }, x.user);
     let now = await row();
     if (!now) {
-      await open(p, 'เพิ่มบัญชีพนักงาน');
+      await open(p, 'เพิ่มพนักงาน');
       await fill(p, 'ชื่อผู้ใช้', x.user);
       await fill(p, 'รหัสผ่าน', x.password);
       await choose(p, 'บทบาท', role, true);

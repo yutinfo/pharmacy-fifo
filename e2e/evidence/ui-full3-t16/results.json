@@ -1,0 +1,386 @@
+{
+ "label": "ui-full3-t16",
+ "started": "2026-12-26T12:05:32.872Z",
+ "seconds": 35.62,
+ "mode": "fast",
+ "api": false,
+ "bytes": 38343,
+ "files": [
+  {
+   "file": "A.java",
+   "bytes": 4482
+  },
+  {
+   "file": "i.html",
+   "bytes": 33793
+  },
+  {
+   "file": "jbang.properties",
+   "bytes": 68
+  }
+ ],
+ "source": "5e8624cd28ff",
+ "commit": "8ee1fd5",
+ "pass": 2,
+ "apiOnly": 0,
+ "skipped": 0,
+ "fail": 0,
+ "blocked": 0,
+ "results": [
+  {
+   "id": "T16",
+   "title": "บทบาท ระงับ และ logout",
+   "status": "PASS",
+   "at": "2026-12-26T12:05:43.578Z",
+   "ms": 23384,
+   "checks": [
+    {
+     "label": "Admin สร้างบัญชี Sales",
+     "pass": true,
+     "note": "\"Sale\""
+    },
+    {
+     "label": "บทบาทเริ่มเป็น Sales",
+     "pass": true,
+     "note": "\"S\""
+    },
+    {
+     "label": "คำขอถัดไปของ session เดิมเป็น Stock ทันที",
+     "pass": true,
+     "note": "\"K\""
+    },
+    {
+     "label": "สิทธิ์ Sales เดิมใช้ไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000028 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "เปลี่ยนรหัสผ่าน (ส่งผ่าน API)",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "เปลี่ยนรหัสผ่านแล้ว session เดิมเป็นลูกค้าในคำขอถัดไป",
+     "pass": true,
+     "note": "\"G\""
+    },
+    {
+     "label": "เข้าด้วยรหัสเดิมหลังเปลี่ยนรหัสไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /1 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "เข้าด้วยรหัสใหม่ได้",
+     "pass": true,
+     "note": "\"K\""
+    },
+    {
+     "label": "ระงับโดยไม่ส่งรหัสผ่าน: session ที่ค้างเป็นลูกค้าในคำขอถัดไป",
+     "pass": true,
+     "note": "\"G\""
+    },
+    {
+     "label": "ระงับแล้ว session เดิมไม่มีสิทธิ์หลังบ้านและไม่ได้ข้อมูล",
+     "pass": true,
+     "note": "r=G 0 แถว"
+    },
+    {
+     "label": "ระงับแล้วรับเข้าไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000032 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "ระงับแล้ว login ด้วยรหัสเดิมไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /1 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "รหัสผิด",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /1 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "ไม่มีบัญชีนี้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /1 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "ระงับแล้ว login ด้วยรหัสใหม่ก็ยังไม่มีสิทธิ์หลังบ้าน",
+     "pass": true,
+     "note": "HTTP 404"
+    },
+    {
+     "label": "คำตอบที่ผิดพลาดเหมือนกันทุกกรณี",
+     "pass": true,
+     "note": "1"
+    },
+    {
+     "label": "ส่งคำสั่งบัญชีเดิมซ้ำด้วย key เดิมได้เลขเดิม",
+     "pass": true,
+     "note": "[200,\"16\"]"
+    },
+    {
+     "label": "ข้อความหน้าเข้าระบบเหมือนกันทุกกรณีที่เข้าไม่ได้",
+     "pass": true,
+     "note": "[1,true]"
+    },
+    {
+     "label": "audit มีผู้ทำและบทบาทครบ",
+     "pass": true,
+     "note": "[[\"admin\",\"Sale\"],[\"admin\",\"Stock\"],[\"admin\",\"Stock\"],[\"admin\",\"ระงับ\"]]"
+    },
+    {
+     "label": "ข้อมูล audit ของ Admin มีผู้ทำ เวลา บทบาท และไม่มีรหัสหรือแฮช",
+     "pass": true,
+     "note": "[[\"admin\",true,\"Sale\",\"\"],[\"admin\",true,\"Stock\",\"\"],[\"admin\",true,\"Stock\",\"\"],[\"admin\",true,\"ระงับ\",\"\"]]"
+    },
+    {
+     "label": "DB ไม่มีรหัสผ่านที่พิมพ์",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "หน้าจอ audit แสดงการเปลี่ยนบทบาท ไม่แสดงรหัสหรือแฮช",
+     "pass": true,
+     "note": "[[\"admin\",\"admin\",\"admin\",\"admin\"],false,false]"
+    },
+    {
+     "label": "cookie ของ session เป็น HttpOnly และ SameSite",
+     "pass": true,
+     "note": "[[true,\"Lax\"]]"
+    },
+    {
+     "label": "ก่อน logout ใช้ได้",
+     "pass": true,
+     "note": "\"S\""
+    },
+    {
+     "label": "หลัง logout session เดิมใช้ไม่ได้",
+     "pass": true,
+     "note": "\"G\""
+    },
+    {
+     "label": "หลัง logout เบราว์เซอร์เป็นลูกค้า",
+     "pass": true,
+     "note": "\"\""
+    },
+    {
+     "label": "หน้าจอหลังบ้านหายไป",
+     "pass": true,
+     "note": "[false,true,null,0]"
+    },
+    {
+     "label": "login แล้วได้ session id ใหม่",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "Sales คีย์บิลให้ลูกค้าได้",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "ก่อนระงับ Sales เห็นชื่อลูกค้า",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "Sales ที่ถูกระงับไม่เห็นชื่อกับเบอร์ตั้งแต่คำขอถัดไป",
+     "pass": true,
+     "note": "[\"G\",false,0]"
+    },
+    {
+     "label": "เปลี่ยนรหัสผ่านแล้วทุกเครื่องที่ค้างอยู่หลุด",
+     "pass": true,
+     "note": "[\"G\",\"G\",\"G\"]"
+    },
+    {
+     "label": "Admin ลดสิทธิ์ตัวเองไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000041 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "Admin ระงับตัวเองไม่ได้",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000042 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "Admin ยังเป็น Admin",
+     "pass": true,
+     "note": "\"A\""
+    },
+    {
+     "label": "หน้าจอไม่ให้ Admin ลดสิทธิ์หรือระงับตัวเอง",
+     "pass": true,
+     "note": "[[false,false],\"A\"]"
+    },
+    {
+     "label": "session ของผู้ทดสอบทุกบทบาทยังใช้ได้จนจบเคส (การถูกปฏิเสธจึงไม่ได้มาจาก session หมด)",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "คำขอที่ถูกปฏิเสธไม่มีข้อมูลของระบบในคำตอบ",
+     "pass": true,
+     "note": "8 คำขอ"
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "id": "X01",
+   "title": "หน้าจอทุกขนาดและ XSS",
+   "status": "PASS",
+   "at": "2026-12-26T12:05:43.793Z",
+   "ms": 13513,
+   "checks": [
+    {
+     "label": "สั่งซื้อด้วยชื่อที่มี HTML ได้",
+     "pass": true,
+     "note": "[[{\"name\":\"<img src=x onerror=alert(1)>\\\"'\",\"phone\":\"<img src=x onerror=alert(1)>\\\"'\"},\"<img src=x onerror=alert(1)>\\\"'\"]]"
+    },
+    {
+     "label": "ซ่อน HTML ไว้หลังการขึ้นบรรทัดใหม่ในช่องคำสั่ง: ถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000014 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องชื่อผู้ซื้อถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000015 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องเบอร์ถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000016 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องชื่อสินค้าถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000017 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องหน่วยถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000018 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องล็อตถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000019 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องเหตุผลกักถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000020 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องเหตุผลปรับยอดถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000021 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "อักขระคั่นแถวในช่องเหตุผลยกเลิกถูกปฏิเสธ",
+     "pass": true,
+     "note": "HTTP 404 \"Endpoint POST /900000024 not found\" ข้อมูลใน DB เหมือนเดิม"
+    },
+    {
+     "label": "ข้อมูลส่งข้อความตามที่กรอก แถวไม่แตก",
+     "pass": true,
+     "note": "[\"<img src=x onerror=alert(1)>\\\"'\",true,\"<img src=x onerror=alert(1)>\\\"' </script><script>alert(2)</script>\",\"<img src=x onerror=alert(1)>\\\"'\",16]"
+    },
+    {
+     "label": "admin: HTML แสดงเป็นข้อความ ไม่มีแท็กที่ผู้ใช้ใส่และไม่มี alert",
+     "pass": true,
+     "note": "[[],0,true]"
+    },
+    {
+     "label": "admin 1024px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "admin 390px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "admin 360px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "admin: ไม่มี error ใน console",
+     "pass": true,
+     "note": "[]"
+    },
+    {
+     "label": "sales1: HTML แสดงเป็นข้อความ ไม่มีแท็กที่ผู้ใช้ใส่และไม่มี alert",
+     "pass": true,
+     "note": "[[],0,true]"
+    },
+    {
+     "label": "sales1 1024px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "sales1 390px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "sales1 360px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "sales1: ไม่มี error ใน console",
+     "pass": true,
+     "note": "[]"
+    },
+    {
+     "label": "stock1: HTML แสดงเป็นข้อความ ไม่มีแท็กที่ผู้ใช้ใส่และไม่มี alert",
+     "pass": true,
+     "note": "[[],0,true]"
+    },
+    {
+     "label": "stock1 1024px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "stock1 390px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "stock1 360px ไม่ล้นแนวนอน",
+     "pass": true,
+     "note": "true"
+    },
+    {
+     "label": "stock1: ไม่มี error ใน console",
+     "pass": true,
+     "note": "[]"
+    },
+    {
+     "label": "ลูกค้า 360px ไม่ล้นแนวนอน ไม่มี alert",
+     "pass": true,
+     "note": "[true,[]]"
+    },
+    {
+     "label": "session ของผู้ทดสอบทุกบทบาทยังใช้ได้จนจบเคส (การถูกปฏิเสธจึงไม่ได้มาจาก session หมด)",
+     "pass": true,
+     "note": ""
+    },
+    {
+     "label": "คำขอที่ถูกปฏิเสธไม่มีข้อมูลของระบบในคำตอบ",
+     "pass": true,
+     "note": "9 คำขอ"
+    }
+   ],
+   "skipped": []
+  }
+ ]
+}
