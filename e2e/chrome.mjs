@@ -62,7 +62,7 @@ export class Chrome {
 
 class Page {
   constructor(chrome, sessionId, contextId) {
-    Object.assign(this, { chrome, sessionId, contextId, alerts: [], errors: [], docs: [], sent: [], posts: [] });
+    Object.assign(this, { chrome, sessionId, contextId, alerts: [], errors: [], docs: [], sent: [], posts: [], open: new Set() });
   }
 
   send(m, p) { return this.chrome.send(m, p, this.sessionId); }
@@ -71,13 +71,16 @@ class Page {
     if (m === 'Page.javascriptDialogOpening') {
       this.alerts.push(p.type + ': ' + p.message);
       this.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
-    } else if (m === 'Runtime.exceptionThrown') this.errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
+    } else if (m === 'Network.loadingFinished' || m === 'Network.loadingFailed') this.open.delete(p.requestId);
+    else if (m === 'Runtime.exceptionThrown') this.errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
     else if (m === 'Network.requestWillBeSent' && p.type !== 'Document') {
+      this.open.add(p.requestId);
       if (p.request.method === 'POST') this.posts.push({ id: p.requestId, url: p.request.url });
     } else if (m === 'Network.responseReceived' && p.type !== 'Document') {
       const x = this.posts.findLast((y) => y.id === p.requestId);
       if (x) x.status = p.response.status;
     } else if (m === 'Network.requestWillBeSent') {
+      this.open.clear();
       if (p.redirectResponse && this.docs.length) this.docs.at(-1).status = p.redirectResponse.status;
       this.docs.push({ id: p.requestId, method: p.request.method, url: p.request.url });
     } else if (m === 'Network.requestWillBeSentExtraInfo') {
@@ -95,6 +98,7 @@ class Page {
     await done;
     clearTimeout(timer);
     this.loaded = null;
+    for (let i = 0; i < 500 && this.open.size; i++) await sleep(20);
   }
 
   async size(width, height) {
