@@ -28,14 +28,14 @@ export const request = (op, a) => {
 };
 export const body = (fields) => fields.join('\n');
 
-export const decode = ({ _id: id, o }, _id) => {
+export const decode = ({ _id, o }, i) => {
   const all = o.split('\n');
   if (all.pop() !== '') throw new Error('เอกสารไม่จบด้วยขึ้นบรรทัดใหม่');
-  const [first, t, w, m, costs, label, ...a] = all;
-  if (first !== id) throw new Error('บรรทัดแรกไม่ตรงกับ _id');
+  const [id, t, w, m, costs, label, ...a] = all;
+  if (_id !== i) throw new Error(`เอกสารลำดับที่ ${i} มี _id เป็น ${_id}`);
   return { _id, id, costs, m, w, t, label, o: label[0], a };
 };
-export const encode = ({ id, t, w, m, costs, label, a }) => ({ _id: id, o: [id, t, w, m, costs, label, ...a].join('\n') + '\n' });
+export const encode = ({ _id, id, t, w, m, costs, label, a }) => ({ _id, o: [id, t, w, m, costs, label, ...a].join('\n') + '\n' });
 
 const event = (n, t, label, a, m = '') => ({ _id: n, id: ' seed' + n, costs: '0.00', m, w: 'stock1', t: t.replace('T', ' ').slice(0, 19), label, o: label[0], a });
 export const product = (id, t, sku, name, price = 1250, min = 5, open = true, unit = 'กล่อง') => event(id, t, open ? OPEN.yes : OPEN.no, [sku, name, unit, baht(price), String(min)]);

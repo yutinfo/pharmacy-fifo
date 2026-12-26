@@ -14,7 +14,7 @@ function history(D) {
   const docs = [], queues = [...Array(PRODUCTS)].map(() => []), sku = (k) => 'P' + String(k).padStart(3, '0'), lots = [];
   const events = PRODUCTS + RECEIPTS + BILLS * 2 - PENDING, start = Date.parse(D + 'T00:00:00Z') - 90 * 864e5, step = Math.floor((89 * 864e5) / events);
   const time = () => new Date(start + docs.length * step).toISOString().slice(0, 19);
-  const push = (e) => docs.push(encode(e));
+  const push = (e) => docs.push(encode({ ...e, _id: next() }));
   const next = () => FIRST + docs.length;
   const expiry = new Date(Date.parse(D) + 365 * 864e5).toISOString().slice(0, 10);
   let received = 0;

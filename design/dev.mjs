@@ -28,9 +28,9 @@ function events(users) {
   }
   out.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); const at = Object.fromEntries(out.map((e, i) => [e.key, i]).filter((x) => x[0])), lot = Object.fromEntries(d.receipts.map((r) => [r.id, `${r.sku}/${r.lot}`]));
   return out.map((e, i) => {
-    const id = e.end ? ` ${at['o' + e.end]}` : ` ${e.w}/s${i}`; if (e.raw) { const l = e.raw.o.split('\n'); l[1] = e.t; return { _id: e.raw._id, o: l.join('\n') }; }
+    const id = e.end ? ` ${at['o' + e.end]}` : ` ${e.w}/s${i}`; if (e.raw) { const l = e.raw.o.split('\n'); l[1] = e.t; return { _id: i, o: l.join('\n') }; }
     const body = e.end ? (e.code === 'l' ? ['l', at['o' + e.end]] : ['e', at['o' + e.end], e.why]) : e.k ? ['k', at['r' + e.k[0]], e.k[1], e.k[2]] : e.b;
-    return { _id: id, o: [id, e.t, e.w, (e.m || []).map(([r, q]) => ` ${at['r' + r]} ${q} ${lot[r]} 0`).join(''), e.c || '', body.join('\n'), e.items || ''].join('\n') };
+    return { _id: i, o: [id, e.t, e.w, (e.m || []).map(([r, q]) => ` ${at['r' + r]} ${q} ${lot[r]} 0`).join(''), e.c || '', body.join('\n'), e.items || ''].join('\n') };
   });
 }
 
