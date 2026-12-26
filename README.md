@@ -18,7 +18,7 @@ docker run -d --name pharmacy-db -p 127.0.0.1:8080:8080 -v pharmacy-db:/data/db 
 docker run -d --name pharmacy-app --network container:pharmacy-db -v "$PWD":/w -w /w jbangdev/jbang-action:0.145.0 --java 27 A.java
 ```
 
-รอราว 30 วินาที แล้วเปิด <http://localhost:8080> MongoDB ไม่เปิดพอร์ตออกนอก container ข้อมูลอยู่ใน volume `pharmacy-db`
+ครั้งแรกรอราว 1 นาที (โหลด JDK และ dependency) แล้วเปิด <http://localhost:8080> MongoDB ไม่เปิดพอร์ตออกนอก container ข้อมูลอยู่ใน volume `pharmacy-db`
 
 ถ้ามี JDK 27 และ JBang 0.145.0 ในเครื่องแล้ว ใช้สองคำสั่งนี้แทนได้
 
